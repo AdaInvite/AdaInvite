@@ -413,11 +413,11 @@
                 <!-- Fecha y pases abajo -->
                 <div class="relative z-10 flex flex-col items-center text-center px-6 w-full pb-14">
                     <p class="cuerpo-texto text-white font-bold tracking-[0.2em] drop-shadow-md reveal-scale">23 • ENERO • 2027</p>
-                    <div id="seccion-pases-inicio" class="w-full max-w-[290px] mx-auto hidden mt-3 reveal-scale delay-200">
+                    <div id="seccion-pases-inicio" class="w-full max-w-[300px] mx-auto hidden mt-3 reveal-scale delay-200">
                         <div class="bg-rosa-elegante/25 rounded-2xl backdrop-blur-md border border-white/25 py-2.5 px-4 shadow-lg text-center transition-all">
                             <p class="text-sm text-white/90 tracking-wide mb-0.5">Invitación especial para</p>
                             <p id="nombre-invitado-inicio" class="text-3xl font-script text-white leading-tight break-words"></p>
-                            <p id="cantidad-pases-inicio" class="text-sm text-white/95 border-t border-white/20 pt-1.5 mt-1.5 hidden"></p>
+                            <div id="cantidad-pases-inicio" class="text-sm text-white/95 border-t border-white/20 pt-1.5 mt-1.5 hidden"></div>
                         </div>
                     </div>
                 </div>
@@ -887,8 +887,8 @@
 
                 <div class="max-w-2xl mx-auto reveal-scale relative z-10 w-full flex flex-col justify-start"> 
                     <h2 id="rsvpTitleText" class="titulo-seccion mb-3 text-white drop-shadow-md">Confirmar Asistencia</h2>
-                    <p id="rsvpSubtitleText" class="cuerpo-texto mb-4 text-white font-bold drop-shadow-sm">Fecha límite: 10 de enero de 2027</p>
-                    <p id="rsvpAssignedText" class="cuerpo-texto mb-5 text-white font-bold bg-white/15 backdrop-blur-sm border border-white/25 rounded-full px-5 py-1.5 w-fit mx-auto hidden"></p>
+                    <p id="rsvpSubtitleText" class="cuerpo-texto mb-4 text-white font-bold drop-shadow-sm">Fecha límite: 5 de enero de 2027</p>
+                    <p id="rsvpAssignedText" class="cuerpo-texto mb-5 text-white font-bold bg-white/15 backdrop-blur-sm border border-white/25 rounded-2xl px-5 py-2 w-fit max-w-full mx-auto hidden"></p>
                     
                     <div class="bg-white/95 backdrop-blur-md border border-white/40 shadow-xl p-5 rounded-3xl text-[#2C2A2A] transition-all duration-500 w-full mx-auto relative z-20">
                         <div id="rsvpWrapper">
@@ -911,8 +911,8 @@
                                     </div>
 
                                     <div class="border-b border-rosa-elegante/50 pb-2 w-1/2">
-                                        <label for="rsvpTeens" class="cuerpo-texto text-[#2C2A2A] font-bold block text-center">Adolescentes</label>
-                                        <input type="number" id="rsvpTeens" placeholder="Ej. 0" min="0" class="w-full bg-transparent py-2 outline-none text-2xl text-[#2C2A2A] font-bold text-center placeholder-gray-400">
+                                        <label for="rsvpYouth" class="cuerpo-texto text-[#2C2A2A] font-bold block text-center">Jóvenes</label>
+                                        <input type="number" id="rsvpYouth" placeholder="Ej. 0" min="0" class="w-full bg-transparent py-2 outline-none text-2xl text-[#2C2A2A] font-bold text-center placeholder-gray-400">
                                     </div>
                                 </div>
                                 
@@ -951,6 +951,8 @@
     <!-- SCRIPTS DE UI, TRIVIA, CLIMA Y CALENDARIO -->
     <script>
         window.maxPasesGlobal = undefined;
+        window.maxAdultosGlobal = undefined;
+        window.maxJovenesGlobal = undefined;
 
         function openEnvelope() {
             document.getElementById('section-main').style.display = 'block';
@@ -1334,6 +1336,13 @@ END:VCALENDAR`.replace(/\n/g, "\r\n");
                 .replace(/"/g, '&quot;');
         }
 
+        function formatearDesglose(adultos, jovenes) {
+            const partes = [];
+            if (adultos > 0) partes.push(`${adultos} ${adultos === 1 ? 'Adulto' : 'Adultos'}`);
+            if (jovenes > 0) partes.push(`${jovenes} ${jovenes === 1 ? 'Joven' : 'Jóvenes'}`);
+            return partes.join(' • ');
+        }
+
         function cargarImagenCORS(src) {
             return new Promise((resolve, reject) => {
                 const img = new Image();
@@ -1436,7 +1445,7 @@ END:VCALENDAR`.replace(/\n/g, "\r\n");
         /* =========================================================
            GENERADOR DEL PASE HORIZONTAL MINIMALISTA EN CANVAS 2D
            ========================================================= */
-        async function generarCanvasPase({ nombre, totalPases, adultos, adolescentes, folio }) {
+        async function generarCanvasPase({ nombre, totalPases, adultos, jovenes, folio }) {
             if (document.fonts) {
                 await Promise.all([
                     document.fonts.load('700 40px "Forum"'),
@@ -1535,7 +1544,7 @@ END:VCALENDAR`.replace(/\n/g, "\r\n");
             ctx.lineTo(x2, 246);
             ctx.stroke();
 
-            // Caja central rosa palo (Total pases | Adultos y Adolescentes)
+            // Caja central rosa palo (Total pases | Adultos y Jóvenes)
             const boxY = 286;
             const boxH = 344;
             ctx.fillStyle = '#C58894';
@@ -1565,7 +1574,7 @@ END:VCALENDAR`.replace(/\n/g, "\r\n");
             ctx.textBaseline = 'middle';
             ctx.font = '700 40px "Forum", serif';
             ctx.fillText(`Adultos: ${adultos}`, rightTextX, boxY + 132);
-            ctx.fillText(`Adolescentes: ${adolescentes}`, rightTextX, boxY + 216);
+            ctx.fillText(`Jóvenes: ${jovenes}`, rightTextX, boxY + 216);
 
             // Pie del pase: Fecha, Salón y Folio
             ctx.strokeStyle = 'rgba(197, 136, 148, 0.4)';
@@ -1607,7 +1616,7 @@ END:VCALENDAR`.replace(/\n/g, "\r\n");
             const nombreSeguro = escapeHTML(datos.nombre);
             const totalSeguro = escapeHTML(datos.totalPases);
             const adultosSeguro = escapeHTML(datos.adultos);
-            const adolescentesSeguro = escapeHTML(datos.adolescentes);
+            const jovenesSeguro = escapeHTML(datos.jovenes);
             const folioSeguro = escapeHTML(datos.folio);
             const textoPase = Number(datos.totalPases) === 1 ? 'pase' : 'pases';
 
@@ -1643,7 +1652,7 @@ END:VCALENDAR`.replace(/\n/g, "\r\n");
                                 <div style="width: 1px; height: 34px; background-color: rgba(255,255,255,0.4);"></div>
                                 <div style="font-size: 10px; font-weight: 700; line-height: 1.55; text-align: left; white-space: nowrap;">
                                     <p style="margin: 0;">Adultos: <span class="font-numbers" style="font-size: 12px;">${adultosSeguro}</span></p>
-                                    <p style="margin: 0;">Adolescentes: <span class="font-numbers" style="font-size: 12px;">${adolescentesSeguro}</span></p>
+                                    <p style="margin: 0;">Jóvenes: <span class="font-numbers" style="font-size: 12px;">${jovenesSeguro}</span></p>
                                 </div>
                             </div>
 
@@ -1721,7 +1730,7 @@ END:VCALENDAR`.replace(/\n/g, "\r\n");
             let botonWaHTML = '';
             if (incluirWhatsApp) {
                 const numeroWhatsApp = "529613671921";
-                const mensajeWa = `¡Hola! Confirmo mi asistencia a los XV años de Renata.\n\n*Nombre o Familia:* ${datos.nombre}\n*Adultos:* ${datos.adultos}\n*Adolescentes:* ${datos.adolescentes}\n*Total de pases:* ${datos.totalPases}\n*Folio:* ${datos.folio}`;
+                const mensajeWa = `¡Hola! Confirmo mi asistencia a los XV años de Renata.\n\n*Nombre o Familia:* ${datos.nombre}\n*Adultos:* ${datos.adultos}\n*Jóvenes:* ${datos.jovenes}\n*Total de pases:* ${datos.totalPases}\n*Folio:* ${datos.folio}`;
                 const waLink = `https://wa.me/${numeroWhatsApp}?text=${encodeURIComponent(mensajeWa)}`;
                 botonWaHTML = `
                     <a href="${waLink}" target="_blank" class="bg-[#25D366] text-white font-bold py-4 px-6 rounded-full text-base hover:bg-[#1DA851] transition-all shadow-md text-center active:scale-95">
@@ -1750,21 +1759,42 @@ END:VCALENDAR`.replace(/\n/g, "\r\n");
             });
         }
 
-        /* VALIDACIÓN EN TIEMPO REAL DE PASES (ADULTOS + ADOLESCENTES) */
+        /* VALIDACIÓN EN TIEMPO REAL DE PASES (ADULTOS Y JÓVENES) */
         const inputAdults = document.getElementById('rsvpAdults');
-        const inputTeens = document.getElementById('rsvpTeens');
+        const inputYouth = document.getElementById('rsvpYouth');
 
         function validarPasesEnTiempoReal(e) {
-            if (window.maxPasesGlobal !== undefined && !isNaN(window.maxPasesGlobal)) {
-                const adultos = parseInt(inputAdults.value, 10) || 0;
-                const adolescentes = parseInt(inputTeens.value, 10) || 0;
+            const adultos = parseInt(inputAdults.value, 10) || 0;
+            const jovenes = parseInt(inputYouth.value, 10) || 0;
 
-                if (adultos + adolescentes > window.maxPasesGlobal) {
+            if (window.maxAdultosGlobal !== undefined || window.maxJovenesGlobal !== undefined) {
+                if (e.target.id === 'rsvpAdults' && window.maxAdultosGlobal !== undefined && adultos > window.maxAdultosGlobal) {
+                    mostrarAlerta(
+                        "Límite de adultos",
+                        `Cuentas con un máximo de ${window.maxAdultosGlobal} ${window.maxAdultosGlobal === 1 ? 'adulto asignado' : 'adultos asignados'}.`
+                    );
+                    inputAdults.value = window.maxAdultosGlobal;
+                    return;
+                }
+                if (e.target.id === 'rsvpYouth' && window.maxJovenesGlobal !== undefined && jovenes > window.maxJovenesGlobal) {
+                    mostrarAlerta(
+                        "Límite de jóvenes",
+                        `Cuentas con un máximo de ${window.maxJovenesGlobal} ${window.maxJovenesGlobal === 1 ? 'joven asignado' : 'jóvenes asignados'}.`
+                    );
+                    inputYouth.value = window.maxJovenesGlobal;
+                    return;
+                }
+                document.getElementById('customAlert')?.classList.add('hidden');
+                return;
+            }
+
+            if (window.maxPasesGlobal !== undefined && !isNaN(window.maxPasesGlobal)) {
+                if (adultos + jovenes > window.maxPasesGlobal) {
                     mostrarAlerta("Límite de pases", `Cuentas con un máximo de ${window.maxPasesGlobal} pases asignados en total.`);
                     if (e.target.id === 'rsvpAdults') {
-                        inputAdults.value = Math.max(0, window.maxPasesGlobal - adolescentes);
-                    } else if (e.target.id === 'rsvpTeens') {
-                        inputTeens.value = Math.max(0, window.maxPasesGlobal - adultos);
+                        inputAdults.value = Math.max(0, window.maxPasesGlobal - jovenes);
+                    } else if (e.target.id === 'rsvpYouth') {
+                        inputYouth.value = Math.max(0, window.maxPasesGlobal - adultos);
                     }
                 } else {
                     document.getElementById('customAlert')?.classList.add('hidden');
@@ -1772,7 +1802,7 @@ END:VCALENDAR`.replace(/\n/g, "\r\n");
             }
         }
         if (inputAdults) inputAdults.addEventListener('input', validarPasesEnTiempoReal);
-        if (inputTeens) inputTeens.addEventListener('input', validarPasesEnTiempoReal);
+        if (inputYouth) inputYouth.addEventListener('input', validarPasesEnTiempoReal);
 
         /* CONSULTA DE CONFIRMACIÓN PREVIA EN FIREBASE */
         async function verificarConfirmacionPrevia(nombreBuscar) {
@@ -1783,11 +1813,13 @@ END:VCALENDAR`.replace(/\n/g, "\r\n");
                 const querySnapshot = await getDocs(q);
                 if (!querySnapshot.empty) {
                     const docData = querySnapshot.docs[0].data();
+                    const adultosVal = docData.adultos ?? docData.totalPases ?? 1;
+                    const jovenesVal = docData.jovenes ?? docData.adolescentes ?? docData.ninos ?? 0;
                     return {
                         nombre: docData.nombre,
-                        adultos: docData.adultos ?? docData.totalPases ?? 1,
-                        adolescentes: docData.adolescentes ?? docData.ninos ?? 0,
-                        totalPases: docData.totalPases ?? ((docData.adultos || 0) + (docData.adolescentes || docData.ninos || 0)),
+                        adultos: adultosVal,
+                        jovenes: jovenesVal,
+                        totalPases: docData.totalPases ?? (adultosVal + jovenesVal),
                         folio: docData.folio
                     };
                 }
@@ -1797,11 +1829,19 @@ END:VCALENDAR`.replace(/\n/g, "\r\n");
             return null;
         }
 
-        /* LECTURA DE PARÁMETROS PERSONALIZADOS (?n=Nombre&p=Pases) */
+        /* LECTURA DE PARÁMETROS PERSONALIZADOS (?n=Nombre&a=Adultos&j=Jóvenes o ?n=Nombre&p=Pases) */
         const params = new URLSearchParams(window.location.search);
         const nombreUrl = params.get('n') || params.get('invitado');
-        const pasesUrl = params.get('p') || params.get('pases');
-        const maxPases = pasesUrl ? parseInt(pasesUrl, 10) : null;
+        const adultosParam = params.get('a') ?? params.get('adultos');
+        const jovenesParam = params.get('j') ?? params.get('jovenes');
+        const pasesParam = params.get('p') || params.get('pases');
+
+        const tieneDesglose = adultosParam !== null || jovenesParam !== null;
+        const maxAdultos = tieneDesglose ? Math.max(0, parseInt(adultosParam, 10) || 0) : null;
+        const maxJovenes = tieneDesglose ? Math.max(0, parseInt(jovenesParam, 10) || 0) : null;
+        const maxPases = tieneDesglose
+            ? (maxAdultos + maxJovenes)
+            : (pasesParam ? parseInt(pasesParam, 10) : null);
 
         const seccionInicio = document.getElementById('seccion-pases-inicio');
         const nombreInvitado = document.getElementById('nombre-invitado-inicio');
@@ -1818,13 +1858,50 @@ END:VCALENDAR`.replace(/\n/g, "\r\n");
                 const textoPase = maxPases === 1 ? 'pase' : 'pases';
                 const leyendaHonor = `Hemos reservado ${maxPases} ${textoPase} en su honor`;
 
-                if (cantidadPasesInicio) {
-                    cantidadPasesInicio.textContent = leyendaHonor;
-                    cantidadPasesInicio.classList.remove('hidden');
-                }
-                if (rsvpAssignedText) {
-                    rsvpAssignedText.textContent = leyendaHonor;
-                    rsvpAssignedText.classList.remove('hidden');
+                if (tieneDesglose) {
+                    window.maxAdultosGlobal = maxAdultos;
+                    window.maxJovenesGlobal = maxJovenes;
+                    const desgloseTexto = formatearDesglose(maxAdultos, maxJovenes);
+
+                    if (cantidadPasesInicio) {
+                        cantidadPasesInicio.innerHTML = `<span class="block">${leyendaHonor}</span><span class="block text-xs text-white/90 font-bold mt-0.5">${desgloseTexto}</span>`;
+                        cantidadPasesInicio.classList.remove('hidden');
+                    }
+                    if (rsvpAssignedText) {
+                        rsvpAssignedText.textContent = `Asignados: ${desgloseTexto} (${maxPases} ${textoPase})`;
+                        rsvpAssignedText.classList.remove('hidden');
+                    }
+
+                    // Configurar límites por campo (dejando vacíos los editables y bloqueando en 0 si no aplican)
+                    if (inputAdults) {
+                        inputAdults.max = String(maxAdultos);
+                        if (maxAdultos === 0) {
+                            inputAdults.value = '0';
+                            inputAdults.readOnly = true;
+                            inputAdults.classList.add('opacity-50', 'cursor-not-allowed');
+                        } else {
+                            inputAdults.placeholder = `Máx. ${maxAdultos}`;
+                        }
+                    }
+                    if (inputYouth) {
+                        inputYouth.max = String(maxJovenes);
+                        if (maxJovenes === 0) {
+                            inputYouth.value = '0';
+                            inputYouth.readOnly = true;
+                            inputYouth.classList.add('opacity-50', 'cursor-not-allowed');
+                        } else {
+                            inputYouth.placeholder = `Máx. ${maxJovenes}`;
+                        }
+                    }
+                } else {
+                    if (cantidadPasesInicio) {
+                        cantidadPasesInicio.textContent = leyendaHonor;
+                        cantidadPasesInicio.classList.remove('hidden');
+                    }
+                    if (rsvpAssignedText) {
+                        rsvpAssignedText.textContent = leyendaHonor;
+                        rsvpAssignedText.classList.remove('hidden');
+                    }
                 }
             }
         }
@@ -1857,8 +1934,8 @@ END:VCALENDAR`.replace(/\n/g, "\r\n");
                 
                 const name = document.getElementById('rsvpName').value.trim();
                 const numAdultos = parseInt(document.getElementById('rsvpAdults').value, 10) || 0;
-                const numAdolescentes = parseInt(document.getElementById('rsvpTeens').value, 10) || 0;
-                const totalPases = numAdultos + numAdolescentes;
+                const numJovenes = parseInt(document.getElementById('rsvpYouth').value, 10) || 0;
+                const totalPases = numAdultos + numJovenes;
 
                 if (!name) {
                     mostrarAlerta("Nombre requerido", "Por favor escribe tu nombre o familia.");
@@ -1866,6 +1943,14 @@ END:VCALENDAR`.replace(/\n/g, "\r\n");
                 }
                 if (totalPases < 1) {
                     mostrarAlerta("Cantidad inválida", "Ingresa al menos 1 asistente.");
+                    return;
+                }
+                if (window.maxAdultosGlobal !== undefined && numAdultos > window.maxAdultosGlobal) {
+                    mostrarAlerta("Límite de adultos", `Solo tienes asignados ${window.maxAdultosGlobal} ${window.maxAdultosGlobal === 1 ? 'adulto' : 'adultos'}.`);
+                    return;
+                }
+                if (window.maxJovenesGlobal !== undefined && numJovenes > window.maxJovenesGlobal) {
+                    mostrarAlerta("Límite de jóvenes", `Solo tienes asignados ${window.maxJovenesGlobal} ${window.maxJovenesGlobal === 1 ? 'joven' : 'jóvenes'}.`);
                     return;
                 }
                 if (window.maxPasesGlobal !== undefined && !isNaN(window.maxPasesGlobal) && totalPases > window.maxPasesGlobal) {
@@ -1902,9 +1987,11 @@ END:VCALENDAR`.replace(/\n/g, "\r\n");
                             nombre: name,
                             nombre_lower: name.toLowerCase(),
                             adultos: numAdultos,
-                            adolescentes: numAdolescentes,
+                            jovenes: numJovenes,
                             totalPases: totalPases,
                             pasesAsignados: window.maxPasesGlobal || totalPases,
+                            ...(window.maxAdultosGlobal !== undefined ? { adultosAsignados: window.maxAdultosGlobal } : {}),
+                            ...(window.maxJovenesGlobal !== undefined ? { jovenesAsignados: window.maxJovenesGlobal } : {}),
                             folio: folio,
                             fecha: serverTimestamp() 
                         });
@@ -1913,7 +2000,7 @@ END:VCALENDAR`.replace(/\n/g, "\r\n");
                     const datosNuevos = {
                         nombre: name,
                         adultos: numAdultos,
-                        adolescentes: numAdolescentes,
+                        jovenes: numJovenes,
                         totalPases: totalPases,
                         folio: folio
                     };
