@@ -694,7 +694,7 @@
             <img src="https://i.imgur.com/DG7XUOL.png" class="min-h-[80svh] w-full h-auto object-cover block" alt="Separador 6">
         </div>
 
-        <!-- SECCIÓN RSVP -->
+        <!-- SECCIÓN RSVP (CERRADA) -->
         <section class="min-h-[100svh] bg-white textura-papel relative flex flex-col justify-center py-8 px-8 text-center z-10">
             <div class="reveal relative z-10 w-full max-w-md mx-auto bg-tema-amarilloclaro textura-tarjeta p-10 rounded-3xl shadow-lg border border-tema-amarillo mb-8" id="rsvpContainer">
                 
@@ -703,34 +703,24 @@
                     <img src="https://i.imgur.com/xFjBrxI.png" alt="Decoración" class="w-56">
                 </div>
                 
-                <p class="text-sm text-tema-gris uppercase tracking-widest font-bold bg-tema-amarillo textura-tarjeta inline-block px-3 py-1 rounded-full">Límite: 20 de Noviembre 2026</p>
+                <p class="text-sm text-tema-negro uppercase tracking-widest font-bold bg-tema-amarillo textura-tarjeta inline-block px-4 py-1 rounded-full">Confirmación Cerrada</p>
 
-                <!-- Formulario Inicial -->
-                <div id="formSectionContainer">
-                    <form id="rsvpForm" class="space-y-6 text-left mt-8">
-                        <div>
-                            <label class="block text-xs uppercase tracking-widest text-tema-negro mb-2 pl-1 font-bold">Nombre de Familia o Invitado</label>
-                            <input type="text" id="rsvpName" required class="w-full bg-white border border-tema-amarillo rounded-xl px-5 py-4 text-base text-gray-700 focus:outline-none focus:border-tema-negro focus:ring-1 focus:ring-tema-negro transition-all shadow-sm" placeholder="Ej. Familia López">
-                        </div>
-                        <div class="grid grid-cols-2 gap-5">
-                            <div>
-                                <label class="block text-xs uppercase tracking-widest text-tema-negro mb-2 pl-1 font-bold">Adultos</label>
-                                <input type="number" id="rsvpAdults" required min="0" class="w-full bg-white border border-tema-amarillo rounded-xl px-5 py-4 text-base text-gray-700 text-center focus:outline-none focus:border-tema-negro focus:ring-1 focus:ring-tema-negro transition-all shadow-sm" placeholder="0">
-                            </div>
-                            <div>
-                                <label class="block text-xs uppercase tracking-widest text-tema-negro mb-2 pl-1 font-bold">Niños</label>
-                                <input type="number" id="rsvpKids" required min="0" class="w-full bg-white border border-tema-amarillo rounded-xl px-5 py-4 text-base text-gray-700 text-center focus:outline-none focus:border-tema-negro focus:ring-1 focus:ring-tema-negro transition-all shadow-sm" placeholder="0">
-                            </div>
-                        </div>
-                        
-                        <button type="submit" class="w-full bg-tema-amarillo textura-tarjeta text-tema-negro font-bold py-5 mt-10 rounded-xl uppercase tracking-[0.2em] text-xs hover:bg-tema-amarillohover hover:-translate-y-1 active:scale-95 transition-all shadow-md flex items-center justify-center gap-3">
-                            Confirmar
-                        </button>
-                    </form>
+                <!-- Aviso de Confirmación Cerrada -->
+                <div id="closedRsvpMessage" class="text-center py-6 mt-2">
+                    <div class="w-16 h-16 mx-auto mb-4 bg-tema-amarillo textura-tarjeta rounded-full flex items-center justify-center shadow-sm">
+                        <svg class="w-8 h-8 text-tema-negro" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
+                        </svg>
+                    </div>
+                    <p class="text-tema-negro font-bold text-xl mb-3">El registro de asistencia ha concluido</p>
+                    <p class="text-tema-gris text-sm leading-relaxed">
+                        El periodo para confirmar asistencia ya cerró y por el momento no es posible registrar nuevos lugares.<br><br>
+                        Si ya habías confirmado, desliza hacia abajo para consultar y descargar tu <strong>Pase de Acceso</strong>.
+                    </p>
                 </div>
 
                 <!-- Mensaje de que ya está registrado (Oculto inicialmente) -->
-                <div id="alreadyRegisteredMessage" class="hidden text-center py-6">
+                <div id="alreadyRegisteredMessage" class="hidden text-center py-6 mt-2">
                     <div class="w-16 h-16 mx-auto mb-4 bg-tema-amarillo textura-tarjeta rounded-full flex items-center justify-center shadow-sm">
                         <svg class="w-8 h-8 text-tema-negro" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                     </div>
@@ -844,13 +834,6 @@
                         badgePases.textContent = `Pases: ${globalPassLimit}`;
                         badgePases.classList.remove('hidden');
                     }
-                }
-
-                const formName = document.getElementById('rsvpName');
-                if (formName) {
-                    formName.value = nombreUrl;
-                    formName.readOnly = true; 
-                    formName.classList.add('bg-gray-100', 'text-gray-500', 'cursor-not-allowed'); 
                 }
                 
                 const searchName = document.getElementById('searchName');
@@ -1074,10 +1057,10 @@
 
     </script>
 
-    <!-- LOGICA FIREBASE Y VALIDACIÓN DE PASES -->
+    <!-- LOGICA FIREBASE (SOLO CONSULTA DE PASES) -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-        import { getFirestore, collection, addDoc, getDocs, query, where, updateDoc, doc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+        import { getFirestore, collection, getDocs, query, where } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
         
         const firebaseConfig = {
           apiKey: "AIzaSyDx6aIzPkxE3BKLwLegToNKb7hyEaddGA8",
@@ -1104,7 +1087,7 @@
                     if (!querySnapshot.empty) {
                         const docSnap = querySnapshot.docs[0];
                         const docData = docSnap.data();
-                        document.getElementById('formSectionContainer').classList.add('hidden');
+                        document.getElementById('closedRsvpMessage').classList.add('hidden');
                         document.getElementById('alreadyRegisteredMessage').classList.remove('hidden');
 
                         // Mostrar automáticamente su pase actualizado con mesa
@@ -1122,115 +1105,8 @@
             };
             checkRegistrationStatus();
         }
-
-        // 1. SOLICITUD DE ASISTENCIA (RSVP)
-        document.getElementById('rsvpForm').addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const form = e.target;
-            const btn = form.querySelector('button[type="submit"]');
-            const originalText = btn.innerHTML;
-            
-            btn.innerText = "Validando...";
-            btn.disabled = true;
-
-            const name = document.getElementById('rsvpName').value.trim();
-            const numAdultos = parseInt(document.getElementById('rsvpAdults').value) || 0;
-            const numNinos = parseInt(document.getElementById('rsvpKids').value) || 0;
-            const totalPases = numAdultos + numNinos;
-
-            try {
-                const q = query(collection(db, COL_NAME), where("nombreBusqueda", "==", name.toLowerCase()));
-                const querySnapshot = await getDocs(q);
-
-                let limiteVerdadero = globalPassLimit;
-                let finalDocId = "";
-                let finalDocData = null;
-
-                if (!querySnapshot.empty) {
-                    const docData = querySnapshot.docs[0].data();
-                    const dbLimit = docData.pasesAsignados || 0;
-                    
-                    if(dbLimit > 0) limiteVerdadero = dbLimit;
-
-                    if (limiteVerdadero > 0 && totalPases > limiteVerdadero) {
-                        showDialog("Límite de Pases", `Tu invitación está asignada para un máximo de ${limiteVerdadero} persona(s). Por favor ajusta tu cantidad.`);
-                        btn.innerHTML = originalText;
-                        btn.disabled = false;
-                        return;
-                    }
-
-                    finalDocId = querySnapshot.docs[0].id;
-                    await updateDoc(doc(db, COL_NAME, finalDocId), {
-                        adultos: numAdultos,
-                        ninos: numNinos,
-                        totalSolicitado: totalPases,
-                        pasesAsignados: limiteVerdadero > 0 ? limiteVerdadero : totalPases,
-                        estado: 'aprobado', 
-                        fechaActualizacion: serverTimestamp()
-                    });
-                    
-                    finalDocData = {
-                        ...docData,
-                        totalSolicitado: totalPases,
-                        pasesAsignados: limiteVerdadero > 0 ? limiteVerdadero : totalPases,
-                        mesa: docData.mesa || ""
-                    };
-                } else {
-                    if (limiteVerdadero > 0 && totalPases > limiteVerdadero) {
-                        showDialog("Límite de Pases", `Tu invitación está asignada para un máximo de ${limiteVerdadero} persona(s). Por favor ajusta tu cantidad.`);
-                        btn.innerHTML = originalText;
-                        btn.disabled = false;
-                        return;
-                    }
-
-                    const docRef = await addDoc(collection(db, COL_NAME), {
-                        nombre: name,
-                        nombreBusqueda: name.toLowerCase(),
-                        adultos: numAdultos,
-                        ninos: numNinos,
-                        totalSolicitado: totalPases,
-                        estado: 'aprobado', 
-                        pasesAsignados: limiteVerdadero > 0 ? limiteVerdadero : totalPases,
-                        mesa: "",
-                        fecha: serverTimestamp()
-                    });
-                    finalDocId = docRef.id;
-                    finalDocData = {
-                        nombre: name,
-                        totalSolicitado: totalPases,
-                        pasesAsignados: limiteVerdadero > 0 ? limiteVerdadero : totalPases,
-                        mesa: ""
-                    };
-                }
-
-                // Generar Enlace de WhatsApp
-                const numeroWhatsApp = "524433690012"; 
-                const mensaje = encodeURIComponent(`¡Hola! Acabo de confirmar mi asistencia para su boda.\n\n*Nombre:* ${name}\n*Total confirmados:* ${totalPases} pases.`);
-                const urlWhatsApp = `https://api.whatsapp.com/send?phone=${numeroWhatsApp}&text=${mensaje}`;
-
-                const contenedor = document.getElementById('formSectionContainer');
-                contenedor.innerHTML = `
-                    <div class="text-center py-2 animate-fade-in">
-                        <div class="w-16 h-16 mx-auto mb-4 bg-tema-amarillo textura-tarjeta rounded-full flex items-center justify-center shadow-sm">
-                            <svg class="w-8 h-8 text-tema-negro" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                        </div>
-                        <p class="text-black font-bold text-lg mb-1">¡Confirmación Exitosa!</p>
-                        <p class="text-gray-500 text-xs leading-relaxed">Guarda tu pase oficial a continuación.</p>
-                    </div>
-                    ${window.generarHTMLPaseOficial(finalDocData, finalDocId, true, urlWhatsApp)}
-                `;
-                
-                window.bindDownloadLogic(finalDocId);
-
-            } catch (error) {
-                console.error("Error al guardar RSVP:", error);
-                showDialog("Error", "Hubo un error al enviar tu solicitud. Intenta de nuevo.");
-                btn.innerHTML = originalText;
-                btn.disabled = false;
-            }
-        });
         
-        // 2. RECUPERAR PASE
+        // RECUPERAR PASE
         document.getElementById('searchPassForm').addEventListener('submit', async (e) => {
             e.preventDefault();
             const name = document.getElementById('searchName').value.trim();
