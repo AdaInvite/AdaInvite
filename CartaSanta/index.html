@@ -1208,19 +1208,19 @@
 
             <div class="generated-stage" id="generatedStage">
               <h2>Carta lista</h2>
-              <p class="generated-hint">Descarga tu carta y envíasela por WhatsApp a la ayudante de Santa.</p>
+              <p class="generated-hint">Toca Enviar carta y elige el chat de la ayudante de Santa en WhatsApp.</p>
 
               <img id="letterPreviewImg" class="letter-image-preview" alt="Tu carta a Santa generada" />
 
               <p class="status-note" id="statusNote"></p>
 
-              <a id="waSendBtn" class="primary-btn wa-btn" href="#" target="_blank" rel="noopener">
+              <button type="button" id="waSendBtn" class="primary-btn wa-btn">
                 <svg class="icon icon-lg" viewBox="0 0 24 24" aria-hidden="true">
                   <path d="m22 2-7 20-4-9-9-4Z"/>
                   <path d="M22 2 11 13"/>
                 </svg>
                 Enviar carta
-              </a>
+              </button>
 
               <button type="button" class="secondary-btn" id="downloadBtn">
                 <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
@@ -1896,6 +1896,27 @@
     let formData = null;
     let generatedBlob = null;
     let generatedUrl = "";
+    let waFallbackUrl = "";
+
+    function buildFallbackText(data) {
+      const lines = [
+        "*CARTA A SANTA 2026*",
+        `De: ${data.nombre}`,
+        `Comportamiento: ${data.comportamiento}`
+      ];
+      if (data.agradecimiento) {
+        lines.push("", `*Agradecimiento del año:*`, data.agradecimiento);
+      }
+      lines.push("", "*Mis deseos:*");
+      data.wishes.forEach((w, i) => lines.push(`${i + 1}. ${w}`));
+      if (data.tallas || data.colores || data.pista) {
+        lines.push("", "*Pistas:*");
+        if (data.tallas) lines.push(`- Tallas: ${data.tallas}`);
+        if (data.colores) lines.push(`- Color o marca: ${data.colores}`);
+        if (data.pista) lines.push(`- Pista extra: ${data.pista}`);
+      }
+      return lines.join("\n");
+    }
 
     form.addEventListener("submit", (e) => {
       e.preventDefault();
@@ -1931,8 +1952,7 @@
         pista: document.getElementById("pista").value.trim()
       };
 
-      const waMsg = `Hola, aquí envío mi carta a Santa. Atte: ${formData.nombre}.`;
-      waSendBtn.href = `https://wa.me/${CONFIG.whatsappNumero}?text=${encodeURIComponent(waMsg)}`;
+      waFallbackUrl = `https://wa.me/${CONFIG.whatsappNumero}?text=${encodeURIComponent(buildFallbackText(formData))}`;
 
       stampStage.style.display = "block";
       generatedStage.classList.remove("active");
@@ -2277,6 +2297,34 @@
       a.click();
       a.remove();
     }
+
+    // Opción 1: Compartir imagen directo en celular (Web Share API) con respaldo automático
+    waSendBtn.addEventListener("click", async () => {
+      if (!generatedBlob) return;
+
+      const file = new File([generatedBlob], "mi-carta-a-santa-2026.png", { type: "image/png" });
+
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        try {
+          await navigator.share({
+            files: [file],
+            title: "Mi Carta a Santa",
+            text: `Hola, aquí envío mi carta a Santa. Atte: ${formData.nombre}.`
+          });
+          statusNote.textContent = "Carta enviada.";
+          return;
+        } catch (err) {
+          if (err && err.name === "AbortError") return;
+        }
+      }
+
+      // Respaldo para computadora o navegadores sin Web Share de archivos
+      downloadImage();
+      statusNote.textContent = "Carta descargada. Adjúntala en el chat de WhatsApp que se abrirá.";
+      setTimeout(() => {
+        window.open(waFallbackUrl, "_blank", "noopener");
+      }, 350);
+    });
 
     document.getElementById("downloadBtn").addEventListener("click", () => {
       downloadImage();
