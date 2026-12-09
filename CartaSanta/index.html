@@ -1,0 +1,2340 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Carta a Santa · 2026</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #0c1f18;
+      --bg-mid: #17372b;
+      --red: #8c1d22;
+      --red-dark: #6d1519;
+      --gold: #b89347;
+      --gold-soft: rgba(184, 147, 71, 0.34);
+      --paper: #f6efe0;
+      --paper-border: #d7c7aa;
+      --ink: #241e18;
+      --muted: #6c6052;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: radial-gradient(circle at 50% 0%, var(--bg-mid) 0%, var(--bg-dark) 78%);
+      color: var(--ink);
+      min-height: 100vh;
+      padding: 26px 16px 48px;
+      position: relative;
+      overflow-x: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    #snow-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .icon {
+      width: 16px;
+      height: 16px;
+      stroke: currentColor;
+      stroke-width: 1.55;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      fill: none;
+      flex-shrink: 0;
+    }
+
+    .icon-lg {
+      width: 19px;
+      height: 19px;
+    }
+
+    /* Papel texturizado */
+    .textured-paper {
+      background-color: var(--paper);
+      background-image:
+        radial-gradient(ellipse at 50% 0%, rgba(255, 253, 248, 0.72) 0%, rgba(224, 208, 178, 0.36) 100%),
+        repeating-linear-gradient(
+          0deg,
+          rgba(122, 98, 66, 0.03) 0px,
+          rgba(122, 98, 66, 0.03) 1px,
+          transparent 1px,
+          transparent 4px
+        ),
+        repeating-linear-gradient(
+          90deg,
+          rgba(122, 98, 66, 0.022) 0px,
+          rgba(122, 98, 66, 0.022) 1px,
+          transparent 1px,
+          transparent 4px
+        ),
+        url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='paperGrain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23paperGrain)' opacity='0.18'/%3E%3C/svg%3E");
+      box-shadow:
+        inset 0 0 52px rgba(154, 126, 84, 0.24),
+        inset 0 1px 0 rgba(255, 255, 255, 0.75);
+    }
+
+    .shell {
+      width: 100%;
+      max-width: 520px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .letter-frame {
+      background: repeating-linear-gradient(
+        -45deg,
+        var(--red),
+        var(--red) 14px,
+        #f4ecdc 14px,
+        #f4ecdc 24px,
+        var(--bg-mid) 24px,
+        var(--bg-mid) 38px,
+        #f4ecdc 38px,
+        #f4ecdc 48px
+      );
+      padding: 7px;
+      border-radius: 20px;
+      box-shadow: 0 28px 68px rgba(0, 0, 0, 0.52);
+    }
+
+    .letter-card {
+      border-radius: 14px;
+      padding: 34px 28px 30px;
+      position: relative;
+      border: 1px solid var(--paper-border);
+      overflow: hidden;
+    }
+
+    .letter-card::after {
+      content: "";
+      position: absolute;
+      inset: 10px;
+      border: 1px solid var(--gold-soft);
+      border-radius: 8px;
+      pointer-events: none;
+    }
+
+    .step {
+      display: none;
+      animation: fadeSlide 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .step.active {
+      display: block;
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--red);
+      border-top: 1px solid rgba(140, 29, 34, 0.3);
+      border-bottom: 1px solid rgba(140, 29, 34, 0.3);
+      padding: 5px 13px;
+      margin-bottom: 16px;
+    }
+
+    /* ========================================
+       PASO 1: BIENVENIDA DE SANTA
+       ======================================== */
+    .santa-intro {
+      text-align: center;
+      padding: 6px 4px 4px;
+    }
+
+    .santa-emblem {
+      width: 112px;
+      height: 112px;
+      margin: 0 auto 18px;
+      border-radius: 50%;
+      background: rgba(140, 29, 34, 0.06);
+      border: 1px solid var(--gold-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: inset 0 0 24px rgba(184, 147, 71, 0.14);
+    }
+
+    .santa-svg {
+      width: 82px;
+      height: 82px;
+      animation: floatGentle 4s ease-in-out infinite;
+    }
+
+    @keyframes floatGentle {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-4px); }
+    }
+
+    .santa-intro h1 {
+      font-family: 'Instrument Serif', serif;
+      font-weight: 400;
+      font-size: 46px;
+      line-height: 1.05;
+      color: var(--bg-dark);
+      margin-bottom: 14px;
+    }
+
+    .santa-speech {
+      font-family: 'Instrument Serif', serif;
+      font-style: italic;
+      font-size: 24px;
+      line-height: 1.35;
+      color: var(--ink);
+      max-width: 395px;
+      margin: 0 auto 10px;
+    }
+
+    .santa-sub {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 26px;
+    }
+
+    /* ========================================
+       PASO 2: MINIJUEGO DEL TRINEO
+       ======================================== */
+    .game-stage {
+      text-align: center;
+    }
+
+    .game-stage h2 {
+      font-family: 'Instrument Serif', serif;
+      font-weight: 400;
+      font-size: 38px;
+      line-height: 1.05;
+      color: var(--bg-dark);
+      margin-bottom: 6px;
+    }
+
+    .game-sub {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+
+    .game-hud {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 14px;
+      background: rgba(255, 252, 245, 0.72);
+      border: 1px solid #d4c4a6;
+      border-bottom: none;
+      border-radius: 12px 12px 0 0;
+      font-size: 13px;
+      color: var(--bg-dark);
+    }
+
+    .hud-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 600;
+    }
+
+    .hud-item .icon {
+      color: var(--red);
+    }
+
+    .game-frame {
+      position: relative;
+      width: 100%;
+      height: 295px;
+      border-radius: 0 0 12px 12px;
+      overflow: hidden;
+      border: 1px solid #d4c4a6;
+      background: linear-gradient(180deg, #0d231b 0%, #17382b 100%);
+      box-shadow: inset 0 0 36px rgba(0, 0, 0, 0.35);
+      margin-bottom: 14px;
+    }
+
+    .game-frame.shake {
+      animation: gentleShake 0.28s ease;
+    }
+
+    @keyframes gentleShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      75% { transform: translateX(5px); }
+    }
+
+    #gameCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+      cursor: ew-resize;
+    }
+
+    .game-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(12, 31, 24, 0.86);
+      backdrop-filter: blur(4px);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      color: #f6efe0;
+      animation: fadeSlide 0.3s ease;
+    }
+
+    .game-overlay.open {
+      display: flex;
+    }
+
+    .game-overlay-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      border: 1px solid rgba(184, 147, 71, 0.65);
+      color: #e6c677;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 12px;
+    }
+
+    .game-overlay h3 {
+      font-family: 'Instrument Serif', serif;
+      font-weight: 400;
+      font-size: 34px;
+      margin-bottom: 6px;
+      color: #fcf9f2;
+    }
+
+    .game-overlay p {
+      font-size: 13px;
+      color: rgba(246, 239, 224, 0.8);
+      margin-bottom: 18px;
+    }
+
+    .game-overlay .primary-btn {
+      max-width: 240px;
+    }
+
+    .game-tip {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* ========================================
+       PASO 3: FORMULARIO DE LA CARTA
+       ======================================== */
+    .form-header {
+      text-align: center;
+      border-bottom: 1px solid rgba(154, 126, 84, 0.28);
+      padding-bottom: 16px;
+      margin-bottom: 20px;
+    }
+
+    .form-header h2 {
+      font-family: 'Instrument Serif', serif;
+      font-weight: 400;
+      font-size: 42px;
+      line-height: 1.04;
+      color: var(--bg-dark);
+    }
+
+    .field {
+      margin-bottom: 15px;
+    }
+
+    .field-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    label {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 7px;
+      font-family: 'Instrument Serif', serif;
+      font-size: 21px;
+      font-weight: 400;
+      color: var(--bg-dark);
+      margin-bottom: 7px;
+    }
+
+    label .icon {
+      color: var(--red);
+    }
+
+    label .opt {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    input[type="text"],
+    textarea {
+      width: 100%;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 16px;
+      color: var(--ink);
+      background: rgba(255, 252, 245, 0.74);
+      border: 1px solid #d4c4a6;
+      border-radius: 10px;
+      padding: 11px 13px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 74px;
+    }
+
+    input::placeholder,
+    textarea::placeholder {
+      color: #9c8f7d;
+      font-size: 14px;
+    }
+
+    input:focus,
+    textarea:focus {
+      background: rgba(255, 253, 249, 0.96);
+      border-color: var(--red);
+      box-shadow: 0 0 0 3px rgba(140, 29, 34, 0.1);
+    }
+
+    /* Comportamiento */
+    .behavior-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .behavior-btn {
+      font-family: inherit;
+      background: rgba(255, 252, 245, 0.7);
+      border: 1px solid #d4c4a6;
+      border-radius: 10px;
+      padding: 11px 6px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      color: var(--ink);
+      transition: all 0.2s ease;
+    }
+
+    .behavior-btn .icon {
+      color: var(--muted);
+    }
+
+    .behavior-btn span {
+      font-family: 'Instrument Serif', serif;
+      font-size: 19px;
+      line-height: 1.1;
+    }
+
+    .behavior-btn.active {
+      background: rgba(140, 29, 34, 0.08);
+      border-color: var(--red);
+      color: var(--red);
+      box-shadow: 0 4px 12px rgba(140, 29, 34, 0.1);
+    }
+
+    .behavior-btn.active .icon {
+      color: var(--red);
+    }
+
+    /* Lista de deseos */
+    .wish-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .wish-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      animation: fadeSlide 0.25s ease;
+    }
+
+    .wish-index {
+      font-family: 'Instrument Serif', serif;
+      font-size: 20px;
+      color: var(--red);
+      width: 18px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+
+    .remove-btn {
+      background: none;
+      border: none;
+      color: var(--muted);
+      cursor: pointer;
+      padding: 6px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: color 0.2s, background 0.2s;
+    }
+
+    .remove-btn:hover {
+      color: var(--red);
+      background: rgba(140, 29, 34, 0.08);
+    }
+
+    .add-wish-btn {
+      margin-top: 8px;
+      width: 100%;
+      background: transparent;
+      border: 1px dashed #bfa980;
+      color: var(--bg-mid);
+      font-family: 'Instrument Serif', serif;
+      font-size: 19px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.2s, border-color 0.2s;
+    }
+
+    .add-wish-btn:hover {
+      background: rgba(184, 147, 71, 0.1);
+      border-color: var(--gold);
+    }
+
+    .add-wish-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* Firma */
+    .signature-box {
+      background: rgba(255, 253, 248, 0.78);
+      border: 1px solid #d4c4a6;
+      border-radius: 11px;
+      padding: 10px 12px 8px;
+    }
+
+    .signature-wrap {
+      position: relative;
+      width: 100%;
+      height: 100px;
+      border-bottom: 1px dashed rgba(140, 122, 92, 0.42);
+      margin-bottom: 6px;
+    }
+
+    #signatureCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+      cursor: crosshair;
+    }
+
+    .sig-placeholder {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      font-family: 'Instrument Serif', serif;
+      font-style: italic;
+      font-size: 20px;
+      color: rgba(124, 110, 92, 0.55);
+      transition: opacity 0.2s;
+    }
+
+    .sig-placeholder.hidden {
+      opacity: 0;
+    }
+
+    .sig-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .sig-preview-name {
+      font-family: 'Instrument Serif', serif;
+      font-style: italic;
+      font-size: 19px;
+      color: var(--muted);
+    }
+
+    .clear-btn {
+      background: none;
+      border: 1px solid #d4c4a6;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 12px;
+      padding: 4px 9px;
+      border-radius: 7px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .clear-btn:hover {
+      border-color: var(--red);
+      color: var(--red);
+    }
+
+    .divider {
+      height: 1px;
+      background: rgba(154, 126, 84, 0.26);
+      margin: 18px 0;
+    }
+
+    /* Botones */
+    .primary-btn {
+      width: 100%;
+      background: var(--red);
+      color: #fcf9f2;
+      font-family: 'Instrument Serif', serif;
+      font-size: 23px;
+      letter-spacing: 0.02em;
+      border: none;
+      border-radius: 10px;
+      padding: 14px 18px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      box-shadow: 0 10px 22px rgba(140, 29, 34, 0.28);
+      transition: background 0.2s, transform 0.15s;
+      text-decoration: none;
+    }
+
+    .primary-btn:hover {
+      background: var(--red-dark);
+      transform: translateY(-1px);
+    }
+
+    .primary-btn:active {
+      transform: scale(0.99);
+    }
+
+    .wa-btn {
+      background: var(--bg-mid);
+      box-shadow: 0 10px 22px rgba(23, 55, 43, 0.28);
+      margin-bottom: 10px;
+    }
+
+    .wa-btn:hover {
+      background: var(--bg-dark);
+    }
+
+    .secondary-btn {
+      width: 100%;
+      background: rgba(255, 252, 245, 0.65);
+      border: 1px solid #cbbba0;
+      color: var(--ink);
+      font-family: 'Instrument Serif', serif;
+      font-size: 22px;
+      letter-spacing: 0.02em;
+      padding: 12px 16px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-decoration: none;
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .secondary-btn:hover {
+      border-color: var(--gold);
+      background: rgba(255, 253, 248, 0.92);
+    }
+
+    .text-link {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 13px;
+      text-decoration: underline;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      margin-top: 4px;
+    }
+
+    .text-link-light {
+      color: rgba(246, 239, 224, 0.78);
+      margin-top: 12px;
+    }
+
+    .error-msg {
+      display: none;
+      color: var(--red);
+      font-size: 13px;
+      text-align: center;
+      margin-bottom: 10px;
+    }
+
+    /* ========================================
+       PASO 4: SELLAR Y GENERAR IMAGEN
+       ======================================== */
+    .result-area {
+      text-align: center;
+    }
+
+    .stamp-stage {
+      padding: 12px 0 8px;
+    }
+
+    .stamp-stage h2 {
+      font-family: 'Instrument Serif', serif;
+      font-weight: 400;
+      font-size: 38px;
+      color: var(--bg-dark);
+      margin-bottom: 8px;
+    }
+
+    .stamp-stage p {
+      font-size: 14px;
+      color: var(--muted);
+      margin-bottom: 24px;
+    }
+
+    .stamp-pad {
+      position: relative;
+      width: 156px;
+      height: 156px;
+      margin: 0 auto 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .stamp-btn {
+      width: 146px;
+      height: 146px;
+      border-radius: 50%;
+      border: 1.5px dashed rgba(140, 29, 34, 0.5);
+      background: rgba(140, 29, 34, 0.04);
+      color: var(--red);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.2s, background 0.2s, border-color 0.2s;
+    }
+
+    .stamp-btn:hover {
+      transform: scale(1.04);
+      background: rgba(140, 29, 34, 0.09);
+      border-color: var(--red);
+    }
+
+    .stamp-btn span {
+      font-family: 'Instrument Serif', serif;
+      font-size: 21px;
+      line-height: 1.1;
+    }
+
+    .stamp-img {
+      display: none;
+      width: 146px;
+      height: auto;
+      filter: drop-shadow(0 10px 18px rgba(36, 30, 24, 0.3));
+    }
+
+    .stamp-img.stamped {
+      display: block;
+      animation: waxStamp 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .sparkle {
+      position: absolute;
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--gold);
+      pointer-events: none;
+      animation: sparkleOut 0.65s ease-out forwards;
+    }
+
+    @keyframes waxStamp {
+      0% { opacity: 0; transform: scale(1.5) rotate(-14deg); }
+      65% { opacity: 1; transform: scale(0.94) rotate(-2deg); }
+      100% { opacity: 1; transform: scale(1) rotate(-4deg); }
+    }
+
+    @keyframes sparkleOut {
+      0% { opacity: 1; transform: translate(0, 0) scale(1); }
+      100% { opacity: 0; transform: translate(var(--tx), var(--ty)) scale(0.2); }
+    }
+
+    .generated-stage {
+      display: none;
+      animation: fadeSlide 0.45s ease;
+    }
+
+    .generated-stage.active {
+      display: block;
+    }
+
+    .generated-stage h2 {
+      font-family: 'Instrument Serif', serif;
+      font-weight: 400;
+      font-size: 36px;
+      color: var(--bg-dark);
+      margin-bottom: 6px;
+    }
+
+    .generated-hint {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+
+    .letter-image-preview {
+      width: 100%;
+      max-width: 360px;
+      border-radius: 12px;
+      display: block;
+      margin: 0 auto 16px;
+      box-shadow: 0 14px 34px rgba(36, 30, 24, 0.24);
+      border: 1px solid var(--paper-border);
+    }
+
+    .status-note {
+      font-size: 12px;
+      color: var(--bg-mid);
+      margin-bottom: 12px;
+      min-height: 18px;
+    }
+
+    @media (max-width: 480px) {
+      .letter-card {
+        padding: 28px 18px 24px;
+      }
+      .letter-card::after {
+        inset: 8px;
+      }
+      .field-row {
+        grid-template-columns: 1fr;
+      }
+      .santa-intro h1 {
+        font-size: 40px;
+      }
+      .form-header h2 {
+        font-size: 36px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="snow-canvas"></canvas>
+
+  <main class="shell">
+    <div class="letter-frame">
+      <section class="letter-card textured-paper">
+
+        <!-- PASO 1: SANTA DANDO EL MENSAJE -->
+        <div class="step active" id="stepIntro">
+          <div class="santa-intro">
+            <div class="badge">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <line x1="2" x2="22" y1="12" y2="12"/>
+                <line x1="12" x2="12" y1="2" y2="22"/>
+                <path d="m20 16-4-4 4-4"/>
+                <path d="m4 8 4 4-4 4"/>
+                <path d="m16 4-4 4-4-4"/>
+                <path d="m8 20 4-4 4 4"/>
+              </svg>
+              Polo Norte · 2026
+            </div>
+
+            <div class="santa-emblem" aria-hidden="true">
+              <svg class="santa-svg" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M26 42C28 24 41 15 56 17C67 18 75 26 78 35" fill="#8c1d22" stroke="#241e18" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                <circle cx="80" cy="37" r="5.5" fill="#fcf9f2" stroke="#241e18" stroke-width="2"/>
+                <rect x="22" y="38" width="52" height="10" rx="5" fill="#fcf9f2" stroke="#241e18" stroke-width="2"/>
+                <path d="M29 48V56C29 66 37 74 48 74C59 74 67 66 67 56V48" fill="#f2d9c2" stroke="#241e18" stroke-width="2"/>
+                <circle cx="40" cy="56" r="5" stroke="#b89347" stroke-width="1.8" fill="#fcf9f2" fill-opacity="0.45"/>
+                <circle cx="56" cy="56" r="5" stroke="#b89347" stroke-width="1.8" fill="#fcf9f2" fill-opacity="0.45"/>
+                <path d="M45 56H51" stroke="#b89347" stroke-width="1.8"/>
+                <circle cx="40" cy="56" r="1.4" fill="#241e18"/>
+                <circle cx="56" cy="56" r="1.4" fill="#241e18"/>
+                <path d="M27 57C25 74 35 88 48 90C61 88 71 74 69 57C64 62 57 64 48 64C39 64 32 62 27 57Z" fill="#fcf9f2" stroke="#241e18" stroke-width="2" stroke-linejoin="round"/>
+                <path d="M48 63C43 60 36 61 33 65C37 68 44 68 48 65C52 68 59 68 63 65C60 61 53 60 48 63Z" fill="#fcf9f2" stroke="#241e18" stroke-width="1.8" stroke-linejoin="round"/>
+                <circle cx="48" cy="61" r="2.6" fill="#d98a7c" stroke="#241e18" stroke-width="1.5"/>
+              </svg>
+            </div>
+
+            <h1>Hola, soy Santa</h1>
+            <p class="santa-speech">
+              "Este año el trineo va lleno, así que dejé tu regalo en manos de una ayudante de Santa. Supera una pequeña prueba, escribe tu carta y envíasela a ella."
+            </p>
+            <p class="santa-sub">Misión rápida del Polo Norte.</p>
+
+            <button type="button" class="primary-btn" id="startGameBtn">
+              <svg class="icon icon-lg" viewBox="0 0 24 24" aria-hidden="true">
+                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+              </svg>
+              Comenzar prueba
+            </button>
+          </div>
+        </div>
+
+        <!-- PASO 2: JUEGUITO DEL TRINEO -->
+        <div class="step" id="stepGame">
+          <div class="game-stage">
+            <div class="badge">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="3" y="8" width="18" height="4" rx="1"/>
+                <path d="M12 8v13"/>
+                <path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/>
+                <path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/>
+              </svg>
+              Prueba del Trineo
+            </div>
+            <h2>Atrapa 6 regalos</h2>
+            <p class="game-sub">Desliza el trineo para juntar regalos y esquivar el carbón.</p>
+
+            <div class="game-hud">
+              <span class="hud-item">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="3" y="8" width="18" height="4" rx="1"/>
+                  <path d="M12 8v13"/>
+                  <path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/>
+                </svg>
+                Regalos: <span id="scoreText">0</span> / 6
+              </span>
+              <span class="hud-item">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>
+                </svg>
+                Carbón: <span id="coalText">0</span>
+              </span>
+            </div>
+
+            <div class="game-frame" id="gameFrame">
+              <canvas id="gameCanvas"></canvas>
+
+              <div class="game-overlay" id="gameWinOverlay">
+                <div class="game-overlay-icon">
+                  <svg class="icon icon-lg" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M20 6 9 17l-5-5"/>
+                  </svg>
+                </div>
+                <h3>Prueba superada</h3>
+                <p id="winSummary">Desbloqueaste tu carta oficial a Santa.</p>
+                <button type="button" class="primary-btn" id="goToFormBtn">
+                  <svg class="icon icon-lg" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M12 20h9"/>
+                    <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>
+                  </svg>
+                  Escribir mi carta
+                </button>
+                <button type="button" class="text-link text-link-light" id="replayGameBtn">
+                  Jugar otra vez
+                </button>
+              </div>
+            </div>
+
+            <p class="game-tip">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="m18 8 4 4-4 4"/>
+                <path d="M2 12h20"/>
+                <path d="m6 8-4 4 4 4"/>
+              </svg>
+              Mueve el dedo o cursor de lado a lado
+            </p>
+            <div>
+              <button type="button" class="text-link" id="skipGameBtn">Saltar prueba e ir a la carta</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- PASO 3: FORMULARIO DE LA CARTA -->
+        <div class="step" id="stepForm">
+          <header class="form-header">
+            <div class="badge">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <line x1="2" x2="22" y1="12" y2="12"/>
+                <line x1="12" x2="12" y1="2" y2="22"/>
+                <path d="m20 16-4-4 4-4"/>
+                <path d="m4 8 4 4-4 4"/>
+                <path d="m16 4-4 4-4-4"/>
+                <path d="m8 20 4-4 4 4"/>
+              </svg>
+              Polo Norte · 2026
+            </div>
+            <h2>Mi Carta a Santa</h2>
+          </header>
+
+          <form id="santaForm" novalidate>
+            <!-- Nombre -->
+            <div class="field">
+              <label for="senderName">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/>
+                  <circle cx="12" cy="7" r="4"/>
+                </svg>
+                Tu nombre
+              </label>
+              <input type="text" id="senderName" placeholder="Escribe tu nombre" required />
+            </div>
+
+            <!-- Comportamiento -->
+            <div class="field">
+              <label>
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                </svg>
+                ¿Cómo te portaste?
+              </label>
+              <div class="behavior-grid">
+                <button type="button" class="behavior-btn active" data-value="Muy bien">
+                  <svg class="icon icon-lg" viewBox="0 0 24 24" aria-hidden="true">
+                    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+                  </svg>
+                  <span>Muy bien</span>
+                </button>
+                <button type="button" class="behavior-btn" data-value="Más o menos">
+                  <svg class="icon icon-lg" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/>
+                    <path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/>
+                    <path d="M7 21h10"/>
+                    <path d="M12 3v18"/>
+                  </svg>
+                  <span>Más o menos</span>
+                </button>
+                <button type="button" class="behavior-btn" data-value="Carbón">
+                  <svg class="icon icon-lg" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>
+                  </svg>
+                  <span>Carbón</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="divider"></div>
+
+            <!-- Agradecimiento del año -->
+            <div class="field">
+              <label for="agradecimiento">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>
+                </svg>
+                Agradecimiento del año <span class="opt">(opcional)</span>
+              </label>
+              <textarea id="agradecimiento" placeholder="Algo o alguien por quien agradeces este 2026..."></textarea>
+            </div>
+
+            <div class="divider"></div>
+
+            <!-- Deseos -->
+            <div class="field">
+              <label>
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="3" y="8" width="18" height="4" rx="1"/>
+                  <path d="M12 8v13"/>
+                  <path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/>
+                  <path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/>
+                </svg>
+                Mis deseos
+              </label>
+              <div class="wish-list" id="wishList"></div>
+              <button type="button" class="add-wish-btn" id="addWishBtn">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M5 12h14"/>
+                  <path d="M12 5v14"/>
+                </svg>
+                Agregar deseo
+              </button>
+            </div>
+
+            <div class="divider"></div>
+
+            <!-- Pistas rápidas -->
+            <div class="field-row">
+              <div class="field">
+                <label for="tallas">
+                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/>
+                  </svg>
+                  Tallas
+                </label>
+                <input type="text" id="tallas" placeholder="Playera / Tenis" />
+              </div>
+              <div class="field">
+                <label for="colores">
+                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/>
+                    <circle cx="7.5" cy="7.5" r=".7" fill="currentColor"/>
+                  </svg>
+                  Color o marca
+                </label>
+                <input type="text" id="colores" placeholder="Negro, Nike..." />
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="pista">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+                  <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+                </svg>
+                Link o pista extra <span class="opt">(opcional)</span>
+              </label>
+              <input type="text" id="pista" placeholder="Link, detalle o algo que no quieras" />
+            </div>
+
+            <div class="divider"></div>
+
+            <!-- Firma -->
+            <div class="field">
+              <label>
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M20 20H7L3 16c-.8-.8-.8-2 0-2.8L13.8 2.4c.8-.8 2-.8 2.8 0L21 6.8c.8.8.8 2 0 2.8L11 19.6"/>
+                </svg>
+                Tu firma
+              </label>
+              <div class="signature-box">
+                <div class="signature-wrap">
+                  <canvas id="signatureCanvas"></canvas>
+                  <div class="sig-placeholder" id="sigPlaceholder">Firma aquí</div>
+                </div>
+                <div class="sig-footer">
+                  <span class="sig-preview-name" id="sigPreviewName">Remitente</span>
+                  <button type="button" class="clear-btn" id="clearSigBtn">
+                    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+                      <path d="M3 3v5h5"/>
+                    </svg>
+                    Limpiar
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <p class="error-msg" id="errorMsg"></p>
+
+            <button type="submit" class="primary-btn">
+              <svg class="icon icon-lg" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M5 22h14"/>
+                <path d="M19.27 13.73A2.5 2.5 0 0 0 17.5 13h-11A2.5 2.5 0 0 0 4 15.5V17a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-1.5c0-.66-.26-1.3-.73-1.77Z"/>
+                <path d="M14 13V8.5C14 7 15 7 15 5a3 3 0 0 0-3-3c-1.66 0-3 1-3 3s1 2 1 3.5V13"/>
+              </svg>
+              Continuar y sellar
+            </button>
+          </form>
+        </div>
+
+        <!-- PASO 4: SELLAR Y GENERAR IMAGEN -->
+        <div class="step" id="stepResult">
+          <div class="result-area">
+            <div class="stamp-stage" id="stampStage">
+              <h2>Sella tu carta</h2>
+              <p>Toca el círculo para estampar el sello y generar tu carta en imagen.</p>
+
+              <div class="stamp-pad" id="stampPad">
+                <button type="button" class="stamp-btn" id="stampBtn">
+                  <svg class="icon icon-lg" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M5 22h14"/>
+                    <path d="M19.27 13.73A2.5 2.5 0 0 0 17.5 13h-11A2.5 2.5 0 0 0 4 15.5V17a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-1.5c0-.66-.26-1.3-.73-1.77Z"/>
+                    <path d="M14 13V8.5C14 7 15 7 15 5a3 3 0 0 0-3-3c-1.66 0-3 1-3 3s1 2 1 3.5V13"/>
+                  </svg>
+                  <span>Estampar sello</span>
+                </button>
+                <img
+                  src="https://i.imgur.com/LWvgJ6y.png"
+                  alt="Sello oficial del Polo Norte"
+                  class="stamp-img"
+                  id="stampImg"
+                />
+              </div>
+
+              <button type="button" class="text-link" id="backFromStamp">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="m12 19-7-7 7-7"/>
+                  <path d="M19 12H5"/>
+                </svg>
+                Editar carta
+              </button>
+            </div>
+
+            <div class="generated-stage" id="generatedStage">
+              <h2>Carta lista</h2>
+              <p class="generated-hint">Descarga tu carta y envíasela por WhatsApp a la ayudante de Santa.</p>
+
+              <img id="letterPreviewImg" class="letter-image-preview" alt="Tu carta a Santa generada" />
+
+              <p class="status-note" id="statusNote"></p>
+
+              <a id="waSendBtn" class="primary-btn wa-btn" href="#" target="_blank" rel="noopener">
+                <svg class="icon icon-lg" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="m22 2-7 20-4-9-9-4Z"/>
+                  <path d="M22 2 11 13"/>
+                </svg>
+                Enviar carta
+              </a>
+
+              <button type="button" class="secondary-btn" id="downloadBtn">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                  <polyline points="7 10 12 15 17 10"/>
+                  <line x1="12" x2="12" y1="15" y2="3"/>
+                </svg>
+                Descargar carta
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const CONFIG = {
+      whatsappNumero: "524659559601",
+      sealUrl: "https://i.imgur.com/LWvgJ6y.png",
+      // Opcional: pega aquí el enlace directo de un MP3 navideño si prefieres tu propia canción.
+      // Si lo dejas vacío, sonará la cajita musical navideña integrada (Noche de Paz).
+      musicaUrl: ""
+    };
+
+    // ==========================================
+    // MÚSICA NAVIDEÑA DE FONDO (AUTOMÁTICA AL INICIAR)
+    // ==========================================
+    let isMusicPlaying = false;
+    let externalAudio = null;
+    let audioCtx = null;
+    let masterGain = null;
+    let melodyTimer = null;
+    let noteIndex = 0;
+
+    const NOTE_FREQ = {
+      C3: 130.81, F3: 174.61, G3: 196.00,
+      C4: 261.63, D4: 293.66, E4: 329.63, F4: 349.23, G4: 392.00, A4: 440.00, B4: 493.88,
+      C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99
+    };
+
+    const SILENT_NIGHT = [
+      ["G4", 1.5, "C3"], ["A4", 0.5, null], ["G4", 1.0, "G3"], ["E4", 3.0, "C3"],
+      ["G4", 1.5, "C3"], ["A4", 0.5, null], ["G4", 1.0, "G3"], ["E4", 3.0, "C3"],
+      ["D5", 2.0, "G3"], ["D5", 1.0, null], ["B4", 3.0, "G3"],
+      ["C5", 2.0, "C3"], ["C5", 1.0, null], ["G4", 3.0, "C3"],
+      ["A4", 2.0, "F3"], ["A4", 1.0, null], ["C5", 1.5, "F3"], ["B4", 0.5, null], ["A4", 1.0, null],
+      ["G4", 1.5, "C3"], ["A4", 0.5, null], ["G4", 1.0, "G3"], ["E4", 3.0, "C3"],
+      ["A4", 2.0, "F3"], ["A4", 1.0, null], ["C5", 1.5, "F3"], ["B4", 0.5, null], ["A4", 1.0, null],
+      ["G4", 1.5, "C3"], ["A4", 0.5, null], ["G4", 1.0, "G3"], ["E4", 3.0, "C3"],
+      ["D5", 2.0, "G3"], ["D5", 1.0, null], ["F5", 1.5, "G3"], ["D5", 0.5, null], ["B4", 1.0, null],
+      ["C5", 3.0, "C3"], ["E5", 3.0, "G3"],
+      ["C5", 1.0, "C3"], ["G4", 1.0, null], ["E4", 1.0, null],
+      ["G4", 1.5, "G3"], ["F4", 0.5, null], ["D4", 1.0, null],
+      ["C4", 4.0, "C3"], [null, 1.5, null]
+    ];
+
+    function playCelestaTone(freq, durationSec, volume = 0.16) {
+      if (!audioCtx || !masterGain) return;
+      const now = audioCtx.currentTime;
+
+      const osc1 = audioCtx.createOscillator();
+      const osc2 = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+
+      osc1.type = "sine";
+      osc1.frequency.setValueAtTime(freq, now);
+
+      osc2.type = "triangle";
+      osc2.frequency.setValueAtTime(freq * 2, now);
+
+      const overtoneGain = audioCtx.createGain();
+      overtoneGain.gain.setValueAtTime(0.14, now);
+      overtoneGain.gain.exponentialRampToValueAtTime(0.001, now + Math.min(durationSec, 0.9));
+
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(volume, now + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0008, now + durationSec + 0.7);
+
+      osc1.connect(gain);
+      osc2.connect(overtoneGain);
+      overtoneGain.connect(gain);
+      gain.connect(masterGain);
+
+      osc1.start(now);
+      osc2.start(now);
+      osc1.stop(now + durationSec + 0.75);
+      osc2.stop(now + durationSec + 0.75);
+    }
+
+    function scheduleNextNote() {
+      if (!isMusicPlaying) return;
+      const [note, beats, bass] = SILENT_NIGHT[noteIndex];
+      const beatMs = 560;
+      const durSec = (beats * beatMs) / 1000;
+
+      if (note && NOTE_FREQ[note]) {
+        playCelestaTone(NOTE_FREQ[note], durSec, 0.15);
+      }
+      if (bass && NOTE_FREQ[bass]) {
+        playCelestaTone(NOTE_FREQ[bass], durSec * 1.15, 0.07);
+      }
+
+      noteIndex = (noteIndex + 1) % SILENT_NIGHT.length;
+      melodyTimer = setTimeout(scheduleNextNote, beats * beatMs);
+    }
+
+    function startMusic() {
+      if (isMusicPlaying) return;
+
+      if (CONFIG.musicaUrl) {
+        if (!externalAudio) {
+          externalAudio = new Audio(CONFIG.musicaUrl);
+          externalAudio.loop = true;
+          externalAudio.volume = 0.35;
+        }
+        externalAudio.play().then(() => {
+          isMusicPlaying = true;
+        }).catch(() => {});
+        return;
+      }
+
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) return;
+
+      if (!audioCtx) {
+        audioCtx = new AudioContextClass();
+        masterGain = audioCtx.createGain();
+        masterGain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+        masterGain.connect(audioCtx.destination);
+      }
+
+      if (audioCtx.state === "suspended") {
+        audioCtx.resume();
+      }
+
+      masterGain.gain.cancelScheduledValues(audioCtx.currentTime);
+      masterGain.gain.linearRampToValueAtTime(0.85, audioCtx.currentTime + 0.5);
+
+      isMusicPlaying = true;
+      clearTimeout(melodyTimer);
+      scheduleNextNote();
+    }
+
+    // Precarga del sello con CORS
+    let sealCanvasImg = null;
+    (function preloadSeal() {
+      const img = new Image();
+      img.crossOrigin = "anonymous";
+      img.onload = () => { sealCanvasImg = img; };
+      img.onerror = () => { sealCanvasImg = null; };
+      img.src = CONFIG.sealUrl;
+    })();
+
+    // Navegación entre pasos
+    const stepIntro = document.getElementById("stepIntro");
+    const stepGame = document.getElementById("stepGame");
+    const stepForm = document.getElementById("stepForm");
+    const stepResult = document.getElementById("stepResult");
+
+    function showStep(target) {
+      if (target !== stepGame) stopGame();
+      [stepIntro, stepGame, stepForm, stepResult].forEach((s) => s.classList.remove("active"));
+      target.classList.add("active");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    document.getElementById("startGameBtn").addEventListener("click", () => {
+      startMusic();
+      showStep(stepGame);
+      requestAnimationFrame(startGame);
+    });
+
+    document.getElementById("skipGameBtn").addEventListener("click", () => {
+      showStep(stepForm);
+      requestAnimationFrame(setupSignatureCanvas);
+    });
+
+    document.getElementById("goToFormBtn").addEventListener("click", () => {
+      showStep(stepForm);
+      requestAnimationFrame(setupSignatureCanvas);
+    });
+
+    document.getElementById("replayGameBtn").addEventListener("click", () => {
+      startGame();
+    });
+
+    // ==========================================
+    // MINIJUEGO: ATRAPA 6 REGALOS EN EL TRINEO
+    // ==========================================
+    const gameCanvas = document.getElementById("gameCanvas");
+    const gCtx = gameCanvas.getContext("2d");
+    const gameFrame = document.getElementById("gameFrame");
+    const scoreText = document.getElementById("scoreText");
+    const coalText = document.getElementById("coalText");
+    const gameWinOverlay = document.getElementById("gameWinOverlay");
+    const winSummary = document.getElementById("winSummary");
+
+    const GOAL_GIFTS = 6;
+    let gameRaf = null;
+    let gameRunning = false;
+    let gameW = 440;
+    let gameH = 295;
+    let sleighX = 220;
+    let sleighTargetX = 220;
+    let score = 0;
+    let coalHits = 0;
+    let items = [];
+    let particles = [];
+    let popups = [];
+    let bgStars = [];
+    let spawnTimer = 0;
+    let lastFrameTime = 0;
+
+    function initGameCanvas() {
+      const rect = gameCanvas.parentElement.getBoundingClientRect();
+      gameW = rect.width || 440;
+      gameH = rect.height || 295;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      gameCanvas.width = gameW * dpr;
+      gameCanvas.height = gameH * dpr;
+      gCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      bgStars = Array.from({ length: 28 }, () => ({
+        x: Math.random() * gameW,
+        y: Math.random() * (gameH * 0.72),
+        r: Math.random() * 1.4 + 0.5,
+        phase: Math.random() * Math.PI * 2
+      }));
+    }
+
+    function startGame() {
+      initGameCanvas();
+      gameWinOverlay.classList.remove("open");
+      score = 0;
+      coalHits = 0;
+      scoreText.textContent = "0";
+      coalText.textContent = "0";
+      sleighX = gameW / 2;
+      sleighTargetX = gameW / 2;
+      items = [];
+      particles = [];
+      popups = [];
+      spawnTimer = 0.25;
+      lastFrameTime = performance.now();
+      gameRunning = true;
+
+      if (gameRaf) cancelAnimationFrame(gameRaf);
+      gameRaf = requestAnimationFrame(gameLoop);
+    }
+
+    function stopGame() {
+      gameRunning = false;
+      if (gameRaf) {
+        cancelAnimationFrame(gameRaf);
+        gameRaf = null;
+      }
+    }
+
+    function spawnItem() {
+      const isCoal = Math.random() < 0.26;
+      const margin = 30;
+      items.push({
+        type: isCoal ? "coal" : "gift",
+        variant: Math.random() < 0.5 ? 0 : 1,
+        x: margin + Math.random() * (gameW - margin * 2),
+        y: -26,
+        vy: isCoal ? 150 + Math.random() * 60 : 130 + Math.random() * 55,
+        rot: (Math.random() - 0.5) * 0.4,
+        vrot: (Math.random() - 0.5) * 1.6,
+        size: isCoal ? 22 : 26
+      });
+    }
+
+    function emitBurst(x, y, color) {
+      for (let i = 0; i < 10; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = 40 + Math.random() * 90;
+        particles.push({
+          x,
+          y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          life: 0.55,
+          color
+        });
+      }
+    }
+
+    function drawSleigh(x, y) {
+      gCtx.save();
+      gCtx.translate(x, y);
+
+      gCtx.strokeStyle = "#d9b45e";
+      gCtx.lineWidth = 2.6;
+      gCtx.lineCap = "round";
+      gCtx.beginPath();
+      gCtx.moveTo(-34, 15);
+      gCtx.lineTo(28, 15);
+      gCtx.quadraticCurveTo(38, 15, 38, 5);
+      gCtx.stroke();
+
+      gCtx.lineWidth = 2;
+      gCtx.beginPath();
+      gCtx.moveTo(-20, 15);
+      gCtx.lineTo(-18, 7);
+      gCtx.moveTo(16, 15);
+      gCtx.lineTo(14, 7);
+      gCtx.stroke();
+
+      gCtx.fillStyle = "#9b2226";
+      gCtx.strokeStyle = "#e6c677";
+      gCtx.lineWidth = 1.6;
+      gCtx.beginPath();
+      gCtx.moveTo(-30, -10);
+      gCtx.lineTo(-24, 8);
+      gCtx.lineTo(24, 8);
+      gCtx.quadraticCurveTo(32, 6, 30, -6);
+      gCtx.lineTo(14, -6);
+      gCtx.quadraticCurveTo(6, -1, -8, -1);
+      gCtx.lineTo(-16, -10);
+      gCtx.closePath();
+      gCtx.fill();
+      gCtx.stroke();
+
+      gCtx.restore();
+    }
+
+    function drawGift(it) {
+      gCtx.save();
+      gCtx.translate(it.x, it.y);
+      gCtx.rotate(it.rot);
+      const s = it.size;
+      const boxColor = it.variant === 0 ? "#a6262a" : "#d4ae58";
+      const ribbonColor = it.variant === 0 ? "#e6c677" : "#8c1d22";
+
+      gCtx.fillStyle = boxColor;
+      gCtx.beginPath();
+      gCtx.roundRect(-s / 2, -s / 2, s, s, 4);
+      gCtx.fill();
+
+      gCtx.fillStyle = ribbonColor;
+      gCtx.fillRect(-2.5, -s / 2, 5, s);
+      gCtx.fillRect(-s / 2, -2.5, s, 5);
+
+      gCtx.strokeStyle = ribbonColor;
+      gCtx.lineWidth = 2;
+      gCtx.beginPath();
+      gCtx.ellipse(-5, -s / 2 - 2, 4.5, 2.6, -0.35, 0, Math.PI * 2);
+      gCtx.ellipse(5, -s / 2 - 2, 4.5, 2.6, 0.35, 0, Math.PI * 2);
+      gCtx.stroke();
+
+      gCtx.restore();
+    }
+
+    function drawCoal(it) {
+      gCtx.save();
+      gCtx.translate(it.x, it.y);
+      gCtx.rotate(it.rot);
+      gCtx.fillStyle = "#2b2826";
+      gCtx.strokeStyle = "#5c5752";
+      gCtx.lineWidth = 1.4;
+      gCtx.beginPath();
+      gCtx.moveTo(-10, -4);
+      gCtx.lineTo(-4, -11);
+      gCtx.lineTo(7, -9);
+      gCtx.lineTo(11, 1);
+      gCtx.lineTo(4, 10);
+      gCtx.lineTo(-7, 8);
+      gCtx.closePath();
+      gCtx.fill();
+      gCtx.stroke();
+      gCtx.restore();
+    }
+
+    function gameLoop(now) {
+      if (!gameRunning) return;
+      const dt = Math.min((now - lastFrameTime) / 1000, 0.05);
+      lastFrameTime = now;
+
+      gCtx.clearRect(0, 0, gameW, gameH);
+
+      bgStars.forEach((st) => {
+        const alpha = 0.25 + 0.35 * Math.sin(now / 650 + st.phase);
+        gCtx.fillStyle = `rgba(246, 239, 224, ${alpha})`;
+        gCtx.beginPath();
+        gCtx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
+        gCtx.fill();
+      });
+
+      gCtx.fillStyle = "rgba(246, 239, 224, 0.09)";
+      gCtx.fillRect(0, gameH - 22, gameW, 22);
+
+      sleighTargetX = Math.max(38, Math.min(gameW - 38, sleighTargetX));
+      sleighX += (sleighTargetX - sleighX) * Math.min(1, dt * 18);
+
+      spawnTimer -= dt;
+      if (spawnTimer <= 0) {
+        spawnItem();
+        spawnTimer = 0.62 + Math.random() * 0.35;
+      }
+
+      const sleighY = gameH - 36;
+
+      for (let i = items.length - 1; i >= 0; i--) {
+        const it = items[i];
+        it.y += it.vy * dt;
+        it.rot += it.vrot * dt;
+
+        if (it.type === "gift") drawGift(it);
+        else drawCoal(it);
+
+        const hitX = Math.abs(it.x - sleighX) < 38;
+        const hitY = it.y > sleighY - 22 && it.y < sleighY + 18;
+
+        if (hitX && hitY) {
+          if (it.type === "gift") {
+            score++;
+            scoreText.textContent = String(score);
+            emitBurst(it.x, sleighY - 8, "#e6c677");
+            popups.push({ x: it.x, y: sleighY - 18, text: "+1", color: "#e6c677", life: 0.7 });
+          } else {
+            coalHits++;
+            coalText.textContent = String(coalHits);
+            if (score > 0) {
+              score--;
+              scoreText.textContent = String(score);
+            }
+            emitBurst(it.x, sleighY - 8, "#9c948b");
+            popups.push({ x: it.x, y: sleighY - 18, text: "Carbón", color: "#e09f9b", life: 0.75 });
+            gameFrame.classList.remove("shake");
+            void gameFrame.offsetWidth;
+            gameFrame.classList.add("shake");
+          }
+          items.splice(i, 1);
+
+          if (score >= GOAL_GIFTS) {
+            gameRunning = false;
+            winSummary.textContent = coalHits === 0
+              ? "Impecable, ni un solo carbón. Tu carta está lista."
+              : "Misión cumplida. Ya puedes escribir tu carta oficial.";
+            gameWinOverlay.classList.add("open");
+            return;
+          }
+          continue;
+        }
+
+        if (it.y > gameH + 30) {
+          items.splice(i, 1);
+        }
+      }
+
+      drawSleigh(sleighX, sleighY);
+
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+        p.life -= dt;
+        if (p.life <= 0) {
+          particles.splice(i, 1);
+          continue;
+        }
+        gCtx.globalAlpha = Math.max(0, p.life * 1.6);
+        gCtx.fillStyle = p.color;
+        gCtx.beginPath();
+        gCtx.arc(p.x, p.y, 2.4, 0, Math.PI * 2);
+        gCtx.fill();
+        gCtx.globalAlpha = 1;
+      }
+
+      for (let i = popups.length - 1; i >= 0; i--) {
+        const pop = popups[i];
+        pop.y -= 36 * dt;
+        pop.life -= dt;
+        if (pop.life <= 0) {
+          popups.splice(i, 1);
+          continue;
+        }
+        gCtx.globalAlpha = Math.min(1, pop.life * 1.5);
+        gCtx.fillStyle = pop.color;
+        gCtx.font = 'italic 400 22px "Instrument Serif", Georgia, serif';
+        gCtx.textAlign = "center";
+        gCtx.fillText(pop.text, pop.x, pop.y);
+        gCtx.globalAlpha = 1;
+      }
+
+      gameRaf = requestAnimationFrame(gameLoop);
+    }
+
+    function updateSleighPointer(clientX) {
+      const rect = gameCanvas.getBoundingClientRect();
+      sleighTargetX = clientX - rect.left;
+    }
+
+    gameCanvas.addEventListener("mousemove", (e) => {
+      if (gameRunning) updateSleighPointer(e.clientX);
+    });
+    gameCanvas.addEventListener("touchstart", (e) => {
+      if (gameRunning && e.touches[0]) {
+        e.preventDefault();
+        updateSleighPointer(e.touches[0].clientX);
+      }
+    }, { passive: false });
+    gameCanvas.addEventListener("touchmove", (e) => {
+      if (gameRunning && e.touches[0]) {
+        e.preventDefault();
+        updateSleighPointer(e.touches[0].clientX);
+      }
+    }, { passive: false });
+
+    window.addEventListener("keydown", (e) => {
+      if (!gameRunning) return;
+      if (e.key === "ArrowLeft") sleighTargetX -= 36;
+      if (e.key === "ArrowRight") sleighTargetX += 36;
+    });
+
+    // ==========================================
+    // FORMULARIO DE LA CARTA
+    // ==========================================
+    const senderNameInput = document.getElementById("senderName");
+    const sigPreviewName = document.getElementById("sigPreviewName");
+
+    senderNameInput.addEventListener("input", () => {
+      const val = senderNameInput.value.trim();
+      sigPreviewName.textContent = val || "Remitente";
+    });
+
+    let comportamiento = "Muy bien";
+    const behaviorBtns = document.querySelectorAll(".behavior-btn");
+    behaviorBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        behaviorBtns.forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        comportamiento = btn.dataset.value;
+      });
+    });
+
+    const wishListEl = document.getElementById("wishList");
+    const addWishBtn = document.getElementById("addWishBtn");
+    const placeholders = [
+      "Lo que más quieres...",
+      "Otra idea o algo útil...",
+      "Un gustito extra...",
+      "Un último deseo..."
+    ];
+
+    function addWishRow() {
+      const count = wishListEl.children.length;
+      if (count >= 4) return;
+
+      const row = document.createElement("div");
+      row.className = "wish-row";
+      row.innerHTML = `
+        <span class="wish-index">${count + 1}.</span>
+        <input type="text" class="wish-input" placeholder="${placeholders[count] || "Otro deseo..."}" />
+        <button type="button" class="remove-btn" aria-label="Quitar deseo">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M18 6 6 18"/>
+            <path d="m6 6 12 12"/>
+          </svg>
+        </button>
+      `;
+
+      row.querySelector(".remove-btn").addEventListener("click", () => {
+        if (wishListEl.children.length > 1) {
+          row.remove();
+          refreshWishRows();
+        }
+      });
+
+      wishListEl.appendChild(row);
+      refreshWishRows();
+    }
+
+    function refreshWishRows() {
+      const rows = Array.from(wishListEl.children);
+      rows.forEach((row, idx) => {
+        row.querySelector(".wish-index").textContent = `${idx + 1}.`;
+        row.querySelector(".remove-btn").style.visibility = rows.length > 1 ? "visible" : "hidden";
+      });
+      addWishBtn.disabled = rows.length >= 4;
+    }
+
+    addWishBtn.addEventListener("click", () => {
+      addWishRow();
+      wishListEl.lastElementChild?.querySelector(".wish-input")?.focus();
+    });
+
+    addWishRow();
+    addWishRow();
+
+    // Firma manuscrita
+    const sigCanvas = document.getElementById("signatureCanvas");
+    const sigCtx = sigCanvas.getContext("2d");
+    const sigPlaceholder = document.getElementById("sigPlaceholder");
+    let isDrawing = false;
+    let hasSignature = false;
+    let lastSigWidth = 0;
+
+    function setupSignatureCanvas() {
+      const rect = sigCanvas.parentElement.getBoundingClientRect();
+      if (!rect.width || rect.width === lastSigWidth) return;
+      lastSigWidth = rect.width;
+
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      sigCanvas.width = rect.width * dpr;
+      sigCanvas.height = rect.height * dpr;
+      sigCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      sigCtx.strokeStyle = "#1f1914";
+      sigCtx.lineWidth = 2.2;
+      sigCtx.lineCap = "round";
+      sigCtx.lineJoin = "round";
+    }
+
+    function getPos(e) {
+      const rect = sigCanvas.getBoundingClientRect();
+      const pt = e.touches ? e.touches[0] : e;
+      return { x: pt.clientX - rect.left, y: pt.clientY - rect.top };
+    }
+
+    function startDraw(e) {
+      e.preventDefault();
+      isDrawing = true;
+      const p = getPos(e);
+      sigCtx.beginPath();
+      sigCtx.moveTo(p.x, p.y);
+      if (!hasSignature) {
+        hasSignature = true;
+        sigPlaceholder.classList.add("hidden");
+      }
+    }
+
+    function moveDraw(e) {
+      if (!isDrawing) return;
+      e.preventDefault();
+      const p = getPos(e);
+      sigCtx.lineTo(p.x, p.y);
+      sigCtx.stroke();
+    }
+
+    function endDraw() {
+      isDrawing = false;
+      sigCtx.closePath();
+    }
+
+    sigCanvas.addEventListener("mousedown", startDraw);
+    sigCanvas.addEventListener("mousemove", moveDraw);
+    window.addEventListener("mouseup", endDraw);
+    sigCanvas.addEventListener("touchstart", startDraw, { passive: false });
+    sigCanvas.addEventListener("touchmove", moveDraw, { passive: false });
+    window.addEventListener("touchend", endDraw);
+
+    document.getElementById("clearSigBtn").addEventListener("click", () => {
+      sigCtx.clearRect(0, 0, sigCanvas.width, sigCanvas.height);
+      hasSignature = false;
+      sigPlaceholder.classList.remove("hidden");
+    });
+
+    // Validación y paso al sellado
+    const form = document.getElementById("santaForm");
+    const errorMsg = document.getElementById("errorMsg");
+    const stampStage = document.getElementById("stampStage");
+    const generatedStage = document.getElementById("generatedStage");
+    const stampPad = document.getElementById("stampPad");
+    const stampBtn = document.getElementById("stampBtn");
+    const stampImg = document.getElementById("stampImg");
+    const letterPreviewImg = document.getElementById("letterPreviewImg");
+    const statusNote = document.getElementById("statusNote");
+    const waSendBtn = document.getElementById("waSendBtn");
+
+    let formData = null;
+    let generatedBlob = null;
+    let generatedUrl = "";
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+
+      const nombre = senderNameInput.value.trim();
+      const wishes = Array.from(wishListEl.querySelectorAll(".wish-input"))
+        .map((i) => i.value.trim())
+        .filter(Boolean);
+
+      if (!nombre) {
+        errorMsg.textContent = "Escribe tu nombre para firmar la carta.";
+        errorMsg.style.display = "block";
+        senderNameInput.focus();
+        return;
+      }
+
+      if (wishes.length === 0) {
+        errorMsg.textContent = "Escribe al menos un deseo.";
+        errorMsg.style.display = "block";
+        wishListEl.querySelector(".wish-input")?.focus();
+        return;
+      }
+
+      errorMsg.style.display = "none";
+
+      formData = {
+        nombre,
+        comportamiento,
+        agradecimiento: document.getElementById("agradecimiento").value.trim(),
+        wishes,
+        tallas: document.getElementById("tallas").value.trim(),
+        colores: document.getElementById("colores").value.trim(),
+        pista: document.getElementById("pista").value.trim()
+      };
+
+      const waMsg = `Hola, aquí envío mi carta a Santa. Atte: ${formData.nombre}.`;
+      waSendBtn.href = `https://wa.me/${CONFIG.whatsappNumero}?text=${encodeURIComponent(waMsg)}`;
+
+      stampStage.style.display = "block";
+      generatedStage.classList.remove("active");
+      stampBtn.style.display = "flex";
+      stampImg.classList.remove("stamped");
+      statusNote.textContent = "";
+
+      showStep(stepResult);
+    });
+
+    // ==========================================
+    // ESTAMPAR SELLO Y GENERAR IMAGEN PNG
+    // ==========================================
+    stampBtn.addEventListener("click", async () => {
+      stampBtn.style.display = "none";
+      stampImg.classList.add("stamped");
+
+      for (let i = 0; i < 12; i++) {
+        const dot = document.createElement("span");
+        dot.className = "sparkle";
+        const angle = (Math.PI * 2 * i) / 12;
+        const dist = 62 + Math.random() * 24;
+        dot.style.setProperty("--tx", `${Math.cos(angle) * dist}px`);
+        dot.style.setProperty("--ty", `${Math.sin(angle) * dist}px`);
+        stampPad.appendChild(dot);
+        setTimeout(() => dot.remove(), 700);
+      }
+
+      await document.fonts.ready;
+      await generateLetterImage();
+
+      setTimeout(() => {
+        stampStage.style.display = "none";
+        generatedStage.classList.add("active");
+      }, 650);
+    });
+
+    function wrapLines(ctx, text, maxWidth) {
+      const paragraphs = text.split(/\n+/);
+      const allLines = [];
+      paragraphs.forEach((p) => {
+        const words = p.trim().split(/\s+/);
+        let current = "";
+        for (const word of words) {
+          if (!word) continue;
+          const test = current ? `${current} ${word}` : word;
+          if (ctx.measureText(test).width > maxWidth && current) {
+            allLines.push(current);
+            current = word;
+          } else {
+            current = test;
+          }
+        }
+        if (current) allLines.push(current);
+      });
+      return allLines;
+    }
+
+    async function renderLetterCanvas(useExternalSeal = true) {
+      const W = 1080;
+      const padX = 110;
+      const contentW = W - padX * 2;
+
+      const measureCanvas = document.createElement("canvas");
+      const mCtx = measureCanvas.getContext("2d");
+
+      let gratitudeLines = [];
+      if (formData.agradecimiento) {
+        mCtx.font = 'italic 400 36px "Instrument Serif", Georgia, serif';
+        gratitudeLines = wrapLines(mCtx, `"${formData.agradecimiento}"`, contentW - 44);
+      }
+      const gratitudeHeight = gratitudeLines.length ? gratitudeLines.length * 46 + 104 : 0;
+
+      mCtx.font = '400 44px "Instrument Serif", Georgia, serif';
+      let wishesHeight = 0;
+      const wrappedWishes = formData.wishes.map((w, i) => {
+        const lines = wrapLines(mCtx, `${i + 1}. ${w}`, contentW - 20);
+        wishesHeight += lines.length * 54 + 26;
+        return lines;
+      });
+
+      const clueLines = [];
+      mCtx.font = '400 28px "Plus Jakarta Sans", sans-serif';
+      if (formData.tallas) clueLines.push(...wrapLines(mCtx, `Tallas: ${formData.tallas}`, contentW - 44));
+      if (formData.colores) clueLines.push(...wrapLines(mCtx, `Color o marca: ${formData.colores}`, contentW - 44));
+      if (formData.pista) clueLines.push(...wrapLines(mCtx, `Pista extra: ${formData.pista}`, contentW - 44));
+      const cluesHeight = clueLines.length ? clueLines.length * 40 + 82 : 0;
+
+      const H = Math.max(1420, 760 + gratitudeHeight + wishesHeight + cluesHeight);
+
+      const canvas = document.createElement("canvas");
+      canvas.width = W;
+      canvas.height = H;
+      const ctx = canvas.getContext("2d");
+
+      // 1. Borde postal diagonal
+      ctx.fillStyle = "#f4ecdc";
+      ctx.fillRect(0, 0, W, H);
+
+      ctx.save();
+      const stripeW = 28;
+      for (let i = -H; i < W + H; i += stripeW * 4) {
+        ctx.fillStyle = "#8c1d22";
+        ctx.beginPath();
+        ctx.moveTo(i, 0);
+        ctx.lineTo(i + stripeW, 0);
+        ctx.lineTo(i + stripeW - H, H);
+        ctx.lineTo(i - H, H);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = "#17372b";
+        ctx.beginPath();
+        ctx.moveTo(i + stripeW * 2, 0);
+        ctx.lineTo(i + stripeW * 3, 0);
+        ctx.lineTo(i + stripeW * 3 - H, H);
+        ctx.lineTo(i + stripeW * 2 - H, H);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.restore();
+
+      // 2. Hoja de papel texturizado
+      const m = 24;
+      ctx.fillStyle = "#f6efe0";
+      ctx.fillRect(m, m, W - m * 2, H - m * 2);
+
+      const grad = ctx.createRadialGradient(W / 2, H * 0.15, 80, W / 2, H / 2, H * 0.85);
+      grad.addColorStop(0, "rgba(255, 253, 248, 0.7)");
+      grad.addColorStop(1, "rgba(216, 198, 165, 0.36)");
+      ctx.fillStyle = grad;
+      ctx.fillRect(m, m, W - m * 2, H - m * 2);
+
+      ctx.save();
+      for (let i = 0; i < 7000; i++) {
+        const rx = m + Math.random() * (W - m * 2);
+        const ry = m + Math.random() * (H - m * 2);
+        const alpha = Math.random() * 0.045;
+        ctx.fillStyle = i % 2 === 0 ? `rgba(110, 88, 56, ${alpha})` : `rgba(255, 255, 255, ${alpha * 1.4})`;
+        ctx.fillRect(rx, ry, 2, 2);
+      }
+      ctx.restore();
+
+      ctx.strokeStyle = "rgba(184, 147, 71, 0.55)";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(52, 52, W - 104, H - 104);
+
+      // 3. Cabecera
+      let y = 136;
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#8c1d22";
+      ctx.font = '600 20px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText("CORREO OFICIAL DEL POLO NORTE  ·  2026", W / 2, y);
+
+      ctx.strokeStyle = "rgba(140, 29, 34, 0.35)";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(W / 2 - 235, y - 28);
+      ctx.lineTo(W / 2 + 235, y - 28);
+      ctx.moveTo(W / 2 - 235, y + 14);
+      ctx.lineTo(W / 2 + 235, y + 14);
+      ctx.stroke();
+
+      y += 96;
+      ctx.fillStyle = "#0c1f18";
+      ctx.font = '400 84px "Instrument Serif", Georgia, serif';
+      ctx.fillText("Mi Carta a Santa", W / 2, y);
+
+      y += 38;
+      ctx.strokeStyle = "rgba(154, 126, 84, 0.38)";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(padX, y);
+      ctx.lineTo(W - padX, y);
+      ctx.stroke();
+
+      // 4. Saludo y comportamiento
+      y += 72;
+      ctx.textAlign = "left";
+      ctx.fillStyle = "#8c1d22";
+      ctx.font = 'italic 400 50px "Instrument Serif", Georgia, serif';
+      ctx.fillText("Querido Santa Claus,", padX, y);
+
+      y += 52;
+      ctx.fillStyle = "#5c5145";
+      ctx.font = '500 26px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText(`Soy ${formData.nombre}  ·  Comportamiento: ${formData.comportamiento}`, padX, y);
+
+      // 5. Agradecimiento del año
+      if (gratitudeLines.length > 0) {
+        y += 58;
+        ctx.fillStyle = "#8c1d22";
+        ctx.font = '600 18px "Plus Jakarta Sans", sans-serif';
+        ctx.fillText("AGRADECIMIENTO DEL AÑO", padX, y);
+
+        y += 22;
+        const gBoxH = gratitudeLines.length * 46 + 34;
+        ctx.fillStyle = "rgba(23, 55, 43, 0.06)";
+        ctx.fillRect(padX, y, contentW, gBoxH);
+        ctx.fillStyle = "#17372b";
+        ctx.fillRect(padX, y, 5, gBoxH);
+
+        let gy = y + 44;
+        ctx.fillStyle = "#1f1914";
+        ctx.font = 'italic 400 36px "Instrument Serif", Georgia, serif';
+        gratitudeLines.forEach((line) => {
+          ctx.fillText(line, padX + 26, gy);
+          gy += 46;
+        });
+
+        y += gBoxH + 14;
+      }
+
+      // 6. Deseos
+      y += 62;
+      ctx.fillStyle = "#8c1d22";
+      ctx.font = '600 18px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText("MIS DESEOS", padX, y);
+
+      y += 50;
+      ctx.fillStyle = "#1f1914";
+      ctx.font = '400 44px "Instrument Serif", Georgia, serif';
+
+      wrappedWishes.forEach((lines) => {
+        lines.forEach((line) => {
+          ctx.fillText(line, padX + 8, y);
+          y += 54;
+        });
+        ctx.strokeStyle = "rgba(154, 126, 84, 0.32)";
+        ctx.setLineDash([4, 6]);
+        ctx.beginPath();
+        ctx.moveTo(padX, y - 34);
+        ctx.lineTo(W - padX, y - 34);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        y += 22;
+      });
+
+      // 7. Pistas
+      if (clueLines.length > 0) {
+        y += 14;
+        const boxH = clueLines.length * 40 + 50;
+        ctx.fillStyle = "rgba(184, 147, 71, 0.1)";
+        ctx.fillRect(padX, y, contentW, boxH);
+        ctx.fillStyle = "#b89347";
+        ctx.fillRect(padX, y, 5, boxH);
+
+        let cy = y + 40;
+        ctx.fillStyle = "#241e18";
+        ctx.font = '400 28px "Plus Jakarta Sans", sans-serif';
+        clueLines.forEach((line) => {
+          ctx.fillText(line, padX + 26, cy);
+          cy += 40;
+        });
+      }
+
+      // 8. Pie: Firma y Sello
+      const footerY = H - 255;
+
+      if (hasSignature) {
+        ctx.drawImage(sigCanvas, padX, footerY - 30, 340, 125);
+      }
+
+      ctx.strokeStyle = "rgba(140, 122, 92, 0.55)";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(padX, footerY + 105);
+      ctx.lineTo(padX + 350, footerY + 105);
+      ctx.stroke();
+
+      ctx.fillStyle = "#0c1f18";
+      ctx.font = 'italic 400 42px "Instrument Serif", Georgia, serif';
+      ctx.fillText(formData.nombre, padX, footerY + 150);
+
+      ctx.fillStyle = "#6c6052";
+      ctx.font = '500 18px "Plus Jakarta Sans", sans-serif';
+      ctx.fillText("REMITENTE", padX, footerY + 180);
+
+      const sealX = W - padX - 115;
+      const sealY = footerY + 62;
+      ctx.save();
+      ctx.translate(sealX, sealY);
+      ctx.rotate(-0.07);
+
+      if (useExternalSeal && sealCanvasImg) {
+        ctx.shadowColor = "rgba(36, 30, 24, 0.28)";
+        ctx.shadowBlur = 18;
+        ctx.shadowOffsetY = 8;
+        const size = 215;
+        const ratio = sealCanvasImg.naturalHeight / sealCanvasImg.naturalWidth || 1;
+        ctx.drawImage(sealCanvasImg, -size / 2, -(size * ratio) / 2, size, size * ratio);
+      } else {
+        ctx.beginPath();
+        ctx.arc(0, 0, 92, 0, Math.PI * 2);
+        ctx.fillStyle = "#8c1d22";
+        ctx.fill();
+        ctx.strokeStyle = "rgba(246, 239, 224, 0.45)";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(0, 0, 76, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.fillStyle = "#f6efe0";
+        ctx.textAlign = "center";
+        ctx.font = 'italic 400 56px "Instrument Serif", Georgia, serif';
+        ctx.fillText("SC", 0, 18);
+      }
+      ctx.restore();
+
+      return canvas;
+    }
+
+    async function generateLetterImage() {
+      let canvas = await renderLetterCanvas(true);
+
+      const toBlobSafe = (c) =>
+        new Promise((resolve, reject) => {
+          try {
+            c.toBlob((b) => (b ? resolve(b) : reject(new Error("Blob vacío"))), "image/png");
+          } catch (err) {
+            reject(err);
+          }
+        });
+
+      try {
+        generatedBlob = await toBlobSafe(canvas);
+      } catch {
+        canvas = await renderLetterCanvas(false);
+        generatedBlob = await toBlobSafe(canvas);
+      }
+
+      if (generatedUrl) URL.revokeObjectURL(generatedUrl);
+      generatedUrl = URL.createObjectURL(generatedBlob);
+      letterPreviewImg.src = generatedUrl;
+    }
+
+    function downloadImage() {
+      if (!generatedUrl) return;
+      const a = document.createElement("a");
+      a.href = generatedUrl;
+      a.download = "mi-carta-a-santa-2026.png";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    }
+
+    document.getElementById("downloadBtn").addEventListener("click", () => {
+      downloadImage();
+      statusNote.textContent = "Carta descargada en tu dispositivo.";
+    });
+
+    document.getElementById("backFromStamp").addEventListener("click", () => showStep(stepForm));
+
+    // ==========================================
+    // NIEVE SUTIL DE FONDO
+    // ==========================================
+    const snowCanvas = document.getElementById("snow-canvas");
+    const snowCtx = snowCanvas.getContext("2d");
+    let flakes = [];
+
+    function initSnow() {
+      snowCanvas.width = window.innerWidth;
+      snowCanvas.height = window.innerHeight;
+      const count = Math.min(55, Math.floor(window.innerWidth / 14));
+      flakes = Array.from({ length: count }, () => ({
+        x: Math.random() * snowCanvas.width,
+        y: Math.random() * snowCanvas.height,
+        r: Math.random() * 2 + 0.7,
+        speed: Math.random() * 0.75 + 0.25,
+        drift: Math.random() * 0.4 - 0.2,
+        alpha: Math.random() * 0.48 + 0.18
+      }));
+    }
+
+    function drawSnow() {
+      snowCtx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
+      for (const f of flakes) {
+        snowCtx.beginPath();
+        snowCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        snowCtx.fillStyle = `rgba(255, 255, 255, ${f.alpha})`;
+        snowCtx.fill();
+
+        f.y += f.speed;
+        f.x += f.drift;
+
+        if (f.y > snowCanvas.height) {
+          f.y = -5;
+          f.x = Math.random() * snowCanvas.width;
+        }
+        if (f.x > snowCanvas.width) f.x = 0;
+        if (f.x < 0) f.x = snowCanvas.width;
+      }
+      requestAnimationFrame(drawSnow);
+    }
+
+    window.addEventListener("resize", () => {
+      initSnow();
+      if (stepForm.classList.contains("active")) setupSignatureCanvas();
+      if (stepGame.classList.contains("active")) initGameCanvas();
+    });
+
+    initSnow();
+    drawSnow();
+  </script>
+</body>
+</html>
