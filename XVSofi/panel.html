@@ -54,12 +54,17 @@
                  onerror="this.onerror=null;this.src='https://placehold.co/120x40/FAF9FB/9B8AA5?text=AdaInvite';"
                  alt="AdaInvite Logo"
                  class="h-10">
-            <div class="flex items-center gap-2">
-                <span class="relative flex h-2 w-2">
-                  <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
-                  <span class="relative inline-flex rounded-full h-2 w-2 bg-green-500"></span>
-                </span>
-                <span class="text-[10px] font-bold text-primary uppercase tracking-widest">En vivo</span>
+            <div class="flex items-center gap-3">
+                <div class="flex items-center gap-1.5">
+                    <span class="relative flex h-2 w-2">
+                      <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
+                      <span class="relative inline-flex rounded-full h-2 w-2 bg-green-500"></span>
+                    </span>
+                    <span class="text-[10px] font-bold text-primary uppercase tracking-widest">En vivo</span>
+                </div>
+                <button onclick="abrirGuia()" class="w-8 h-8 rounded-full bg-primary/10 text-primary flex items-center justify-center hover:bg-primary/20 transition-colors active:scale-95" title="Ver guía de uso">
+                    <i data-lucide="help-circle" class="w-4 h-4"></i>
+                </button>
             </div>
         </nav>
 
@@ -97,22 +102,38 @@
                 </div>
             </div>
 
-            <!-- SECCIÓN 2: ESTADÍSTICAS (TOTAL, ADULTOS Y NIÑOS) -->
-            <div class="grid grid-cols-3 gap-2.5">
-                <div class="bg-white p-4 rounded-2xl shadow-sm border border-gray-100 flex flex-col justify-center items-center text-center">
-                    <p class="text-[10px] uppercase tracking-widest text-gray-500 font-bold mb-1">Total</p>
-                    <p class="text-3xl font-bold text-primary" id="stat-total">-</p>
-                    <p class="text-[9px] uppercase tracking-wider text-gray-400 font-semibold mt-1" id="stat-familias">0 registros</p>
+            <!-- SECCIÓN 2: TOTAL CONFIRMADOS Y DESGLOSE -->
+            <div class="bg-white p-6 rounded-3xl shadow-sm border border-gray-100">
+                <h3 class="info-label mb-4 flex items-center gap-2">
+                    <i data-lucide="bar-chart-3" class="w-4 h-4"></i> Total Confirmados
+                </h3>
+
+                <!-- Bloque principal de Total -->
+                <div class="bg-primary/10 border border-primary/20 rounded-2xl p-4 text-center mb-4">
+                    <p class="text-[10px] uppercase tracking-widest text-primary font-bold mb-1">Total de Personas</p>
+                    <p class="text-4xl font-extrabold text-primary leading-none" id="stat-total">-</p>
+                    <p class="text-[10px] uppercase tracking-wider text-gray-500 font-semibold mt-1.5" id="stat-familias">0 registros</p>
                 </div>
-                <div class="bg-white p-4 rounded-2xl shadow-sm border border-gray-100 flex flex-col justify-center items-center text-center">
-                    <p class="text-[10px] uppercase tracking-widest text-gray-500 font-bold mb-1">Adultos</p>
-                    <p class="text-3xl font-bold text-gray-800" id="stat-adultos">-</p>
-                    <p class="text-[9px] uppercase tracking-wider text-gray-400 font-semibold mt-1">Pases</p>
+
+                <!-- Separador de Desglose -->
+                <div class="flex items-center gap-2 mb-3">
+                    <div class="h-px bg-gray-100 flex-1"></div>
+                    <span class="text-[10px] uppercase tracking-widest text-gray-400 font-bold">Desglose</span>
+                    <div class="h-px bg-gray-100 flex-1"></div>
                 </div>
-                <div class="bg-white p-4 rounded-2xl shadow-sm border border-gray-100 flex flex-col justify-center items-center text-center">
-                    <p class="text-[10px] uppercase tracking-widest text-gray-500 font-bold mb-1">Niños</p>
-                    <p class="text-3xl font-bold text-gray-800" id="stat-ninos">-</p>
-                    <p class="text-[9px] uppercase tracking-wider text-gray-400 font-semibold mt-1">Pases</p>
+
+                <!-- Desglose Adultos / Niños -->
+                <div class="grid grid-cols-2 gap-3">
+                    <div class="bg-gray-50 p-3.5 rounded-2xl border border-gray-100 flex flex-col justify-center items-center text-center">
+                        <p class="text-[10px] uppercase tracking-widest text-gray-500 font-bold mb-1">Adultos</p>
+                        <p class="text-2xl font-bold text-gray-800" id="stat-adultos">-</p>
+                        <p class="text-[9px] uppercase tracking-wider text-gray-400 font-semibold mt-0.5">Pases</p>
+                    </div>
+                    <div class="bg-gray-50 p-3.5 rounded-2xl border border-gray-100 flex flex-col justify-center items-center text-center">
+                        <p class="text-[10px] uppercase tracking-widest text-gray-500 font-bold mb-1">Niños</p>
+                        <p class="text-2xl font-bold text-gray-800" id="stat-ninos">-</p>
+                        <p class="text-[9px] uppercase tracking-wider text-gray-400 font-semibold mt-0.5">Pases</p>
+                    </div>
                 </div>
             </div>
 
@@ -146,6 +167,58 @@
         </section>
     </div>
 
+    <!-- MODAL MINI GUÍA DE BIENVENIDA (PRIMERA VEZ) -->
+    <div id="guideModal" class="fixed inset-0 z-[110] flex items-center justify-center hidden opacity-0 transition-opacity duration-300 px-4">
+        <div class="absolute inset-0 bg-black/45 backdrop-blur-sm" onclick="cerrarGuia()"></div>
+        <div class="relative bg-white p-6 rounded-3xl shadow-2xl w-full max-w-sm max-h-[88vh] overflow-y-auto transform scale-95 transition-transform duration-300" id="guideContentBox">
+            <button onclick="cerrarGuia()" class="absolute top-4 right-4 text-gray-400 hover:text-gray-600 p-1 rounded-full">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+
+            <div class="text-center mb-5">
+                <div class="mx-auto w-12 h-12 rounded-full bg-primary/10 text-primary flex items-center justify-center mb-3">
+                    <i data-lucide="sparkles" class="w-6 h-6"></i>
+                </div>
+                <h3 class="font-dancing text-4xl text-primary leading-tight">¡Bienvenida!</h3>
+                <p class="text-[11px] uppercase tracking-widest font-bold text-gray-400 mt-1">Guía rápida de tu panel</p>
+            </div>
+
+            <div class="space-y-3.5 text-left mb-6">
+                <!-- Paso 1 -->
+                <div class="flex items-start gap-3 bg-gray-50 p-3.5 rounded-2xl border border-gray-100">
+                    <div class="w-7 h-7 rounded-full bg-primary text-white text-xs font-bold flex items-center justify-center flex-shrink-0 mt-0.5">1</div>
+                    <div>
+                        <p class="text-xs font-bold text-gray-800 uppercase tracking-wide">Envía tus invitaciones</p>
+                        <p class="text-xs text-gray-500 leading-relaxed mt-0.5">Escribe el nombre de tu invitado o familia y cuántos pases le asignas. Toca <strong>Generar Enlace</strong>, copia el mensaje y envíalo por WhatsApp.</p>
+                    </div>
+                </div>
+
+                <!-- Paso 2 -->
+                <div class="flex items-start gap-3 bg-gray-50 p-3.5 rounded-2xl border border-gray-100">
+                    <div class="w-7 h-7 rounded-full bg-primary text-white text-xs font-bold flex items-center justify-center flex-shrink-0 mt-0.5">2</div>
+                    <div>
+                        <p class="text-xs font-bold text-gray-800 uppercase tracking-wide">Revisa el total y desglose</p>
+                        <p class="text-xs text-gray-500 leading-relaxed mt-0.5">En <strong>Total Confirmados</strong> verás en tiempo real cuántas personas asistirán en total, dividido en <strong>Adultos</strong> y <strong>Niños</strong>.</p>
+                    </div>
+                </div>
+
+                <!-- Paso 3 -->
+                <div class="flex items-start gap-3 bg-gray-50 p-3.5 rounded-2xl border border-gray-100">
+                    <div class="w-7 h-7 rounded-full bg-primary text-white text-xs font-bold flex items-center justify-center flex-shrink-0 mt-0.5">3</div>
+                    <div>
+                        <p class="text-xs font-bold text-gray-800 uppercase tracking-wide">Administra tu lista</p>
+                        <p class="text-xs text-gray-500 leading-relaxed mt-0.5">Puedes buscar invitados, editar sus pases con el lápiz, eliminar registros o descargar toda tu lista para Excel con el botón <i data-lucide="download" class="w-3 h-3 inline text-primary"></i>.</p>
+                    </div>
+                </div>
+            </div>
+
+            <button onclick="cerrarGuia()" class="w-full bg-primary text-white font-bold py-3.5 rounded-xl uppercase tracking-widest text-xs hover:bg-opacity-90 shadow-md transition-all active:scale-95">
+                ¡Entendido, comenzar!
+            </button>
+            <p class="text-[10px] text-center text-gray-400 mt-3">Puedes volver a ver esta guía tocando el botón <strong>?</strong> arriba.</p>
+        </div>
+    </div>
+
     <!-- MODAL PERSONALIZADO (POPUP) -->
     <div id="customModal" class="fixed inset-0 z-[100] flex items-center justify-center hidden opacity-0 transition-opacity duration-300">
         <div class="absolute inset-0 bg-black/40 backdrop-blur-sm" onclick="closeModal(false)"></div>
@@ -157,10 +230,46 @@
         </div>
     </div>
 
-    <!-- LÓGICA DE UI, MODAL Y GENERADOR DE ENLACES -->
+    <!-- LÓGICA DE UI, GUÍA, MODAL Y GENERADOR DE ENLACES -->
     <script>
         lucide.createIcons();
 
+        // ==========================================
+        // MINI GUÍA DE PRIMERA VEZ
+        // ==========================================
+        const GUIDE_STORAGE_KEY = 'guia_panel_xv_sofi_vista';
+
+        function abrirGuia() {
+            const modal = document.getElementById('guideModal');
+            const box = document.getElementById('guideContentBox');
+            lucide.createIcons();
+            modal.classList.remove('hidden');
+            setTimeout(() => {
+                modal.classList.remove('opacity-0');
+                box.classList.remove('scale-95');
+            }, 10);
+        }
+
+        function cerrarGuia() {
+            const modal = document.getElementById('guideModal');
+            const box = document.getElementById('guideContentBox');
+            localStorage.setItem(GUIDE_STORAGE_KEY, 'true');
+            modal.classList.add('opacity-0');
+            box.classList.add('scale-95');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+            }, 300);
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            if (!localStorage.getItem(GUIDE_STORAGE_KEY)) {
+                setTimeout(abrirGuia, 350);
+            }
+        });
+
+        // ==========================================
+        // MODAL DE ALERTAS / CONFIRMACIONES
+        // ==========================================
         let modalResolve = null;
 
         function showModal({ type = 'info', title, message, showCancel = false, confirmText = 'Aceptar' }) {
