@@ -84,16 +84,24 @@
                 <p class="text-xs uppercase tracking-widest font-bold text-gray-500">XV Años • Sofi</p>
             </div>
 
-            <!-- SECCIÓN 1: GENERADOR DE PASES -->
+            <!-- SECCIÓN 1: GENERADOR DE PASES (ADULTOS Y NIÑOS POR SEPARADO) -->
             <div class="bg-white p-6 rounded-3xl shadow-sm border border-gray-100">
                 <h3 class="info-label mb-4 flex items-center gap-2"><i data-lucide="link" class="w-4 h-4"></i> Generar Enlace de Invitado</h3>
 
                 <div class="space-y-4">
                     <div>
-                        <input type="text" id="inputFamilia" placeholder="Nombre (Ej. Familia Pérez)" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-sm transition-all focus:bg-white">
+                        <label for="inputFamilia" class="block text-[10px] uppercase tracking-wider font-bold text-gray-500 mb-1.5">Nombre o Familia</label>
+                        <input type="text" id="inputFamilia" placeholder="Ej. Familia Pérez" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-sm transition-all focus:bg-white">
                     </div>
-                    <div>
-                        <input type="tel" id="inputPases" placeholder="Número de pases (Ej. 2)" oninput="this.value = this.value.replace(/[^0-9]/g, '')" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-sm transition-all focus:bg-white">
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label for="inputAdultos" class="block text-[10px] uppercase tracking-wider font-bold text-gray-500 mb-1.5">Adultos</label>
+                            <input type="tel" id="inputAdultos" placeholder="Ej. 2" oninput="this.value = this.value.replace(/[^0-9]/g, '')" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-sm transition-all focus:bg-white">
+                        </div>
+                        <div>
+                            <label for="inputNinos" class="block text-[10px] uppercase tracking-wider font-bold text-gray-500 mb-1.5">Niños</label>
+                            <input type="tel" id="inputNinos" placeholder="Ej. 0" oninput="this.value = this.value.replace(/[^0-9]/g, '')" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-sm transition-all focus:bg-white">
+                        </div>
                     </div>
                     <button onclick="generarLink()" class="w-full bg-primary text-white font-bold py-3.5 rounded-xl uppercase tracking-widest text-xs hover:bg-opacity-90 shadow-md transition-all active:scale-95">
                         Generar Enlace
@@ -102,9 +110,8 @@
 
                 <!-- Recordatorio debajo del botón -->
                 <div class="mt-4 flex items-center gap-2.5 bg-primary/10 border border-primary/20 rounded-xl px-3.5 py-2.5">
-                    
                     <p class="text-[11px] text-text leading-snug font-medium">
-                        Recuerda generar <strong>un enlace diferente para cada invitado o familia</strong>.
+                        Recuerda generar <strong>un enlace diferente para cada invitado o familia</strong>. Si no incluye niños, deja el campo en <strong>0</strong>.
                     </p>
                 </div>
 
@@ -197,7 +204,7 @@
                 <div id="guide-slide-0" class="guide-slide-anim">
                     <h4 class="text-base font-bold text-text text-center mb-1.5">Genera un enlace por invitado</h4>
                     <p class="text-xs text-gray-500 text-center leading-relaxed mb-3">
-                        Escribe el nombre y número de pases, toca <strong>Generar Enlace</strong> y envía el mensaje por WhatsApp.
+                        Escribe el nombre, asigna los pases de <strong>adultos</strong> y <strong>niños</strong> por separado, toca <strong>Generar Enlace</strong> y envíalo por WhatsApp.
                     </p>
 
                     <!-- Alerta visual clave -->
@@ -220,14 +227,18 @@
                             <div class="bg-gray-50 border border-gray-200 rounded-xl px-3 py-2 text-xs text-gray-700 font-medium">
                                 Familia Pérez
                             </div>
-                            <div class="bg-gray-50 border border-gray-200 rounded-xl px-3 py-2 text-xs text-gray-700 font-medium">
-                                4
+                            <div class="grid grid-cols-2 gap-2">
+                                <div class="bg-gray-50 border border-gray-200 rounded-xl px-3 py-2 text-xs text-gray-700 font-medium">
+                                    Adultos: 2
+                                </div>
+                                <div class="bg-gray-50 border border-gray-200 rounded-xl px-3 py-2 text-xs text-gray-700 font-medium">
+                                    Niños: 1
+                                </div>
                             </div>
                             <div class="w-full bg-primary text-white font-bold py-2.5 rounded-xl uppercase tracking-widest text-[10px] text-center shadow-sm">
                                 Generar Enlace
                             </div>
                             <div class="flex items-center gap-2 bg-primary/10 border border-primary/20 rounded-xl px-2.5 py-2">
-                              
                                 <p class="text-[10px] text-text leading-tight font-medium">
                                     Recuerda generar <strong>un enlace diferente para cada invitado o familia</strong>.
                                 </p>
@@ -348,7 +359,7 @@
         // ==========================================
         // MINI GUÍA VISUAL INTERACTIVA (PRIMERA VEZ)
         // ==========================================
-        const GUIDE_STORAGE_KEY = 'guia_panel_xv_sofi_vista_v4';
+        const GUIDE_STORAGE_KEY = 'guia_panel_xv_sofi_vista_v5';
         let pasoGuiaActual = 0;
         const TOTAL_PASOS_GUIA = 3;
 
@@ -507,19 +518,22 @@
 
         async function generarLink() {
             const familia = document.getElementById('inputFamilia').value.trim();
-            const pasesStr = document.getElementById('inputPases').value.trim();
-            const pases = parseInt(pasesStr) || 0;
+            const adultosStr = document.getElementById('inputAdultos').value.trim();
+            const ninosStr = document.getElementById('inputNinos').value.trim();
+            const adultos = adultosStr === '' ? 0 : parseInt(adultosStr, 10);
+            const ninos = ninosStr === '' ? 0 : parseInt(ninosStr, 10);
+            const totalPases = adultos + ninos;
             
-            if (!familia || pases <= 0) {
+            if (!familia || totalPases <= 0) {
                 await showModal({ 
                     type: 'warning', 
                     title: 'Faltan datos', 
-                    message: 'Por favor, escribe el nombre del invitado o familia y asigna al menos un pase.' 
+                    message: 'Por favor, escribe el nombre del invitado o familia y asigna al menos un pase (adulto o niño).' 
                 });
                 return;
             }
             
-            const linkFinal = `${URL_BASE_INVITACION}?n=${encodeURIComponent(familia)}&p=${pases}`;
+            const linkFinal = `${URL_BASE_INVITACION}?n=${encodeURIComponent(familia)}&a=${adultos}&ni=${ninos}`;
             
             textoCompleto = `${linkFinal}\n¡Hola! Se acercan mis XV años y me haría muchísima ilusión que me acompañaras en este día tan especial.\n\nTe comparto mi invitación digital con todos los detalles. Por favor ayúdame confirmando tu asistencia directamente en la invitación ¡Te espero!\n\n— Sofi`;
             
