@@ -5,19 +5,19 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="referrer" content="no-referrer">
     <title>XV Sofi - Muro de Recuerdos</title>
-    
+
     <link rel="icon" type="image/png" href="https://raw.githubusercontent.com/AdaInvite/AdaInvite/main/Assets/Logo%20AdaInvite%20Negro.png">
     <link rel="apple-touch-icon" href="https://fotos.adainvite.com/PaquetePremium/XVSofi/5ec16645-27c7-4ebd-a802-d8b268f6bc09.jpg">
 
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="apple-mobile-web-app-title" content="XV Sofi">
-    <meta name="theme-color" content="#633B40">
+    <meta name="theme-color" content="#A36D73">
     <meta property="og:title" content="Mis XV • Sofi - Muro de Recuerdos">
     <meta property="og:description" content="Hace quince años Dios nos confió uno de sus tesoros más hermosos. Comparte aquí tus fotos, videos y mensajes.">
     <meta property="og:type" content="website">
     <meta property="og:image" content="https://fotos.adainvite.com/PaquetePremium/XVSofi/5ec16645-27c7-4ebd-a802-d8b268f6bc09.jpg">
-    
+
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
@@ -25,9 +25,9 @@
                 extend: {
                     colors: {
                         theme: {
-                            light: '#FCF9F9', 
+                            light: '#FCF9F9',
                             pink: '#F5E9EA',
-                            dark: '#2C2A2A', 
+                            dark: '#2C2A2A',
                             accent: '#A87278',
                             roseDeep: '#633B40'
                         },
@@ -51,7 +51,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Forum&family=Imperial+Script&display=swap" rel="stylesheet">
-    
+
     <!-- LIBRERÍAS DE CONVERSIÓN, COMPRESIÓN Y ZIP -->
     <script src="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js"></script>
     <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/browser-image-compression@2.0.1/dist/browser-image-compression.js"></script>
@@ -59,120 +59,292 @@
 
     <style>
         :root {
+            --rosa-elegante: #A87278;
+            --rosa-base: #A36D73;
+            --rosa-base-rgb: 163, 109, 115;
+            --rosa-destello: #EB9FAD;
+            --rosa-texto: #633B40;
+            --fondo-base: #A36D73;
+            --blanco-perla: #FCF9F9;
+            --color-dark: #2C2A2A;
             --font-main: 'Forum', serif;
             --font-script: 'Imperial Script', cursive;
-            --color-dark: #2C2A2A;
-            --color-accent: #A87278;
-            --color-rose-deep: #633B40;
-            --bg-fade: #633B40;
+            --app-max-width: 430px;
         }
 
         body, html {
-            margin: 0; padding: 0; width: 100%; height: 100%;
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            min-height: 100%;
             font-family: var(--font-main);
             color: #FFFFFF;
             scroll-behavior: smooth;
-            background-color: #633B40;
+            background-color: var(--fondo-base);
+            overflow-x: hidden;
         }
 
-        h1, h2, h3, p, label, button, input, select, textarea, span { 
-            font-family: var(--font-main); 
+        /* APP CONTAINER: VISTA DE TELÉFONO EN TODOS LOS DISPOSITIVOS */
+        .app-container {
+            position: relative;
+            width: 100%;
+            max-width: var(--app-max-width);
+            min-height: 100svh;
+            margin: 0 auto;
+            overflow-x: hidden;
+            isolation: isolate;
         }
 
-        .font-script, .font-script * { 
-            font-family: var(--font-script) !important; 
+        /* FONDO BLANCO Y SOMBRA SUTIL SOLO EN TABLET / ESCRITORIO */
+        @media (min-width: 431px) {
+            body, html {
+                background-color: #FFFFFF;
+                background-image: none;
+            }
+
+            .app-container {
+                box-shadow: 0 0 40px rgba(0, 0, 0, 0.12);
+            }
+        }
+
+        h1, h2, h3, h4, p, label, button, input, select, textarea, span {
+            font-family: var(--font-main);
+        }
+
+        .font-script, .font-script * {
+            font-family: var(--font-script) !important;
+            font-weight: 400;
             text-transform: none !important;
             letter-spacing: normal !important;
         }
 
-        /* FONDO FIJO ROSA PALO DELUXE SIN CORTES NI MOVIMIENTO */
-        .video-background-container {
+        /* FONDO FIJO DELUXE IDÉNTICO A LA INVITACIÓN (CONFINADO AL APP CONTAINER) */
+        .bg-deluxe-fixed {
             position: fixed;
-            inset: 0;
+            top: 0;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
             width: 100%;
+            max-width: var(--app-max-width);
             height: 100vh;
             height: 100dvh;
-            overflow: hidden;
             z-index: 0;
             pointer-events: none;
-            background-color: #633B40;
+            isolation: isolate;
+            overflow: hidden;
+            background: linear-gradient(180deg, #A36D73 0%, #B0797F 50%, #A36D73 100%);
+        }
+
+        .bg-deluxe-fixed::before {
+            content: "";
+            position: absolute;
+            inset: 0;
             background-image: url('https://i.imgur.com/b8LgH93.gif');
             background-size: cover;
-            background-position: center center;
-            background-repeat: no-repeat;
-            filter: grayscale(100%) contrast(115%) brightness(82%);
-            transform: translateZ(0);
-        }
-        .video-overlay {
-            position: fixed;
-            inset: 0;
-            width: 100%;
-            height: 100vh;
-            height: 100dvh;
-            background: linear-gradient(180deg, rgba(163, 109, 115, 0.56) 0%, rgba(99, 59, 64, 0.68) 100%);
-            z-index: 1;
+            background-position: center;
+            filter: grayscale(100%) contrast(120%) brightness(92%);
+            mix-blend-mode: screen;
+            opacity: 0.68;
             pointer-events: none;
+            z-index: 0;
         }
 
-        .sombra-texto { text-shadow: 0 2px 10px rgba(70, 34, 39, 0.72); }
-        .sombra-caja { box-shadow: 0 15px 35px rgba(70, 34, 39, 0.35); }
+        .bg-deluxe-fixed::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at center, rgba(163, 109, 115, 0.08) 0%, rgba(92, 49, 55, 0.28) 100%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* DIFUMINADOS SUPERIOR E INFERIOR EN ROSA PALO */
+        .fade-top,
+        .fade-bottom {
+            position: absolute;
+            left: 0;
+            width: 100%;
+            height: 110px;
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        .fade-top {
+            top: 0;
+            background: linear-gradient(
+                to bottom,
+                rgba(var(--rosa-base-rgb), 1) 0%,
+                rgba(var(--rosa-base-rgb), 0.72) 35%,
+                rgba(var(--rosa-base-rgb), 0.28) 70%,
+                rgba(var(--rosa-base-rgb), 0) 100%
+            );
+        }
+
+        .fade-bottom {
+            bottom: 0;
+            background: linear-gradient(
+                to top,
+                rgba(var(--rosa-base-rgb), 1) 0%,
+                rgba(var(--rosa-base-rgb), 0.72) 35%,
+                rgba(var(--rosa-base-rgb), 0.28) 70%,
+                rgba(var(--rosa-base-rgb), 0) 100%
+            );
+        }
+
+        /* TARJETAS Y CONTROLES GLASSMORPHISM DELUXE */
+        .glass-card {
+            background-color: rgba(255, 255, 255, 0.14);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 24px;
+            box-shadow: 0 15px 35px rgba(72, 36, 41, 0.28);
+            color: #FFFFFF;
+        }
+
+        .text-shadow-light { text-shadow: 0px 2px 12px rgba(70, 34, 39, 0.5); }
+        .sombra-caja { box-shadow: 0 15px 35px rgba(72, 36, 41, 0.3); }
+
+        .filtro-blanco {
+            filter: brightness(0) invert(1);
+        }
 
         /* Cinta adhesiva rosa palo para Polaroids */
-        .tape-rose { 
-            position: absolute; top: -10px; left: 50%; transform: translateX(-50%) rotate(-2deg); 
-            width: 85px; height: 24px; background-color: rgba(168, 114, 120, 0.92); 
-            backdrop-filter: blur(2px); box-shadow: 0 2px 5px rgba(70, 34, 39, 0.28); z-index: 30; border-radius: 1px; 
+        .tape-rose {
+            position: absolute;
+            top: -10px;
+            left: 50%;
+            transform: translateX(-50%) rotate(-2deg);
+            width: 78px;
+            height: 22px;
+            background-color: rgba(168, 114, 120, 0.92);
+            backdrop-filter: blur(2px);
+            box-shadow: 0 2px 6px rgba(70, 34, 39, 0.28);
+            z-index: 30;
+            border-radius: 1px;
         }
 
+        /* BOTONES DELUXE (IGUALES A LA INVITACIÓN) */
+        .btn-deluxe-white {
+            background-color: #FFFFFF;
+            color: #633B40;
+            border: 1px solid #FFFFFF;
+            border-radius: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.2em;
+            box-shadow: 0 10px 25px rgba(72, 36, 41, 0.28);
+            transition: all 0.3s ease;
+            text-align: center;
+            cursor: pointer;
+        }
+        .btn-deluxe-white:hover {
+            background-color: transparent;
+            color: #FFFFFF;
+        }
+        .btn-deluxe-white:active { transform: scale(0.96); }
+
+        .btn-deluxe-glass {
+            background-color: rgba(255, 255, 255, 0.16);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            color: #FFFFFF;
+            border: 1px solid rgba(255, 255, 255, 0.55);
+            border-radius: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.16em;
+            box-shadow: 0 10px 25px rgba(72, 36, 41, 0.22);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        .btn-deluxe-glass:hover {
+            background-color: #FFFFFF;
+            color: #633B40;
+        }
+        .btn-deluxe-glass:active { transform: scale(0.96); }
+
+        /* BOTONES INTERNOS DE MODALES */
         .btn-primary {
-            background-color: #A87278; color: #FFFFFF; font-family: var(--font-main); font-weight: 700; text-transform: uppercase;
-            letter-spacing: 0.15em; border-radius: 30px; box-shadow: 0 8px 20px rgba(70, 34, 39, 0.35);
-            transition: all 0.3s ease; border: 1px solid #F5E9EA; text-align: center; cursor: pointer;
+            background-color: #A36D73;
+            color: #FFFFFF;
+            font-family: var(--font-main);
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.18em;
+            border-radius: 12px;
+            box-shadow: 0 8px 20px rgba(70, 34, 39, 0.28);
+            transition: all 0.3s ease;
+            border: 1px solid #A36D73;
+            text-align: center;
+            cursor: pointer;
         }
-        .btn-primary:hover { background-color: #633B40; }
-        .btn-primary:active { transform: scale(0.95); }
+        .btn-primary:hover { background-color: #633B40; border-color: #633B40; }
+        .btn-primary:active { transform: scale(0.96); }
 
-        .btn-blanco { 
-            background-color: #FFFFFF; color: var(--color-dark); border: 1px solid rgba(168, 114, 120, 0.55); 
-            border-radius: 30px; transition: all 0.3s ease; cursor: pointer;
+        .btn-blanco {
+            background-color: #FFFFFF;
+            color: #633B40;
+            border: 1px solid rgba(168, 114, 120, 0.55);
+            border-radius: 12px;
+            font-weight: 700;
+            transition: all 0.3s ease;
+            cursor: pointer;
         }
         .btn-blanco:hover { background-color: #F5E9EA; }
 
         .input-elegante {
-            background-color: #FFFFFF !important; 
-            border: 1.5px solid rgba(168, 114, 120, 0.55) !important; 
+            background-color: #FFFFFF !important;
+            border: 1.5px solid rgba(168, 114, 120, 0.55) !important;
             color: var(--color-dark) !important;
-            border-radius: 1rem; 
+            border-radius: 0.9rem;
             transition: all 0.3s ease;
         }
-        .input-elegante:focus { border-color: #633B40 !important; outline: none; box-shadow: 0 0 12px rgba(168, 114, 120, 0.35); }
+        .input-elegante:focus {
+            border-color: #633B40 !important;
+            outline: none;
+            box-shadow: 0 0 12px rgba(168, 114, 120, 0.3);
+        }
         .input-elegante::placeholder { color: rgba(44, 42, 42, 0.45); font-family: var(--font-main); }
 
         /* Estilos Pestañas Modal */
         .tab-btn {
-            color: rgba(44, 42, 42, 0.5);
+            color: rgba(99, 59, 64, 0.5);
             border-bottom: 2px solid transparent;
             transition: all 0.3s ease;
         }
         .tab-btn.active {
             color: #633B40;
-            border-bottom: 2px solid #A87278;
+            border-bottom: 2px solid #A36D73;
             font-weight: bold;
         }
 
         #uploadModal, #authModal, #deleteModal { transition: opacity 0.4s ease, visibility 0.4s ease; }
         #uploadModal.hidden, #authModal.hidden, #deleteModal.hidden { opacity: 0; visibility: hidden; display: flex !important; pointer-events: none; }
-        
+
         #previewContainer {
-            display: grid; grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
-            gap: 12px; width: 100%; max-height: 220px; overflow-y: auto; padding: 10px;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+            gap: 10px;
+            width: 100%;
+            max-height: 210px;
+            overflow-y: auto;
+            padding: 10px;
         }
-        
+
         #processingOverlay {
-            position: absolute; inset: 0;
-            background: rgba(252, 249, 249, 0.92); backdrop-filter: blur(4px);
-            z-index: 50; display: flex; flex-direction: column; align-items: center; justify-content: center;
-            border-radius: 1rem; transition: opacity 0.3s;
+            position: absolute;
+            inset: 0;
+            background: rgba(252, 249, 249, 0.92);
+            backdrop-filter: blur(4px);
+            z-index: 50;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border-radius: 1rem;
+            transition: opacity 0.3s;
         }
         #processingOverlay.hidden { opacity: 0; pointer-events: none; display: none; }
 
@@ -181,9 +353,58 @@
 
         #toastMessage { transition: all 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55); }
         .toast-visible { opacity: 1 !important; transform: translate(-50%, 0) !important; pointer-events: auto !important; }
-        
-        .tarjeta-recuerdo { transition: transform 0.4s ease, box-shadow 0.4s ease; }
-        .tarjeta-recuerdo:hover { transform: translateY(-5px); box-shadow: 0 20px 40px rgba(70, 34, 39, 0.42); z-index: 10; }
+
+        .tarjeta-recuerdo { transition: transform 0.35s ease, box-shadow 0.35s ease; }
+        .tarjeta-recuerdo:hover { transform: translateY(-4px); box-shadow: 0 20px 40px rgba(72, 36, 41, 0.38); z-index: 10; }
+
+        /* AJUSTE COMPACTO EN VISTA CUADRÍCULA (2 COLUMNAS DENTRO DE 430PX) */
+        .grid-compact .tarjeta-recuerdo {
+            margin-bottom: 1.25rem;
+        }
+        .grid-compact .polaroid-card {
+            padding: 0.45rem 0.45rem 0.85rem 0.45rem;
+        }
+        .grid-compact .tape-rose {
+            width: 54px;
+            height: 16px;
+            top: -8px;
+        }
+        .grid-compact .polaroid-media {
+            margin-bottom: 0.65rem;
+        }
+        .grid-compact .polaroid-tag {
+            font-size: 7.5px;
+            padding: 0.2rem 0.45rem;
+        }
+        .grid-compact .polaroid-footer {
+            padding-left: 0.15rem;
+            padding-right: 0.15rem;
+        }
+        .grid-compact .polaroid-name {
+            font-size: 10px;
+            letter-spacing: 0.08em;
+        }
+        .grid-compact .polaroid-actions {
+            gap: 0.35rem;
+            padding-left: 0.4rem;
+            margin-left: 0.3rem;
+        }
+        .grid-compact .msg-card {
+            padding: 0.85rem;
+        }
+        .grid-compact .msg-text {
+            font-size: 0.88rem;
+            padding-left: 0.15rem;
+            padding-right: 0.15rem;
+        }
+
+        /* BOTÓN DISCRETO DE ACCESO ALINEADO DENTRO DEL APP CONTAINER */
+        .admin-trigger-btn {
+            position: fixed;
+            bottom: 1rem;
+            right: max(1rem, calc(50% - 215px + 1rem));
+            z-index: 45;
+        }
 
         /* VISIBILIDAD DE ELEMENTOS DE ADMINISTRADOR */
         .admin-only { display: none !important; }
@@ -193,81 +414,92 @@
 </head>
 <body class="relative">
 
-    <!-- BOTÓN DISCRETO DE ACCESO VISIBLE (ESQUINA INFERIOR DERECHA) -->
-    <button onclick="manejarClickAccesoDiscreto()" class="fixed bottom-4 right-4 z-50 bg-[#FCF9F9]/95 backdrop-blur-sm border border-[#A87278]/60 rounded-full text-[#2C2A2A]/80 hover:text-[#633B40] hover:bg-white p-2.5 shadow-lg transition-all focus:outline-none" title="Acceso">
+    <!-- BOTÓN DISCRETO DE ACCESO VISIBLE (ESQUINA INFERIOR DERECHA DEL CONTAINER) -->
+    <button onclick="manejarClickAccesoDiscreto()" class="admin-trigger-btn bg-white/20 backdrop-blur-md border border-white/45 rounded-full text-white hover:bg-white hover:text-rosa-oscuro p-2.5 shadow-lg transition-all focus:outline-none" title="Acceso">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
     </button>
 
-    <!-- FONDO FIJO ROSA PALO DELUXE SIN CORTES NI MOVIMIENTO -->
-    <div class="video-background-container"></div>
-    <div class="video-overlay"></div>
-
     <!-- Toast de Notificaciones -->
-    <div id="toastMessage" class="fixed top-8 left-1/2 transform -translate-x-1/2 -translate-y-16 opacity-0 pointer-events-none px-8 py-4 rounded-full shadow-xl z-[9999] text-xs uppercase font-bold tracking-[0.15em] text-center min-w-[300px] border-2 border-[#A87278] bg-[#FCF9F9] text-[#2C2A2A]">
+    <div id="toastMessage" class="fixed top-6 left-1/2 transform -translate-x-1/2 -translate-y-16 opacity-0 pointer-events-none px-6 py-3.5 rounded-full shadow-xl z-[9999] text-xs uppercase font-bold tracking-[0.15em] text-center w-[90%] max-w-[360px] border-2 border-[#A87278] bg-[#FCF9F9] text-[#633B40]">
         Mensaje aquí
     </div>
 
-    <!-- CONTENEDOR PRINCIPAL DESLIZABLE -->
-    <div class="w-full min-h-screen flex flex-col relative z-10">
+    <!-- APP CONTAINER (430PX COMO LA INVITACIÓN) -->
+    <div class="app-container">
 
-        <!-- HEADER ELEGANTE -->
-        <header class="w-full pt-14 pb-6 px-4 md:px-6 flex flex-col items-center text-center relative z-10">
-            <p class="text-xs uppercase tracking-[0.3em] text-white/95 font-bold mb-1 sombra-texto border-b border-white/35 pb-2 inline-block">
-                Álbum Compartido
-            </p>
-            
-            <div class="relative my-2">
-                <h1 class="text-6xl sm:text-7xl md:text-8xl font-script text-white leading-none py-2 px-4 max-w-4xl mx-auto sombra-texto">
+        <!-- FONDO FIJO DELUXE IDÉNTICO A LA INVITACIÓN -->
+        <div class="bg-deluxe-fixed"></div>
+
+        <!-- DIFUMINADOS Y DECORACIONES SUPERIOR E INFERIOR -->
+        <div class="fade-top"></div>
+        <div class="fade-bottom"></div>
+        <img src="https://i.imgur.com/vhIj49i.png" class="absolute top-0 right-0 w-28 opacity-100 z-[4] pointer-events-none transform rotate-180 filtro-blanco" alt="deco">
+        <img src="https://i.imgur.com/vhIj49i.png" class="absolute bottom-0 left-0 w-28 opacity-100 z-[4] pointer-events-none filtro-blanco" alt="deco">
+
+        <!-- CONTENEDOR PRINCIPAL DESLIZABLE -->
+        <div class="w-full min-h-[100svh] flex flex-col relative z-10">
+
+            <!-- HEADER DELUXE (IGUAL AL HERO DE LA INVITACIÓN) -->
+            <header class="w-full pt-12 pb-6 px-5 flex flex-col items-center text-center relative z-10">
+                <p class="text-xs uppercase tracking-[0.26em] text-white font-bold mb-3 text-shadow-light border-b border-white/50 pb-2 inline-block">
+                    Álbum Compartido • Mis XV
+                </p>
+
+                <img src="https://i.imgur.com/SE9aJNw.png" alt="Corona" class="w-28 mb-2 relative z-10 drop-shadow-sm opacity-100 filtro-blanco">
+
+                <h1 class="text-[5.2rem] font-script text-white leading-none py-1 px-4 text-shadow-light">
                     Sofi
                 </h1>
-            </div>
 
-            <p class="text-xs text-white/95 tracking-wider leading-relaxed max-w-xl mx-auto mb-8 px-4 font-bold sombra-texto uppercase">
-                Hace quince años Dios nos confió uno de sus tesoros más hermosos.<br>Comparte aquí tus fotos, videos y buenos deseos.
-            </p>
+                <p class="text-base italic leading-relaxed text-white/95 max-w-[340px] mx-auto mt-3 mb-7 px-2 text-shadow-light">
+                    "Hace quince años Dios nos confió uno de sus tesoros más hermosos. Comparte aquí tus fotos, videos y buenos deseos."
+                </p>
 
-            <div class="flex flex-wrap items-center justify-center gap-3">
-                <button id="openModalBtn" class="btn-primary py-3 px-7 text-xs tracking-[0.2em] hover:scale-105 duration-300">
-                    Añadir Recuerdo
-                </button>
-                
-                <!-- Botón de Descargar Álbum ZIP (Solo visible cuando el admin inicia sesión) -->
-                <button id="downloadZipHeaderBtn" onclick="descargarTodoZip()" class="admin-only btn-blanco py-3 px-6 text-xs font-bold uppercase tracking-[0.15em] hover:scale-105 duration-300 items-center gap-2 shadow-sm">
-                    <svg class="w-4 h-4 text-[#A87278]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
-                    <span id="zipBtnText">Descargar Álbum (ZIP)</span>
-                </button>
+                <div class="w-full max-w-[330px] flex flex-col items-center justify-center gap-3">
+                    <button id="openModalBtn" class="btn-deluxe-white w-full py-3.5 px-7 text-xs">
+                        Añadir Recuerdo
+                    </button>
 
-                <!-- Botón para cerrar sesión de Firebase Auth (Solo visible cuando está activo) -->
-                <button id="logoutAdminBtn" onclick="cerrarSesionAdmin()" title="Cerrar sesión" class="admin-only bg-white text-[#2C2A2A] border border-[#A87278]/50 p-3 rounded-full hover:bg-red-50 hover:text-red-600 transition-all shadow-sm">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path>
-                    </svg>
-                </button>
-            </div>
-        </header>
+                    <div class="flex items-center justify-center gap-2.5 w-full">
+                        <!-- Botón de Descargar Álbum ZIP (Solo visible cuando el admin inicia sesión) -->
+                        <button id="downloadZipHeaderBtn" onclick="descargarTodoZip()" class="admin-only btn-deluxe-glass flex-1 py-3 px-4 text-[11px] items-center justify-center gap-2">
+                            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                            <span id="zipBtnText">Descargar Álbum (ZIP)</span>
+                        </button>
 
-        <!-- SECCIÓN DE GALERÍA -->
-        <main class="w-full flex-grow max-w-[1400px] mx-auto px-4 md:px-8 pb-20 relative z-10">
-            
-            <!-- CONTROLES DE VISTA -->
-            <div class="w-full flex justify-center border-t border-white/20 pt-6 mb-4 gap-2">
-                <div class="bg-[#FCF9F9]/95 backdrop-blur-md border border-[#A87278]/45 rounded-full p-1 flex shadow-md w-fit">
-                    <button id="btn1Col" class="px-8 py-3 text-[10px] font-bold uppercase tracking-[0.15em] bg-[#A87278] text-white rounded-full transition-all shadow-md">Amplia</button>
-                    <button id="btn2Col" class="px-8 py-3 text-[10px] font-bold uppercase tracking-[0.15em] text-[#2C2A2A] hover:text-[#633B40] bg-transparent rounded-full transition-all">Cuadrícula</button>
+                        <!-- Botón para cerrar sesión de Firebase Auth (Solo visible cuando está activo) -->
+                        <button id="logoutAdminBtn" onclick="cerrarSesionAdmin()" title="Cerrar sesión" class="admin-only bg-white/20 backdrop-blur-md text-white border border-white/50 p-3 rounded-xl hover:bg-red-500 hover:border-red-400 transition-all shadow-sm shrink-0">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path>
+                            </svg>
+                        </button>
+                    </div>
                 </div>
-            </div>
-            
-            <!-- CONTENEDOR MASONRY (Muro) -->
-            <div id="muro" class="columns-1 sm:columns-2 lg:columns-3 xl:columns-4 gap-6 w-full pb-10 mt-8">
-                <!-- Tarjetas generadas dinámicamente -->
-            </div>
-        </main>
+            </header>
+
+            <!-- SECCIÓN DE GALERÍA -->
+            <main class="w-full flex-grow mx-auto px-4 pb-24 relative z-10">
+
+                <!-- CONTROLES DE VISTA (GLASSMORPHISM DELUXE) -->
+                <div class="w-full flex justify-center border-t border-white/25 pt-5 mb-2">
+                    <div class="glass-card rounded-full p-1 flex w-fit">
+                        <button id="btn1Col" class="px-7 py-2.5 text-[11px] font-bold uppercase tracking-[0.18em] bg-white text-rosa-oscuro rounded-full transition-all shadow-md">Amplia</button>
+                        <button id="btn2Col" class="px-7 py-2.5 text-[11px] font-bold uppercase tracking-[0.18em] text-white/90 hover:text-white bg-transparent rounded-full transition-all">Cuadrícula</button>
+                    </div>
+                </div>
+
+                <!-- CONTENEDOR MASONRY (Muro) -->
+                <div id="muro" class="columns-1 gap-6 w-full pb-10 mt-6">
+                    <!-- Tarjetas generadas dinámicamente -->
+                </div>
+            </main>
+        </div>
     </div>
 
-    <!-- MODAL DE LOGIN FIREBASE AUTH (TEXTO DE CREDENCIALES MÁS GRANDE) -->
-    <div id="authModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#2C2A2A]/65 backdrop-blur-md hidden w-full h-full">
-        <div class="relative bg-[#FCF9F9] border-2 border-[#A87278] rounded-[2rem] w-full max-w-md p-8 sombra-caja flex flex-col items-center text-center text-[#2C2A2A]">
-            <button onclick="cerrarModalAuth()" class="absolute top-4 right-4 text-[#2C2A2A]/60 hover:text-[#2C2A2A] transition-colors bg-[#F5E9EA] rounded-full p-2.5 border border-[#A87278]/35">
+    <!-- MODAL DE LOGIN FIREBASE AUTH -->
+    <div id="authModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#381C20]/65 backdrop-blur-md hidden w-full h-full">
+        <div class="relative bg-[#FCF9F9] border-2 border-[#A87278] rounded-[24px] w-full max-w-[390px] p-7 sombra-caja flex flex-col items-center text-center text-[#2C2A2A]">
+            <button onclick="cerrarModalAuth()" class="absolute top-4 right-4 text-[#633B40]/70 hover:text-[#633B40] transition-colors bg-[#F5E9EA] rounded-full p-2 border border-[#A87278]/35">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
             </button>
             <div class="w-14 h-14 bg-[#F5E9EA] rounded-full flex items-center justify-center mb-4 border border-[#A87278]/45">
@@ -275,114 +507,114 @@
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
                 </svg>
             </div>
-            <h3 class="text-lg font-bold uppercase tracking-[0.2em] text-[#2C2A2A] mb-2">Acceso</h3>
+            <h3 class="text-lg font-bold uppercase tracking-[0.2em] text-[#633B40] mb-2">Acceso</h3>
             <p class="text-base text-[#2C2A2A]/85 mb-6 leading-relaxed font-medium">Ingresa tus credenciales de administrador para gestionar el álbum.</p>
-            
+
             <input type="email" id="authEmail" placeholder="Correo electrónico" class="input-elegante py-3.5 px-4 w-full mb-3.5 text-center text-base font-bold shadow-inner">
             <input type="password" id="authPassword" placeholder="Contraseña" class="input-elegante py-3.5 px-4 w-full mb-6 text-center text-base font-bold shadow-inner">
-            
+
             <div class="flex gap-3 w-full">
-                <button onclick="cerrarModalAuth()" class="flex-1 btn-blanco py-3.5 text-xs font-bold uppercase tracking-[0.15em]">Cancelar</button>
-                <button onclick="iniciarSesionFirebase()" class="flex-1 btn-primary py-3.5 text-xs font-bold uppercase tracking-[0.15em]">Entrar</button>
+                <button onclick="cerrarModalAuth()" class="flex-1 btn-blanco py-3.5 text-xs uppercase tracking-[0.15em]">Cancelar</button>
+                <button onclick="iniciarSesionFirebase()" class="flex-1 btn-primary py-3.5 text-xs uppercase tracking-[0.15em]">Entrar</button>
             </div>
         </div>
     </div>
 
     <!-- MODAL DE CONFIRMACIÓN PARA BORRAR RECUERDO -->
-    <div id="deleteModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#2C2A2A]/65 backdrop-blur-md hidden w-full h-full">
-        <div class="relative bg-[#FCF9F9] border-2 border-red-300 rounded-[2rem] w-full max-w-sm p-8 sombra-caja flex flex-col items-center text-center text-[#2C2A2A]">
+    <div id="deleteModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#381C20]/65 backdrop-blur-md hidden w-full h-full">
+        <div class="relative bg-[#FCF9F9] border-2 border-red-300 rounded-[24px] w-full max-w-[360px] p-7 sombra-caja flex flex-col items-center text-center text-[#2C2A2A]">
             <div class="w-12 h-12 bg-red-100 rounded-full flex items-center justify-center mb-4 border border-red-200">
                 <svg class="w-6 h-6 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
                 </svg>
             </div>
-            <h3 class="text-sm font-bold uppercase tracking-[0.15em] text-[#2C2A2A] mb-2">¿Eliminar recuerdo?</h3>
+            <h3 class="text-sm font-bold uppercase tracking-[0.15em] text-[#633B40] mb-2">¿Eliminar recuerdo?</h3>
             <p class="text-xs text-[#2C2A2A]/75 mb-6 leading-relaxed">Esta acción borrará el recuerdo permanentemente del muro y no se puede deshacer.</p>
-            
+
             <div class="flex gap-3 w-full">
-                <button onclick="cerrarModalBorrar()" class="flex-1 btn-blanco py-3 text-[10px] font-bold uppercase tracking-[0.15em]">Cancelar</button>
-                <button id="confirmDeleteBtn" onclick="confirmarBorrado()" class="flex-1 bg-red-500 hover:bg-red-600 text-white rounded-full py-3 text-[10px] font-bold uppercase tracking-[0.15em] transition-all shadow-md">Sí, Borrar</button>
+                <button onclick="cerrarModalBorrar()" class="flex-1 btn-blanco py-3 text-[11px] uppercase tracking-[0.15em]">Cancelar</button>
+                <button id="confirmDeleteBtn" onclick="confirmarBorrado()" class="flex-1 bg-red-500 hover:bg-red-600 text-white rounded-xl py-3 text-[11px] font-bold uppercase tracking-[0.15em] transition-all shadow-md">Sí, Borrar</button>
             </div>
         </div>
     </div>
 
     <!-- MODAL DE SUBIDA CON PESTAÑAS -->
-    <div id="uploadModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 md:p-6 bg-[#2C2A2A]/65 backdrop-blur-md hidden w-full h-full">
-        <div class="relative bg-[#FCF9F9] border-2 border-[#A87278] rounded-[2rem] w-full max-w-lg p-6 md:p-10 sombra-caja flex flex-col max-h-[90vh] overflow-y-auto overflow-x-hidden hide-scrollbar text-[#2C2A2A]">
+    <div id="uploadModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#381C20]/65 backdrop-blur-md hidden w-full h-full">
+        <div class="relative bg-[#FCF9F9] border-2 border-[#A87278] rounded-[24px] w-full max-w-[398px] p-6 sombra-caja flex flex-col max-h-[90vh] overflow-y-auto overflow-x-hidden hide-scrollbar text-[#2C2A2A]">
 
-            <button id="closeModalBtnIcon" class="absolute top-4 right-4 md:top-6 md:right-6 text-[#2C2A2A]/60 hover:text-[#2C2A2A] transition-colors z-20 bg-[#F5E9EA] rounded-full p-2 border border-[#A87278]/35 shadow-sm">
+            <button id="closeModalBtnIcon" class="absolute top-4 right-4 text-[#633B40]/70 hover:text-[#633B40] transition-colors z-20 bg-[#F5E9EA] rounded-full p-2 border border-[#A87278]/35 shadow-sm">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M6 18L18 6M6 6l12 12"></path></svg>
             </button>
 
             <!-- TABS -->
-            <div class="flex w-full border-b border-[#A87278]/35 mb-8 mt-10 md:mt-4 relative z-10">
-                <button id="tabFotosBtn" class="flex-1 pb-4 text-xs uppercase tracking-[0.15em] tab-btn active font-bold">Subir Archivo</button>
-                <button id="tabMensajeBtn" class="flex-1 pb-4 text-xs uppercase tracking-[0.15em] tab-btn font-bold">Dejar Mensaje</button>
+            <div class="flex w-full border-b border-[#A87278]/35 mb-6 mt-8 relative z-10">
+                <button id="tabFotosBtn" class="flex-1 pb-3.5 text-xs uppercase tracking-[0.15em] tab-btn active font-bold">Subir Archivo</button>
+                <button id="tabMensajeBtn" class="flex-1 pb-3.5 text-xs uppercase tracking-[0.15em] tab-btn font-bold">Dejar Mensaje</button>
             </div>
 
             <!-- CONTENIDO PESTAÑA 1: FOTOS/VIDEOS -->
-            <div id="formFotos" class="w-full flex flex-col gap-6 text-left relative z-10 transition-all duration-300">
+            <div id="formFotos" class="w-full flex flex-col gap-5 text-left relative z-10 transition-all duration-300">
                 <div>
-                    <label class="text-[#2C2A2A] text-[10px] font-bold tracking-[0.15em] uppercase mb-2 block pl-2">Familia / Nombre</label>
-                    <input type="text" id="nombreInputFoto" placeholder="Ej: Familia Fuentes Martínez" class="input-elegante py-4 px-5 w-full text-center shadow-sm font-bold">
+                    <label class="text-[#633B40] text-[11px] font-bold tracking-[0.15em] uppercase mb-1.5 block pl-1">Familia / Nombre</label>
+                    <input type="text" id="nombreInputFoto" placeholder="Ej: Familia Fuentes Martínez" class="input-elegante py-3.5 px-4 w-full text-center shadow-sm font-bold">
                 </div>
-                
+
                 <!-- CAMPO: MOMENTO DEL EVENTO -->
                 <div>
-                    <label class="text-[#2C2A2A] text-[10px] font-bold tracking-[0.15em] uppercase mb-2 block pl-2">Momento del evento</label>
-                    <select id="folderSelect" class="input-elegante py-4 px-5 w-full cursor-pointer text-center shadow-sm appearance-none font-bold">
+                    <label class="text-[#633B40] text-[11px] font-bold tracking-[0.15em] uppercase mb-1.5 block pl-1">Momento del evento</label>
+                    <select id="folderSelect" class="input-elegante py-3.5 px-4 w-full cursor-pointer text-center shadow-sm appearance-none font-bold">
                         <option value="" disabled selected class="text-gray-400">Selecciona el momento...</option>
                         <option value="Ceremonia y Recepción">Ceremonia y Recepción</option>
                         <option value="La Fiesta">La Fiesta</option>
                         <option value="Con Sofi">Con Sofi</option>
                     </select>
                 </div>
-                
-                <div class="mt-2">
-                    <label class="text-[#2C2A2A] text-[10px] font-bold tracking-[0.15em] uppercase mb-2 block pl-2">Tus Archivos</label>
-                    <div id="dropZone" class="relative border-2 border-dashed border-[#A87278] bg-[#F5E9EA]/65 rounded-2xl p-8 text-center transition-all hover:bg-[#F5E9EA] cursor-pointer overflow-hidden group shadow-sm">
-                        
+
+                <div class="mt-1">
+                    <label class="text-[#633B40] text-[11px] font-bold tracking-[0.15em] uppercase mb-1.5 block pl-1">Tus Archivos</label>
+                    <div id="dropZone" class="relative border-2 border-dashed border-[#A87278] bg-[#F5E9EA]/65 rounded-2xl p-7 text-center transition-all hover:bg-[#F5E9EA] cursor-pointer overflow-hidden group shadow-sm">
+
                         <div id="processingOverlay" class="hidden">
-                            <div class="w-8 h-8 border-4 border-[#A87278] border-t-transparent rounded-full animate-spin mb-3 mx-auto"></div>
-                            <p class="text-[#2C2A2A] text-[9px] font-bold uppercase tracking-[0.2em] text-center px-2">Optimizando calidad...<br>No cierres esta ventana</p>
+                            <div class="w-8 h-8 border-4 border-[#A36D73] border-t-transparent rounded-full animate-spin mb-3 mx-auto"></div>
+                            <p class="text-[#633B40] text-[10px] font-bold uppercase tracking-[0.18em] text-center px-2">Optimizando calidad...<br>No cierres esta ventana</p>
                         </div>
 
                         <input type="file" id="archivoInput" accept="image/jpeg, image/png, video/mp4, video/mov, image/heic, image/heif" multiple class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10">
-                        
-                        <svg class="w-10 h-10 mx-auto text-[#A87278] group-hover:text-[#633B40] transition-colors mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
-                        <p class="text-[#2C2A2A] text-xs font-bold uppercase tracking-[0.15em]">Toca aquí para buscar</p>
-                        <p class="text-[#2C2A2A]/60 text-[9px] tracking-widest mt-2 uppercase font-bold">(Videos máximo 30s / 20MB)</p>
+
+                        <svg class="w-10 h-10 mx-auto text-[#A36D73] group-hover:text-[#633B40] transition-colors mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path></svg>
+                        <p class="text-[#633B40] text-xs font-bold uppercase tracking-[0.15em]">Toca aquí para buscar</p>
+                        <p class="text-[#633B40]/65 text-[10px] tracking-widest mt-1.5 uppercase font-bold">(Videos máximo 30s / 20MB)</p>
                     </div>
 
-                    <div id="previsualizacion" class="w-full relative hidden mt-4 border border-[#A87278]/45 rounded-2xl bg-white shadow-inner overflow-hidden">
-                        <p class="text-[9px] text-[#2C2A2A] text-center py-3 uppercase font-bold border-b border-[#A87278]/20 tracking-[0.2em]">Archivos listos:</p>
+                    <div id="previsualizacion" class="w-full relative hidden mt-3 border border-[#A87278]/45 rounded-2xl bg-white shadow-inner overflow-hidden">
+                        <p class="text-[10px] text-[#633B40] text-center py-2.5 uppercase font-bold border-b border-[#A87278]/20 tracking-[0.18em]">Archivos listos:</p>
                         <div id="previewContainer" class="bg-[#F5E9EA]/40"></div>
-                        <button id="removePreviewBtn" class="w-full py-4 text-[10px] text-red-600 bg-red-50 uppercase font-bold hover:bg-red-100 transition-colors tracking-widest border-t border-red-100">Limpiar selección</button>
+                        <button id="removePreviewBtn" class="w-full py-3.5 text-[10px] text-red-600 bg-red-50 uppercase font-bold hover:bg-red-100 transition-colors tracking-widest border-t border-red-100">Limpiar selección</button>
                     </div>
                 </div>
             </div>
 
             <!-- CONTENIDO PESTAÑA 2: MENSAJE -->
-            <div id="formMensaje" class="w-full flex flex-col gap-6 text-left relative z-10 hidden transition-all duration-300">
+            <div id="formMensaje" class="w-full flex flex-col gap-5 text-left relative z-10 hidden transition-all duration-300">
                 <div>
-                    <label class="text-[#2C2A2A] text-[10px] font-bold tracking-[0.15em] uppercase mb-2 block pl-2">Familia / Nombre</label>
-                    <input type="text" id="nombreInputMensaje" placeholder="Ej: Familia Martínez" class="input-elegante py-4 px-5 w-full text-center shadow-sm font-bold">
+                    <label class="text-[#633B40] text-[11px] font-bold tracking-[0.15em] uppercase mb-1.5 block pl-1">Familia / Nombre</label>
+                    <input type="text" id="nombreInputMensaje" placeholder="Ej: Familia Martínez" class="input-elegante py-3.5 px-4 w-full text-center shadow-sm font-bold">
                 </div>
 
                 <div>
-                    <label class="text-[#2C2A2A] text-[10px] font-bold tracking-[0.15em] uppercase mb-2 block pl-2">Tu Mensaje Especial</label>
-                    <textarea id="textoMensaje" rows="6" maxlength="250" placeholder="Escribe aquí tus mejores deseos para Sofi..." class="input-elegante py-5 px-5 w-full leading-relaxed resize-none text-center shadow-sm font-bold" style="text-transform: none;"></textarea>
-                    <p class="text-right text-[10px] text-[#2C2A2A]/60 mt-2 uppercase tracking-widest font-bold"><span id="charCount">0</span>/250</p>
+                    <label class="text-[#633B40] text-[11px] font-bold tracking-[0.15em] uppercase mb-1.5 block pl-1">Tu Mensaje Especial</label>
+                    <textarea id="textoMensaje" rows="5" maxlength="250" placeholder="Escribe aquí tus mejores deseos para Sofi..." class="input-elegante py-4 px-4 w-full leading-relaxed resize-none text-center shadow-sm font-bold" style="text-transform: none;"></textarea>
+                    <p class="text-right text-[10px] text-[#633B40]/65 mt-1.5 uppercase tracking-widest font-bold"><span id="charCount">0</span>/250</p>
                 </div>
             </div>
 
             <!-- BOTONES COMPARTIDOS -->
-            <div class="flex gap-4 mt-8 relative z-10">
-                <button id="btnCancelar" class="flex-1 btn-blanco py-4 text-[10px] tracking-[0.15em] uppercase shadow-sm">Cancelar</button>
-                <button id="btnSubir" class="flex-[1.5] btn-primary py-4 text-[10px] tracking-[0.15em] uppercase shadow-lg">Subir Archivo</button>
+            <div class="flex gap-3 mt-7 relative z-10">
+                <button id="btnCancelar" class="flex-1 btn-blanco py-3.5 text-[11px] tracking-[0.15em] uppercase shadow-sm">Cancelar</button>
+                <button id="btnSubir" class="flex-[1.5] btn-primary py-3.5 text-[11px] tracking-[0.15em] uppercase shadow-lg">Subir Archivo</button>
             </div>
-            
-            <p id="estadoCarga" class="text-[10px] uppercase tracking-widest font-bold mt-6 text-[#2C2A2A] border border-[#A87278] p-4 rounded-2xl hidden text-center w-full relative z-10 shadow-sm bg-[#F5E9EA]"></p>
+
+            <p id="estadoCarga" class="text-[11px] uppercase tracking-widest font-bold mt-5 text-[#633B40] border border-[#A87278] p-3.5 rounded-xl hidden text-center w-full relative z-10 shadow-sm bg-[#F5E9EA]"></p>
         </div>
     </div>
 
@@ -424,12 +656,12 @@
         window.showToast = function(msg, isError = true) {
             const toast = document.getElementById('toastMessage');
             toast.innerText = msg;
-            if(isError) {
+            if (isError) {
                 toast.classList.add('border-red-500', 'text-white', 'bg-red-600');
-                toast.classList.remove('border-[#A87278]', 'bg-[#FCF9F9]', 'text-[#2C2A2A]');
+                toast.classList.remove('border-[#A87278]', 'bg-[#FCF9F9]', 'text-[#633B40]');
             } else {
                 toast.classList.remove('border-red-500', 'text-white', 'bg-red-600');
-                toast.classList.add('border-[#A87278]', 'bg-[#FCF9F9]', 'text-[#2C2A2A]');
+                toast.classList.add('border-[#A87278]', 'bg-[#FCF9F9]', 'text-[#633B40]');
             }
             toast.classList.add('toast-visible');
             setTimeout(() => { toast.classList.remove('toast-visible'); }, 3500);
@@ -538,7 +770,7 @@
         const tabMensajeBtn = document.getElementById('tabMensajeBtn');
         const formFotos = document.getElementById('formFotos');
         const formMensaje = document.getElementById('formMensaje');
-        let currentTab = 'fotos'; 
+        let currentTab = 'fotos';
 
         tabFotosBtn.addEventListener('click', () => {
             currentTab = 'fotos';
@@ -601,7 +833,7 @@
 
             processingOverlay.classList.remove('hidden');
             previewContainer.innerHTML = "";
-            
+
             const archivosProcesados = new DataTransfer();
 
             for (let i = 0; i < files.length; i++) {
@@ -612,15 +844,14 @@
                     const duration = await getVideoDuration(file);
                     if (duration > 30) {
                         window.showToast(`El video dura más de 30s y no se subirá.`, true);
-                        continue; 
+                        continue;
                     }
                     const videoSizeMB = file.size / 1024 / 1024;
                     if (videoSizeMB > 20) {
                         window.showToast(`El video es muy pesado (${videoSizeMB.toFixed(1)}MB). Máx 20MB.`, true);
                         continue;
                     }
-                } 
-                else if (file.type.includes("image")) {
+                } else if (file.type.includes("image")) {
                     try {
                         if (fileName.endsWith('.heic') || fileName.endsWith('.heif') || file.type === 'image/heic') {
                             const conversionPromise = heic2any({ blob: file, toType: "image/jpeg", quality: 0.8 });
@@ -639,11 +870,11 @@
                 }
 
                 archivosProcesados.items.add(file);
-                
+
                 const url = URL.createObjectURL(file);
                 const thumb = document.createElement('div');
-                thumb.className = "relative h-24 bg-white rounded-lg overflow-hidden shadow-sm border border-[#A87278]/30";
-                
+                thumb.className = "relative h-20 bg-white rounded-lg overflow-hidden shadow-sm border border-[#A87278]/30";
+
                 if (file.type.includes("image")) {
                     thumb.innerHTML = `<img src="${url}" class="w-full h-full object-cover">`;
                 } else {
@@ -659,7 +890,7 @@
                 dropZone.classList.add('hidden');
                 previsualizacion.classList.remove('hidden');
             } else {
-                archivoInput.value = ""; 
+                archivoInput.value = "";
                 dropZone.classList.remove('hidden');
                 previsualizacion.classList.add('hidden');
             }
@@ -691,23 +922,23 @@
                 for (let i = 0; i < archivos.length; i++) {
                     const file = archivos[i];
                     const total = archivos.length;
-                    
+
                     await new Promise((resolve, reject) => {
                         const storageRef = ref(storage, STORAGE_FOLDER + '/' + Date.now() + "_" + file.name);
                         const uploadTask = uploadBytesResumable(storageRef, file);
 
-                        uploadTask.on('state_changed', 
+                        uploadTask.on('state_changed',
                             (snapshot) => {
                                 const progress = Math.round((snapshot.bytesTransferred / snapshot.totalBytes) * 100);
-                                btnSubir.innerText = `[${i+1}/${total}] ${progress}%`;
+                                btnSubir.innerText = `[${i + 1}/${total}] ${progress}%`;
                             },
                             (error) => { reject(error); },
                             async () => {
                                 const url = await getDownloadURL(uploadTask.snapshot.ref);
                                 await addDoc(collection(db, COLLECTION_NAME), {
-                                    nombre: nombre, 
-                                    momento: momento, 
-                                    url_multimedia: url, 
+                                    nombre: nombre,
+                                    momento: momento,
+                                    url_multimedia: url,
                                     likes: 0,
                                     tipo: file.type.includes("video") ? "video" : "imagen",
                                     fecha: new Date()
@@ -718,7 +949,7 @@
                     });
                 }
                 estadoCarga.innerText = "¡MOMENTOS GUARDADOS CON ÉXITO!";
-                
+
             } else if (currentTab === 'mensaje') {
                 const nombre = document.getElementById("nombreInputMensaje").value.trim();
                 const texto = document.getElementById("textoMensaje").value.trim();
@@ -734,8 +965,8 @@
 
                 try {
                     await addDoc(collection(db, COLLECTION_NAME), {
-                        nombre: nombre, 
-                        texto: texto, 
+                        nombre: nombre,
+                        texto: texto,
                         likes: 0,
                         tipo: "mensaje",
                         fecha: new Date()
@@ -752,20 +983,20 @@
             setTimeout(() => location.reload(), 1500);
         });
 
-        // VISTAS DEL GRID
+        // VISTAS DEL GRID (CONSERVANDO PROPORCIONES DE TELÉFONO EN TODOS LOS DISPOSITIVOS)
         const btn1Col = document.getElementById('btn1Col');
         const btn2Col = document.getElementById('btn2Col');
         const muro = document.getElementById('muro');
 
         btn1Col.addEventListener('click', () => {
-            btn1Col.className = "px-8 py-3 text-[10px] font-bold uppercase tracking-[0.15em] bg-[#A87278] text-white rounded-full transition-all shadow-md";
-            btn2Col.className = "px-8 py-3 text-[10px] font-bold uppercase tracking-[0.15em] text-[#2C2A2A] hover:text-[#633B40] bg-transparent rounded-full transition-all";
-            muro.className = "columns-1 sm:columns-2 lg:columns-3 xl:columns-4 gap-6 w-full pb-10 mt-8";
+            btn1Col.className = "px-7 py-2.5 text-[11px] font-bold uppercase tracking-[0.18em] bg-white text-rosa-oscuro rounded-full transition-all shadow-md";
+            btn2Col.className = "px-7 py-2.5 text-[11px] font-bold uppercase tracking-[0.18em] text-white/90 hover:text-white bg-transparent rounded-full transition-all";
+            muro.className = "columns-1 gap-6 w-full pb-10 mt-6";
         });
         btn2Col.addEventListener('click', () => {
-            btn2Col.className = "px-8 py-3 text-[10px] font-bold uppercase tracking-[0.15em] bg-[#A87278] text-white rounded-full transition-all shadow-md";
-            btn1Col.className = "px-8 py-3 text-[10px] font-bold uppercase tracking-[0.15em] text-[#2C2A2A] hover:text-[#633B40] bg-transparent rounded-full transition-all";
-            muro.className = "columns-2 sm:columns-3 lg:columns-4 xl:columns-5 gap-4 w-full pb-10 mt-8";
+            btn2Col.className = "px-7 py-2.5 text-[11px] font-bold uppercase tracking-[0.18em] bg-white text-rosa-oscuro rounded-full transition-all shadow-md";
+            btn1Col.className = "px-7 py-2.5 text-[11px] font-bold uppercase tracking-[0.18em] text-white/90 hover:text-white bg-transparent rounded-full transition-all";
+            muro.className = "columns-2 gap-3.5 w-full pb-10 mt-6 grid-compact";
         });
 
         // ==========================================
@@ -799,14 +1030,14 @@
         // ==========================================
         let isFirstLoad = true;
         const q = query(collection(db, COLLECTION_NAME), orderBy("fecha", "desc"));
-        
+
         onSnapshot(q, (snapshot) => {
             if (snapshot.empty && muro.innerHTML.trim() === "") {
                 muro.innerHTML = `
-                    <div id="emptyMessage" class="col-span-full py-20 text-center break-inside-avoid flex flex-col items-center justify-center">
-                        <svg class="w-16 h-16 text-white/65 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2v12a2 2 0 002 2z"></path></svg>
-                        <p class="text-white font-bold text-sm md:text-base uppercase tracking-[0.2em] sombra-texto">Aún no hay recuerdos</p>
-                        <p class="text-[#F5E9EA]/90 italic text-xs mt-2 uppercase tracking-widest font-bold sombra-texto">¡Sé el primero en compartir un momento!</p>
+                    <div id="emptyMessage" class="glass-card py-14 px-6 text-center break-inside-avoid flex flex-col items-center justify-center mt-2">
+                        <svg class="w-14 h-14 text-white/85 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                        <p class="text-white font-bold text-sm uppercase tracking-[0.2em] text-shadow-light">Aún no hay recuerdos</p>
+                        <p class="text-white/90 italic text-sm mt-2">¡Sé el primero en compartir un momento especial!</p>
                     </div>`;
                 return;
             }
@@ -830,72 +1061,73 @@
                     }
 
                     const userLiked = likedPosts.includes(id);
-                    const heartColorClass = userLiked ? 'text-[#A87278] fill-current' : 'text-gray-300';
                     const divTarjeta = document.createElement('div');
                     divTarjeta.id = `tarjeta-${id}`;
-                    
-                    // RENDERIZADO SI ES UN MENSAJE
+
+                    // RENDERIZADO SI ES UN MENSAJE (GLASSMORPHISM DELUXE COMO LA INVITACIÓN)
                     if (datos.tipo === "mensaje") {
-                        divTarjeta.className = "tarjeta-recuerdo break-inside-avoid mb-8 bg-white/95 backdrop-blur-sm border-2 border-[#A87278]/40 rounded-2xl flex flex-col overflow-hidden relative z-20 sombra-caja min-h-[100px] justify-between p-4 group";
-                        
+                        const msgHeartClass = userLiked ? 'text-white fill-current' : 'text-white/75';
+                        divTarjeta.className = "tarjeta-recuerdo msg-card glass-card break-inside-avoid mb-6 flex flex-col overflow-hidden relative z-20 min-h-[110px] justify-between p-5 group";
+
                         divTarjeta.innerHTML = `
                             <div class="relative z-10 w-full flex flex-col flex-grow justify-between">
-                                <p class="text-base md:text-lg text-[#2C2A2A] leading-relaxed text-center px-3 relative z-10 font-bold italic mb-2 mt-1" style="text-transform: none;">"${datos.texto}"</p>
-                                
-                                <div class="flex items-center justify-between w-full border-t border-[#A87278]/20 pt-2 mt-auto relative z-10">
-                                    <div class="flex flex-col text-left">
-                                        <span class="text-xs uppercase tracking-wider font-bold text-[#2C2A2A]">${datos.nombre}</span>
-                                        <span class="text-[9px] uppercase text-[#633B40] tracking-widest font-bold mt-1">Firma de invitado</span>
+                                <p class="msg-text text-base text-white leading-relaxed text-center px-2 relative z-10 italic mb-4 mt-1 text-shadow-light" style="text-transform: none;">"${datos.texto}"</p>
+
+                                <div class="flex items-center justify-between w-full border-t border-white/30 pt-3 mt-auto relative z-10 gap-2">
+                                    <div class="flex flex-col text-left min-w-0">
+                                        <span class="text-xs uppercase tracking-wider font-bold text-white truncate">${datos.nombre}</span>
+                                        <span class="text-[9px] uppercase text-white/80 tracking-[0.16em] font-bold mt-0.5">Firma de invitado</span>
                                     </div>
-                                    <div class="flex items-center gap-2">
-                                        <button onclick="solicitarBorrado('${id}', '')" title="Eliminar mensaje" class="admin-only text-red-500 hover:text-white hover:bg-red-500 bg-red-50 p-1.5 rounded-full border border-red-200 transition-colors">
-                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                                    <div class="flex items-center gap-1.5 shrink-0">
+                                        <button onclick="solicitarBorrado('${id}', '')" title="Eliminar mensaje" class="admin-only text-white hover:bg-red-600 bg-red-500/85 p-1.5 rounded-full border border-white/40 transition-colors">
+                                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
                                         </button>
-                                        <button onclick="darLike('${id}')" class="flex items-center gap-1.5 transition-transform focus:outline-none hover:scale-110 active:scale-95 duration-200 bg-[#F5E9EA] px-3 py-1.5 rounded-full border border-[#A87278]/25">
-                                            <svg id="heart-icon-${id}" class="w-4 h-4 ${heartColorClass} transition-colors duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path></svg>
-                                            <span id="contador-likes-${id}" class="font-bold text-xs text-[#2C2A2A]">${datos.likes}</span>
+                                        <button onclick="darLike('${id}', true)" class="flex items-center gap-1.5 transition-transform focus:outline-none hover:scale-110 active:scale-95 duration-200 bg-white/15 px-2.5 py-1 rounded-full border border-white/35">
+                                            <svg id="heart-icon-${id}" class="w-4 h-4 ${msgHeartClass} transition-colors duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path></svg>
+                                            <span id="contador-likes-${id}" class="font-bold text-xs text-white">${datos.likes}</span>
                                         </button>
                                     </div>
                                 </div>
                             </div>
                         `;
-                    } 
-                    // RENDERIZADO SI ES IMAGEN O VIDEO (POLAROID STYLE CON CINTA ROSA PALO)
+                    }
+                    // RENDERIZADO SI ES IMAGEN O VIDEO (POLAROID PERLA CON CINTA ROSA PALO)
                     else {
+                        const heartColorClass = userLiked ? 'text-[#A36D73] fill-current' : 'text-gray-300';
                         const media = datos.tipo === "video"
                             ? `<video id="vid-${id}" src="${datos.url_multimedia}" autoplay muted loop playsinline preload="metadata" onclick="activarVideo('${id}')" class="w-full h-auto bg-gray-100 cursor-pointer object-cover"></video>
-                               <div class="badge-sonido absolute bottom-2 right-2 z-20 pointer-events-none bg-white/90 text-[#2C2A2A] text-[9px] font-bold uppercase tracking-widest px-3 py-1.5 rounded-full shadow flex items-center gap-1.5">
-                                   <svg class="w-3.5 h-3.5 text-[#2C2A2A]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2"></path></svg>
-                                   <span>Toca para sonido</span>
+                               <div class="badge-sonido absolute bottom-2 right-2 z-20 pointer-events-none bg-white/90 text-[#633B40] text-[9px] font-bold uppercase tracking-widest px-2.5 py-1 rounded-full shadow flex items-center gap-1">
+                                   <svg class="w-3.5 h-3.5 text-[#633B40]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2"></path></svg>
+                                   <span>Sonido</span>
                                </div>`
                             : `<img src="${datos.url_multimedia}" class="w-full h-auto object-cover" loading="lazy">`;
 
-                        const tagMomento = datos.momento ? `<span class="absolute top-0 right-0 bg-[#A87278] backdrop-blur-md text-white text-[9px] font-bold px-3 py-1.5 rounded-none shadow border border-white/30 uppercase z-10">${datos.momento}</span>` : '';
+                        const tagMomento = datos.momento ? `<span class="polaroid-tag absolute top-0 right-0 bg-[#A36D73]/95 backdrop-blur-md text-white text-[9px] font-bold px-3 py-1.5 shadow border-b border-l border-white/30 uppercase tracking-wider z-10">${datos.momento}</span>` : '';
 
                         const safeNombre = (datos.nombre || 'invitado').replace(/[^a-zA-Z0-9_-]/g, '_');
 
-                        divTarjeta.className = "tarjeta-recuerdo break-inside-avoid mb-8 mt-3 bg-white border border-[#A87278]/20 rounded-none flex flex-col relative z-20 sombra-caja p-3 pb-6 group";
-                        
+                        divTarjeta.className = "tarjeta-recuerdo polaroid-card break-inside-avoid mb-8 mt-3 bg-[#FCF9F9] border border-white/80 rounded-none flex flex-col relative z-20 sombra-caja p-3 pb-5 group";
+
                         divTarjeta.innerHTML = `
                             <div class="tape-rose"></div>
-                            <div class="relative w-full mb-5 rounded-none overflow-hidden border border-[#A87278]/15">
+                            <div class="polaroid-media relative w-full mb-4 rounded-none overflow-hidden border border-[#A87278]/20">
                                 <button onclick="solicitarBorrado('${id}', '${datos.url_multimedia}')" title="Eliminar foto/video" class="admin-only absolute top-2 left-2 z-30 bg-red-600/90 hover:bg-red-700 text-white p-2 rounded-full shadow-lg transition-transform hover:scale-110">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
                                 </button>
                                 ${tagMomento}
                                 ${media}
                             </div>
-                            <div class="flex items-center justify-between px-2 bg-transparent">
-                                <div class="flex items-center gap-3 flex-1 overflow-hidden">
-                                    <h4 class="text-[#2C2A2A] font-bold uppercase text-[11px] tracking-[0.15em] truncate flex-1">${datos.nombre}</h4>
+                            <div class="polaroid-footer flex items-center justify-between px-1.5 bg-transparent">
+                                <div class="flex items-center gap-2 flex-1 overflow-hidden">
+                                    <h4 class="polaroid-name text-[#633B40] font-bold uppercase text-[11px] tracking-[0.15em] truncate flex-1">${datos.nombre}</h4>
                                 </div>
-                                <div class="flex items-center gap-3 pl-3 border-l border-[#A87278]/20 ml-2">
-                                    <button onclick="descargarArchivo('${datos.url_multimedia}', '${safeNombre}', '${datos.tipo}')" title="Descargar recuerdo" class="text-[#2C2A2A]/70 hover:text-[#A87278] transition-transform focus:outline-none hover:scale-110 active:scale-95 duration-200 p-1">
-                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                                <div class="polaroid-actions flex items-center gap-2.5 pl-2.5 border-l border-[#A87278]/25 ml-2 shrink-0">
+                                    <button onclick="descargarArchivo('${datos.url_multimedia}', '${safeNombre}', '${datos.tipo}')" title="Descargar recuerdo" class="text-[#633B40]/75 hover:text-[#A36D73] transition-transform focus:outline-none hover:scale-110 active:scale-95 duration-200 p-0.5">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
                                     </button>
-                                    <button onclick="darLike('${id}')" class="flex items-center gap-1.5 transition-transform focus:outline-none hover:scale-110 active:scale-95 duration-200">
-                                        <svg id="heart-icon-${id}" class="w-5 h-5 ${heartColorClass} transition-colors duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path></svg>
-                                        <span id="contador-likes-${id}" class="font-bold text-xs text-[#2C2A2A]">${datos.likes}</span>
+                                    <button onclick="darLike('${id}', false)" class="flex items-center gap-1 transition-transform focus:outline-none hover:scale-110 active:scale-95 duration-200">
+                                        <svg id="heart-icon-${id}" class="w-4 h-4 ${heartColorClass} transition-colors duration-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path></svg>
+                                        <span id="contador-likes-${id}" class="font-bold text-xs text-[#633B40]">${datos.likes}</span>
                                     </button>
                                 </div>
                             </div>
@@ -927,7 +1159,7 @@
         });
 
         // LIKES
-        window.darLike = async function(id) {
+        window.darLike = async function(id, isMessageCard = false) {
             if (likedPosts.includes(id)) {
                 window.showToast("YA DISTE ME GUSTA", false);
                 return;
@@ -935,10 +1167,15 @@
 
             const heartIcon = document.getElementById(`heart-icon-${id}`);
             const contadorText = document.getElementById(`contador-likes-${id}`);
-            
+
             if (heartIcon) {
-                heartIcon.classList.remove('text-gray-300', 'fill-none');
-                heartIcon.classList.add('text-[#A87278]', 'fill-current');
+                if (isMessageCard) {
+                    heartIcon.classList.remove('text-white/75', 'fill-none');
+                    heartIcon.classList.add('text-white', 'fill-current');
+                } else {
+                    heartIcon.classList.remove('text-gray-300', 'fill-none');
+                    heartIcon.classList.add('text-[#A36D73]', 'fill-current');
+                }
             }
             if (contadorText) {
                 contadorText.innerText = (parseInt(contadorText.innerText) || 0) + 1;
