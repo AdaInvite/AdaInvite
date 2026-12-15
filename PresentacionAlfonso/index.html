@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mi Presentación | Alfonso</title>
+    <link rel="icon" type="image/png" href="https://i.imgur.com/H96l71P.png">
+    <link rel="apple-touch-icon" href="https://fotos.adainvite.com/PaqueteBasico/MipresentacinALFONSO/72687c94-40bc-48fa-9aea-080034a62a48.jpg">
+
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="Mi Presentación Alfonso">
+    <meta name="theme-color" content="#F7FBFF">
+    <meta property="og:title" content="Mi Presentación | Alfonso">
+    <meta property="og:description" content="Acompáñanos a celebrar la presentación de nuestro pequeño Alfonso.">
+    <meta property="og:type" content="website">
+    <meta property="og:image" content="https://i.imgur.com/KKjlcWX.jpeg">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        paperBg: '#F8FBFF',
+                        skySoft: '#EAF4FE',
+                        skyBox: '#D4E6FA',
+                        skyBorder: '#C3DCF5',
+                        blueBtn: '#568AC5',
+                        blueBtnDark: '#3F70A8',
+                        blueTitle: '#7EB5EC',
+                        navyText: '#1F3660',
+                        navyLight: '#496088',
+                        sunYellow: '#F8CE65'
+                    },
+                    fontFamily: {
+                        display: ['"Fredoka"', 'sans-serif'],
+                        sans: ['"Nunito"', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Librerías -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Tipografías estilo Bluey (redondeadas y amigables) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            background-color: #EEF5FC;
+            font-family: 'Nunito', sans-serif;
+            color: #1F3660;
+            scroll-behavior: smooth;
+        }
+
+        /* TEXTURA DE PAPEL SUTIL */
+        .textura-ruido {
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.08'/%3E%3C/svg%3E") !important;
+            background-repeat: repeat !important;
+            background-size: 200px 200px !important;
+        }
+
+        /* DIFUMINADO SUPERIOR E INFERIOR PARA FOTOS SEPARADORAS */
+        .foto-difuminada {
+            -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 14%, black 86%, transparent 100%);
+            mask-image: linear-gradient(to bottom, transparent 0%, black 14%, black 86%, transparent 100%);
+        }
+
+        /* TARJETAS LIMPIAS ESTILO REFERENCIA */
+        .caja-seccion {
+            background-color: rgba(255, 255, 255, 0.92);
+            border: 1.5px solid #D4E6FA;
+            border-radius: 1.5rem;
+            padding: 2rem 1.4rem;
+            margin: 1.35rem 1.25rem;
+            box-shadow: 0 10px 24px -8px rgba(86, 138, 197, 0.14);
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            z-index: 10;
+        }
+
+        /* SOBRE INICIAL */
+        #envelope-wrapper {
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: visibility 1.8s;
+        }
+        .envelope-bg {
+            position: absolute;
+            inset: 0;
+            background-color: #EBF4FD;
+            transition: opacity 1.2s ease-in-out;
+            z-index: 1;
+        }
+        .flap-wrapper {
+            position: absolute;
+            top: 0;
+            width: 50%;
+            height: 100%;
+            transition: transform 1.8s cubic-bezier(0.7, 0, 0.3, 1);
+        }
+        .flap-left-wrapper {
+            left: 0;
+            z-index: 6;
+            filter: drop-shadow(15px 0px 25px rgba(31, 54, 96, 0.12));
+        }
+        .flap-right-wrapper {
+            right: 0;
+            z-index: 5;
+            filter: drop-shadow(-10px 0px 25px rgba(31, 54, 96, 0.12));
+        }
+        .flap {
+            width: 100%;
+            height: 100%;
+            background-color: #EBF4FD;
+        }
+        .flap-left { clip-path: polygon(0 0, 100% 50%, 0 100%); }
+        .flap-right { clip-path: polygon(100% 0, 0 50%, 100% 100%); }
+
+        .seal-wrapper {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: pointer;
+            transition: opacity 0.6s ease, transform 0.6s ease;
+        }
+        #envelope-wrapper.open .envelope-bg { opacity: 0; }
+        #envelope-wrapper.open .flap-left-wrapper { transform: translateX(-140%); }
+        #envelope-wrapper.open .flap-right-wrapper { transform: translateX(140%); }
+        #envelope-wrapper.open .seal-wrapper {
+            opacity: 0;
+            transform: translate(-50%, -50%) scale(0.6);
+            pointer-events: none;
+        }
+
+        /* CONTENEDOR PRINCIPAL */
+        #section-main { display: none; }
+        .invitation-container {
+            width: 100%;
+            max-width: 480px;
+            margin: 0 auto;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 25px 50px -12px rgba(31, 54, 96, 0.2);
+            min-height: 100vh;
+            background-color: #F8FBFF;
+        }
+
+        .paper-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+            background-color: #F8FBFF;
+        }
+
+        .content-layer { position: relative; z-index: 10; }
+
+        .fade-in-section {
+            opacity: 0;
+            transform: translateY(28px);
+            transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+        }
+        .fade-in-section.is-visible { opacity: 1; transform: none; }
+
+        .spin-slow { animation: spin 4s linear infinite; }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+
+        @keyframes floating {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-7px); }
+        }
+        .animate-float {
+            animation: floating 3.8s infinite ease-in-out;
+        }
+
+        /* TÍTULO PRINCIPAL ESTILO CONTORNO AZUL */
+        .titulo-bluey {
+            color: #88BDF0;
+            -webkit-text-stroke: 2px #2B4E80;
+            text-shadow: 0 4px 0 rgba(43, 78, 128, 0.16);
+        }
+
+        /* BANDA DEL NOMBRE EN TONO AZUL PERIWINKLE COMO LAS HUELLAS */
+        .liston-hero {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 13px 54px 19px 54px;
+            min-width: 255px;
+        }
+        .liston-hero::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background-image: url('https://i.imgur.com/aj47Pg9.png');
+            background-size: 90% 80%;
+            background-position: center;
+            background-repeat: no-repeat;
+            filter: hue-rotate(232deg) saturate(1.25) brightness(0.95) contrast(1.05);
+            z-index: 0;
+        }
+        .liston-hero > * {
+            position: relative;
+            z-index: 1;
+        }
+
+        /* CAJAS DE CUENTA REGRESIVA */
+        .countdown-box {
+            background-color: #D4E6FA;
+            border: 1.5px solid #BDD7F4;
+            border-radius: 0.9rem;
+            width: 68px;
+            height: 64px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 10px rgba(86, 138, 197, 0.14);
+        }
+
+        input, button {
+            font-family: 'Nunito', sans-serif;
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- REPRODUCTOR DE AUDIO -->
+    <audio id="bg-music" loop>
+        <source src="https://media.adainvite.com/Musica/BlueyExtendedThemeSongBluey.mp3" type="audio/mpeg">
+    </audio>
+
+    <!-- SOBRE INICIAL -->
+    <div id="envelope-wrapper">
+        <div class="envelope-bg textura-ruido"></div>
+        <div id="envelope-container" class="w-full h-full relative z-10">
+            <div class="flap-wrapper flap-left-wrapper">
+                <div class="flap flap-left border-r border-blueBtn/20 textura-ruido"></div>
+            </div>
+            <div class="flap-wrapper flap-right-wrapper">
+                <div class="flap flap-right border-l border-blueBtn/20 textura-ruido"></div>
+            </div>
+            <div class="seal-wrapper" onclick="openEnvelope()">
+                <div class="font-display text-sm uppercase mb-3 animate-bounce text-navyText font-semibold drop-shadow-sm tracking-widest text-center">
+                    Toca para abrir
+                </div>
+                <img src="https://i.imgur.com/V3ep1VD.png" class="w-[160px] animate-float drop-shadow-md" alt="Sello Alfonso">
+            </div>
+        </div>
+    </div>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <main id="section-main" class="invitation-container">
+
+        <!-- FONDO DE PAPEL -->
+        <div class="paper-bg textura-ruido"></div>
+
+        <div class="content-layer">
+
+            <!-- BOTÓN FLOTANTE DE MÚSICA (ESTRELLA SIN FONDO) -->
+            <button id="audio-btn" type="button" aria-label="Controlar música"
+                class="fixed bottom-4 right-4 w-12 h-12 bg-transparent border-0 p-0 flex items-center justify-center z-[50] cursor-pointer transition-transform duration-300 hover:scale-110 hidden"
+                onclick="toggleAudio()">
+                <img id="audio-icon" src="https://i.imgur.com/H96l71P.png" class="w-11 h-11 object-contain drop-shadow-sm" alt="Música">
+            </button>
+
+            <!-- 1. PORTADA / HERO -->
+            <section class="relative flex flex-col items-center text-center fade-in-section">
+
+                <!-- Decoración superior banderas y cuadros vichy -->
+                <img src="https://i.imgur.com/sKhqKey.png" class="w-full object-cover relative z-10" alt="Banderas superiores">
+
+                <!-- Elementos flotantes decorativos -->
+                <img src="https://i.imgur.com/9zAorxX.png" class="w-11 absolute top-[21%] left-5 z-10 opacity-90 -rotate-12" alt="Huella">
+                <img src="https://i.imgur.com/AUasRYS.png" class="w-32 absolute top-[12%] -right-4 z-10 opacity-95" alt="Nube derecha">
+                <img src="https://i.imgur.com/H96l71P.png" class="w-9 absolute top-[25%] right-6 z-10 animate-float" alt="Estrella">
+                <img src="https://i.imgur.com/AUasRYS.png" class="w-24 absolute top-[43%] -left-6 z-10 opacity-90" alt="Nube izquierda">
+                <img src="https://i.imgur.com/9zAorxX.png" class="w-10 absolute top-[57%] right-5 z-10 opacity-85 rotate-12" alt="Huella">
+                <img src="https://i.imgur.com/H96l71P.png" class="w-8 absolute top-[60%] left-6 z-10 animate-float" style="animation-delay: 1.4s;" alt="Estrella">
+
+                <!-- Título Principal -->
+                <div class="relative z-20 mt-4 mb-2 px-4 flex flex-col items-center w-full">
+                    <span class="font-display text-4xl font-semibold text-navyText tracking-wide leading-tight">
+                        Mi
+                    </span>
+
+                    <!-- Título con comillas orientadas hacia afuera -->
+                    <div class="flex items-center justify-center gap-1 -mt-1">
+                        <img src="https://i.imgur.com/Mer9FRW.png" class="w-9 sm:w-11 select-none" alt="Destello izquierdo">
+                        <h1 class="font-display text-5xl font-bold titulo-bluey tracking-tight leading-none px-1">
+                            Presentación
+                        </h1>
+                        <img src="https://i.imgur.com/Mer9FRW.png" class="w-9 sm:w-11 -scale-x-100 select-none" alt="Destello derecho">
+                    </div>
+
+                    <!-- Banda azul con el nombre de Alfonso -->
+                    <div class="liston-hero mt-3">
+                        <p class="font-display text-2xl text-navyText font-bold uppercase">
+                            Alfonso
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Personajes Hero + Nubes debajo de ellos -->
+                <div class="relative w-full flex flex-col items-center mt-2 pb-6">
+                    <img src="https://i.imgur.com/1Jow1gE.png" class="w-[88%] max-w-[390px] object-contain relative z-20 drop-shadow-sm" alt="Personajes Hero">
+
+                    <!-- Varias nubes debajo de los personajes -->
+                    <img src="https://i.imgur.com/AUasRYS.png" class="w-32 absolute bottom-1 -left-7 z-10 opacity-95 pointer-events-none" alt="Nube">
+                    <img src="https://i.imgur.com/AUasRYS.png" class="w-28 absolute -bottom-2 left-[20%] z-10 opacity-90 pointer-events-none" alt="Nube">
+                    <img src="https://i.imgur.com/AUasRYS.png" class="w-28 absolute -bottom-1 right-[20%] z-10 opacity-90 pointer-events-none" alt="Nube">
+                    <img src="https://i.imgur.com/AUasRYS.png" class="w-36 absolute bottom-0 -right-8 z-10 opacity-95 pointer-events-none" alt="Nube">
+                </div>
+            </section>
+
+            <!-- DECORACIÓN DEBAJO DE HERO Y ARRIBA DE LA FRASE DE BIENVENIDA + NUBES DEBAJO -->
+            <div class="relative w-full -mt-12 sm:-mt-14 z-20 fade-in-section">
+                <img src="https://i.imgur.com/vydEAWa.png" class="w-full object-cover block relative z-20" alt="Decoración transición bienvenida">
+
+                <!-- Varias nubes debajo de la decoración -->
+                <div class="relative w-full h-10 -mt-5 pointer-events-none z-10">
+                    <img src="https://i.imgur.com/AUasRYS.png" class="w-32 absolute -bottom-0 -left-8 opacity-95" alt="Nube">
+                    <img src="https://i.imgur.com/AUasRYS.png" class="w-24 absolute bottom-1 left-[22%] opacity-85" alt="Nube">
+                    <img src="https://i.imgur.com/AUasRYS.png" class="w-24 absolute bottom-1 right-[22%] opacity-85" alt="Nube">
+                    <img src="https://i.imgur.com/AUasRYS.png" class="w-32 absolute -bottom-2 -right-8 opacity-95" alt="Nube">
+                </div>
+            </div>
+
+            <!-- 2. FRASE DE BIENVENIDA -->
+            <section class="pt-4 pb-12 px-6 text-center flex flex-col items-center relative z-20 fade-in-section">
+                <div class="max-w-[380px] mx-auto relative z-10">
+                    <!-- Título con las 3 comillas orientadas hacia afuera -->
+                    <div class="flex items-center justify-center gap-1 mb-2">
+                        <img src="https://i.imgur.com/Mer9FRW.png" class="w-8 self-end mb-1" alt="Destello">
+                        <h2 class="font-display font-bold text-[1.85rem] text-navyText">
+                            ¡Queridos familiares y amigos!
+                        </h2>
+                        <img src="https://i.imgur.com/Mer9FRW.png" class="w-8 -scale-x-100 self-end mb-1" alt="Destello">
+                    </div>
+
+               
+
+                    <p class="text-[1.2rem] leading-relaxed text-navyLight font-semibold mt-2">
+                        Los invitamos con mucho cariño a celebrar la presentación de nuestro pequeño <strong class="text-navyText">Alfonso</strong>, donde compartiremos un día muy especial lleno de bendiciones, alegría y diversión.
+                    </p>
+                </div>
+            </section>
+
+            <!-- SEPARADOR FOTO 1 -->
+            <section class="w-full py-2 fade-in-section relative">
+                <img src="https://fotos.adainvite.com/PaqueteBasico/MipresentacinALFONSO/72687c94-40bc-48fa-9aea-080034a62a48.jpg"
+                     alt="Alfonso foto 1"
+                     class="w-full h-[430px] object-cover foto-difuminada">
+            </section>
+
+            <!-- 3. SECCIÓN DE PADRES Y PADRINOS -->
+            <section class="py-6 px-4 text-center flex flex-col items-center gap-5 relative fade-in-section">
+                <img src="https://i.imgur.com/H96l71P.png" class="w-8 absolute top-2 right-5 animate-float z-20" alt="Estrella">
+                <img src="https://i.imgur.com/H96l71P.png" class="w-8 absolute bottom-2 left-5 animate-float z-20" style="animation-delay: 1.2s;" alt="Estrella">
+
+                <!-- PAPÁS -->
+                <div class="relative w-full max-w-[390px] mx-auto">
+                    <img src="https://i.imgur.com/AdXshf7.png" class="w-full h-auto block select-none" alt="Decoración Papás">
+                    <div class="absolute inset-0 flex flex-col items-center justify-center pl-[31%] pr-[7%] pt-2 text-center">
+                        <h3 class="font-display font-bold text-xl sm:text-2xl text-navyText leading-none mb-1">
+                            Papás
+                        </h3>
+                        <p class="text-[0.82rem] font-bold text-navyText/90 leading-snug">
+                            Virginia Guadalupe Delgadillo González
+                        </p>
+                        <p class="text-[0.82rem] sm:text-sm font-bold text-navyText/90 leading-snug mt-0.5">
+                            Héctor Reyes Macías
+                        </p>
+                    </div>
+                </div>
+
+                <!-- PADRINOS -->
+                <div class="relative w-full max-w-[390px] mx-auto">
+                    <img src="https://i.imgur.com/0SmabJZ.png" class="w-full h-auto block select-none" alt="Decoración Padrinos">
+                    <div class="absolute inset-0 flex flex-col items-center justify-center pr-[31%] pl-[7%] py-3 text-center">
+                        <h3 class="font-display font-bold text-xl sm:text-2xl text-navyText leading-none mb-1.5">
+                            Padrinos
+                        </h3>
+                        <p class="text-[0.85rem] sm:text-sm font-bold text-navyText/90 leading-snug">
+                            Olga María Yañez
+                        </p>
+                        <p class="text-[0.85rem] sm:text-sm font-bold text-navyText/90 leading-snug mt-0.5">
+                            Rodolfo Femat
+                        </p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 4. FECHA Y CUENTA REGRESIVA -->
+            <section class="py-8 px-6 text-center flex flex-col items-center relative fade-in-section">
+                <img src="https://i.imgur.com/AUasRYS.png" class="w-24 absolute top-28 -left-8 opacity-85" alt="Nube">
+                <img src="https://i.imgur.com/9zAorxX.png" class="w-9 absolute top-4 right-6 opacity-80 rotate-12" alt="Huella">
+
+                <!-- Fecha destacada -->
+                <div class="mb-12 relative z-10">
+                    <p class="font-display text-xl tracking-wider text-blueBtn font-semibold uppercase mb-3">
+                        Acompáñanos el sábado
+                    </p>
+                    <div class="flex items-center justify-center gap-3 text-navyText">
+                        <span class="font-display text-5xl font-bold text-blueBtn">16</span>
+                        <span class="text-2xl text-skyBorder font-light">|</span>
+                        <span class="font-display font-bold text-3xl tracking-wide uppercase">Enero</span>
+                        <span class="text-2xl text-skyBorder font-light">|</span>
+                        <span class="font-display font-bold text-4xl text-navyLight">2027</span>
+                    </div>
+                </div>
+
+                <!-- Contador estilo imagen de referencia -->
+                <p class="font-display font-bold text-xl tracking-[0.22em] text-navyText uppercase mb-4">
+                    FALTAN SOLO
+                </p>
+
+                <div class="flex justify-center gap-3 text-center mb-8 relative z-10">
+                    <div class="flex flex-col items-center">
+                        <div class="countdown-box">
+                            <span id="days" class="font-display text-3xl font-bold text-navyText">00</span>
+                        </div>
+                        <span class="text-[11px] uppercase tracking-wider mt-2 text-navyText font-extrabold">Días</span>
+                    </div>
+                    <div class="flex flex-col items-center">
+                        <div class="countdown-box">
+                            <span id="hours" class="font-display text-3xl font-bold text-navyText">00</span>
+                        </div>
+                        <span class="text-[11px] uppercase tracking-wider mt-2 text-navyText font-extrabold">Horas</span>
+                    </div>
+                    <div class="flex flex-col items-center">
+                        <div class="countdown-box">
+                            <span id="minutes" class="font-display text-3xl font-bold text-navyText">00</span>
+                        </div>
+                        <span class="text-[11px] uppercase tracking-wider mt-2 text-navyText font-extrabold">Minutos</span>
+                    </div>
+                    <div class="flex flex-col items-center">
+                        <div class="countdown-box">
+                            <span id="seconds" class="font-display text-3xl font-bold text-navyText">00</span>
+                        </div>
+                        <span class="text-[11px] uppercase tracking-wider mt-2 text-navyText font-extrabold">Segundos</span>
+                    </div>
+                </div>
+
+                <!-- Botón Calendario -->
+                <div class="flex flex-col gap-3 w-full relative z-20">
+                    <button type="button" onclick="document.getElementById('cal-modal').classList.toggle('hidden')"
+                        class="bg-white border-2 border-skyBorder text-navyText font-display text-sm tracking-wider py-3 px-6 rounded-full hover:bg-skySoft transition-colors flex items-center justify-center gap-2 mx-auto w-full max-w-[235px] font-semibold shadow-sm">
+                        <i data-lucide="calendar-plus" class="w-4 h-4 text-blueBtn"></i> Agendar Fecha
+                    </button>
+                </div>
+
+                <!-- Popup Opciones de Calendario -->
+                <div id="cal-modal" class="hidden mt-3 bg-white border border-skyBorder rounded-2xl p-4 shadow-xl text-left z-50 w-64 mx-auto">
+                    <p class="font-display text-xs font-bold text-navyText mb-3 uppercase text-center">Selecciona tu calendario</p>
+                    <button type="button" onclick="openGoogleCal()" class="w-full text-left px-4 py-2 text-sm font-semibold text-navyText hover:bg-skySoft border-b border-skyBorder/60">Google Calendar</button>
+                    <button type="button" onclick="openOutlookWeb()" class="w-full text-left px-4 py-2 text-sm font-semibold text-navyText hover:bg-skySoft border-b border-skyBorder/60">Outlook Web</button>
+                    <button type="button" onclick="downloadICS()" class="w-full text-left px-4 py-2 text-sm font-semibold text-navyText hover:bg-skySoft">Apple Calendar</button>
+                    <button type="button" onclick="document.getElementById('cal-modal').classList.add('hidden')" class="w-full text-center mt-2 text-xs text-blueBtn py-1 font-bold">Cerrar</button>
+                </div>
+            </section>
+
+            <!-- SEPARADOR FOTO 2 -->
+            <section class="w-full py-2 fade-in-section">
+                <img src="https://fotos.adainvite.com/PaqueteBasico/MipresentacinALFONSO/bd38ce99-4380-4683-969b-8b95a992f1ae.jpg"
+                     alt="Alfonso foto 2"
+                     class="w-full h-[420px] object-cover foto-difuminada">
+            </section>
+
+            <!-- 5. CEREMONIA RELIGIOSA (TEMPLO) -->
+            <section class="caja-seccion fade-in-section">
+                <img src="https://i.imgur.com/H96l71P.png" class="w-7 absolute -top-3 right-5 animate-float" alt="Estrella">
+
+                <div class="flex items-center justify-center gap-2 mb-1">
+                    <i data-lucide="map-pin" class="w-6 h-6 text-blueBtn"></i>
+                    <h3 class="font-display font-bold text-2xl text-navyText">Ceremonia Religiosa</h3>
+                </div>
+
+                <p class="font-display font-semibold text-xl text-blueBtn mb-1">
+                    Parroquia San Leonardo Murialdo
+                </p>
+                <div class="inline-flex items-center gap-1.5 bg-skySoft text-navyText text-sm font-bold px-4 py-1 rounded-full mb-5 border border-skyBorder/70">
+                    <i data-lucide="clock" class="w-4 h-4 text-blueBtn"></i>
+                    <span> 1:00 PM</span>
+                </div>
+
+                <div class="rounded-2xl overflow-hidden shadow-md mb-5 w-full max-w-[330px] border-2 border-white">
+                    <img src="https://i.imgur.com/otvw6el.jpeg" alt="Parroquia San Leonardo Murialdo" class="w-full h-[200px] object-cover">
+                </div>
+
+                <a href="https://maps.app.goo.gl/JPqNbbU7kiUqo2EH7?g_st=ac" target="_blank" rel="noopener noreferrer"
+                   class="bg-blueBtn text-white font-display text-sm tracking-wide py-3 px-8 rounded-full inline-flex items-center justify-center gap-2 hover:bg-blueBtnDark transition-colors shadow-md font-semibold">
+                  
+                    Ver ubicación
+                    <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                </a>
+            </section>
+
+            <!-- 6. RECEPCIÓN (SALÓN) -->
+            <section class="caja-seccion fade-in-section">
+                <img src="https://i.imgur.com/9zAorxX.png" class="w-8 absolute -top-3 left-5 opacity-80 -rotate-12" alt="Huella">
+
+                <div class="flex items-center justify-center gap-2 mb-1">
+                    <i data-lucide="map-pin" class="w-6 h-6 text-blueBtn"></i>
+                    <h3 class="font-display font-bold text-2xl text-navyText">Recepción</h3>
+                </div>
+
+                <p class="font-display font-semibold text-xl text-blueBtn mb-1">
+                    Salón de fiestas Clavajitas
+                </p>
+                <div class="inline-flex items-center gap-1.5 bg-skySoft text-navyText text-sm font-bold px-4 py-1 rounded-full mb-5 border border-skyBorder/70">
+                    <i data-lucide="clock" class="w-4 h-4 text-blueBtn"></i>
+                    <span>4:00 PM</span>
+                </div>
+
+                <div class="rounded-2xl overflow-hidden shadow-md mb-5 w-full max-w-[330px] border-2 border-white">
+                    <img src="https://i.imgur.com/XL4xuLY.jpeg" alt="Salón de fiestas Clavajitas" class="w-full h-[200px] object-cover">
+                </div>
+
+                <a href="https://maps.app.goo.gl/qmqHFPzXi3XF5cBQ6?g_st=ac" target="_blank" rel="noopener noreferrer"
+                   class="bg-blueBtn text-white font-display text-sm tracking-wide py-3 px-8 rounded-full inline-flex items-center justify-center gap-2 hover:bg-blueBtnDark transition-colors shadow-md font-semibold">
+                  
+                    Ver ubicación
+                    <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                </a>
+            </section>
+
+            <!-- 7. CÓDIGO DE VESTIMENTA -->
+            <section class="caja-seccion fade-in-section overflow-visible">
+                <img src="https://i.imgur.com/9zAorxX.png" class="w-9 absolute bottom-3 left-4 opacity-85 -rotate-12" alt="Huella">
+                <img src="https://i.imgur.com/H96l71P.png" class="w-8 absolute bottom-4 right-4 animate-float" alt="Estrella">
+
+                <div class="flex items-center justify-center gap-2 mb-2">
+                    <i data-lucide="shirt" class="w-6 h-6 text-navyText"></i>
+                    <h3 class="font-display font-bold text-2xl text-navyText">Código de vestimenta</h3>
+                </div>
+
+                <p class="font-display text-xl font-bold uppercase tracking-widest text-blueBtn mb-2">
+                    Libre
+                </p>
+                <p class="text-[0.98rem] text-navyLight font-semibold max-w-[260px] leading-relaxed">
+                    Ropa cómoda y lista para disfrutar y divertirse en este día tan especial.
+                </p>
+            </section>
+
+            <!-- SEPARADOR FOTO 3 -->
+            <section class="w-full py-2 fade-in-section">
+                <img src="https://fotos.adainvite.com/PaqueteBasico/MipresentacinALFONSO/5f0fb545-d4a8-4f03-9394-b078bfc68304.jpg"
+                     alt="Alfonso foto 3"
+                     class="w-full h-[420px] object-cover foto-difuminada">
+            </section>
+
+            <!-- 8. CONFIRMAR ASISTENCIA (RSVP POR WHATSAPP) -->
+            <section class="caja-seccion fade-in-section">
+                <img src="https://i.imgur.com/H96l71P.png" class="w-8 absolute top-3 right-4 animate-float" alt="Estrella">
+
+                <div class="w-full max-w-[330px] mx-auto text-center relative z-20">
+                    <div class="flex items-center justify-center gap-2 mb-2">
+                        <i data-lucide="calendar-check-2" class="w-6 h-6 text-navyText"></i>
+                        <h3 class="font-display text-2xl text-navyText font-bold">Confirmar asistencia</h3>
+                    </div>
+
+                    <p class="text-sm font-semibold leading-relaxed text-navyLight mb-5">
+                        Esperamos contar con tu presencia. Favor de confirmar antes del <strong class="text-navyText">12 de enero de 2027</strong>.
+                    </p>
+
+                    <form id="rsvpForm" class="flex flex-col gap-4 text-left w-full">
+                        <div>
+                            <label for="rsvpName" class="text-sm tracking-wide text-navyText font-extrabold mb-1.5 block">
+                                Tu nombre *
+                            </label>
+                            <input type="text" id="rsvpName" required placeholder="Escribe tu nombre completo"
+                                class="w-full bg-white border border-skyBorder rounded-xl py-2.5 px-4 outline-none text-sm font-semibold text-navyText focus:border-blueBtn transition-colors">
+                        </div>
+
+                        <div>
+                            <label class="text-sm tracking-wide text-navyText font-extrabold mb-1.5 block">
+                                ¿Asistirás? *
+                            </label>
+                            <div class="grid grid-cols-2 gap-3">
+                                <label class="flex items-center gap-2 bg-white border border-skyBorder rounded-xl py-2.5 px-4 cursor-pointer hover:bg-skySoft/60 transition-colors">
+                                    <input type="radio" name="asistencia" value="Sí asistiré" checked class="accent-blueBtn" onchange="toggleGuestsFields()">
+                                    <span class="text-sm font-bold text-navyText">Sí</span>
+                                </label>
+                                <label class="flex items-center gap-2 bg-white border border-skyBorder rounded-xl py-2.5 px-4 cursor-pointer hover:bg-skySoft/60 transition-colors">
+                                    <input type="radio" name="asistencia" value="No podré asistir" class="accent-blueBtn" onchange="toggleGuestsFields()">
+                                    <span class="text-sm font-bold text-navyText">No</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Cantidad de adultos y niños -->
+                        <div id="guests-container" class="grid grid-cols-2 gap-3 transition-all duration-300">
+                            <div>
+                                <label for="rsvpAdults" class="text-sm tracking-wide text-navyText font-extrabold mb-1.5 block">
+                                    Adultos *
+                                </label>
+                                <input type="number" id="rsvpAdults" min="0" max="20" required placeholder="Ej: 2"
+                                    class="w-full bg-white border border-skyBorder rounded-xl py-2.5 px-4 outline-none text-sm font-semibold text-navyText focus:border-blueBtn transition-colors">
+                            </div>
+                            <div>
+                                <label for="rsvpKids" class="text-sm tracking-wide text-navyText font-extrabold mb-1.5 block">
+                                    Niños *
+                                </label>
+                                <input type="number" id="rsvpKids" min="0" max="20" required placeholder="Ej: 1"
+                                    class="w-full bg-white border border-skyBorder rounded-xl py-2.5 px-4 outline-none text-sm font-semibold text-navyText focus:border-blueBtn transition-colors">
+                            </div>
+                        </div>
+
+                        <button type="submit"
+                            class="bg-blueBtn text-white font-display text-base tracking-wide py-3 px-6 rounded-full hover:bg-blueBtnDark transition-colors shadow-md w-full font-semibold mt-1 flex items-center justify-center gap-2">
+                            <i data-lucide="send" class="w-4 h-4"></i>
+                            Enviar confirmación
+                        </button>
+                    </form>
+                </div>
+            </section>
+
+            <!-- 9. FOOTER INFERIOR -->
+            <footer class="text-center pt-10 relative z-20 flex flex-col items-center fade-in-section">
+                <p class="font-display font-bold text-4xl text-blueBtn mb-4">¡Te esperamos!</p>
+                <p class="font-display font-semibold text-base tracking-widest text-navyLight uppercase">
+                    Mi Presentación · Alfonso
+                </p>
+                <img src="https://i.imgur.com/ptA1PkW.png" class="w-full object-cover block" alt="Decoración Footer">
+            </footer>
+
+        </div>
+    </main>
+
+    <script>
+        lucide.createIcons();
+
+        // Control de Audio
+        const audio = document.getElementById("bg-music");
+        const audioBtn = document.getElementById("audio-btn");
+        const audioIcon = document.getElementById("audio-icon");
+        let isPlaying = false;
+
+        function playAudio() {
+            audio.play().then(() => {
+                isPlaying = true;
+                audioIcon.classList.add('spin-slow');
+            }).catch(() => console.log("Autoplay bloqueado por el navegador"));
+        }
+
+        function toggleAudio() {
+            if (isPlaying) {
+                audio.pause();
+                audioIcon.classList.remove('spin-slow');
+            } else {
+                audio.play();
+                audioIcon.classList.add('spin-slow');
+            }
+            isPlaying = !isPlaying;
+        }
+
+        function openEnvelope() {
+            document.getElementById('section-main').style.display = 'block';
+            initObserver();
+            playAudio();
+            document.getElementById('envelope-wrapper').classList.add('open');
+            setTimeout(() => { audioBtn.classList.remove('hidden'); }, 900);
+            setTimeout(() => { document.getElementById('envelope-wrapper').style.display = 'none'; }, 1800);
+        }
+
+        // Cuenta Regresiva: 16 de enero de 2027 a las 13:00 hrs
+        const targetDate = new Date("2027-01-16T13:00:00").getTime();
+        function updateCountdown() {
+            const now = new Date().getTime();
+            const distance = targetDate - now;
+
+            if (distance <= 0) {
+                document.getElementById("days").innerText = "00";
+                document.getElementById("hours").innerText = "00";
+                document.getElementById("minutes").innerText = "00";
+                document.getElementById("seconds").innerText = "00";
+                return;
+            }
+
+            document.getElementById("days").innerText = Math.floor(distance / (1000 * 60 * 60 * 24)).toString().padStart(2, '0');
+            document.getElementById("hours").innerText = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60)).toString().padStart(2, '0');
+            document.getElementById("minutes").innerText = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60)).toString().padStart(2, '0');
+            document.getElementById("seconds").innerText = Math.floor((distance % (1000 * 60)) / 1000).toString().padStart(2, '0');
+        }
+        setInterval(updateCountdown, 1000);
+        updateCountdown();
+
+        // Animaciones al hacer scroll
+        function initObserver() {
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('is-visible');
+                    }
+                });
+            }, { threshold: 0.1 });
+            document.querySelectorAll('.fade-in-section').forEach(el => observer.observe(el));
+        }
+
+        // Calendario (16 de Enero 2027, 13:00 a 21:00 hrs CST / UTC-6)
+        function downloadICS() {
+            const icsData = [
+                "BEGIN:VCALENDAR",
+                "VERSION:2.0",
+                "PRODID:-//AdaInvite//Mi Presentacion Alfonso//ES",
+                "CALSCALE:GREGORIAN",
+                "BEGIN:VEVENT",
+                "SUMMARY:Mi Presentación - Alfonso",
+                "DTSTART:20270116T190000Z",
+                "DTEND:20270117T030000Z",
+                "LOCATION:Parroquia San Leonardo Murialdo / Salón de fiestas Clavajitas",
+                "DESCRIPTION:Ceremonia 13:00 hrs en Parroquia San Leonardo Murialdo. Recepción 16:00 hrs en Salón de fiestas Clavajitas.",
+                "STATUS:CONFIRMED",
+                "END:VEVENT",
+                "END:VCALENDAR"
+            ].join("\r\n");
+
+            const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+            const blob = new Blob([icsData], { type: 'text/calendar;charset=utf-8' });
+
+            if (isIOS) {
+                const url = window.URL.createObjectURL(blob);
+                window.location.href = url;
+            } else {
+                const link = document.createElement('a');
+                link.href = window.URL.createObjectURL(blob);
+                link.setAttribute('download', 'mi_presentacion_alfonso.ics');
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            }
+            document.getElementById('cal-modal').classList.add('hidden');
+        }
+
+        function openGoogleCal() {
+            const url = 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=Mi+Presentaci%C3%B3n+-+Alfonso&dates=20270116T190000Z/20270117T030000Z&location=Parroquia+San+Leonardo+Murialdo&details=Ceremonia+13%3A00+hrs+en+Parroquia+San+Leonardo+Murialdo.+Recepci%C3%B3n+16%3A00+hrs+en+Sal%C3%B3n+de+fiestas+Clavajitas.';
+            window.open(url, '_blank');
+            document.getElementById('cal-modal').classList.add('hidden');
+        }
+
+        function openOutlookWeb() {
+            const url = 'https://outlook.live.com/calendar/0/deeplink/compose?path=/calendar/action/compose&rru=addevent&subject=Mi%20Presentaci%C3%B3n%20-%20Alfonso&startdt=2027-01-16T13:00:00-06:00&enddt=2027-01-16T21:00:00-06:00&location=Parroquia%20San%20Leonardo%20Murialdo&body=Ceremonia%2013%3A00%20hrs%20en%20Parroquia%20San%20Leonardo%20Murialdo.%20Recepci%C3%B3n%2016%3A00%20hrs%20en%20Sal%C3%B3n%20de%20fiestas%20Clavajitas.';
+            window.open(url, '_blank');
+            document.getElementById('cal-modal').classList.add('hidden');
+        }
+
+        // Mostrar u ocultar campos de adultos y niños según asistencia
+        function toggleGuestsFields() {
+            const asistencia = document.querySelector('input[name="asistencia"]:checked').value;
+            const container = document.getElementById('guests-container');
+            const adultsInput = document.getElementById('rsvpAdults');
+            const kidsInput = document.getElementById('rsvpKids');
+
+            if (asistencia === "Sí asistiré") {
+                container.classList.remove('hidden');
+                adultsInput.required = true;
+                kidsInput.required = true;
+            } else {
+                container.classList.add('hidden');
+                adultsInput.required = false;
+                kidsInput.required = false;
+                adultsInput.value = "";
+                kidsInput.value = "";
+            }
+        }
+
+        // Confirmación por WhatsApp con cantidad de adultos y niños
+        const rsvpForm = document.getElementById('rsvpForm');
+        if (rsvpForm) {
+            rsvpForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                const nombre = document.getElementById('rsvpName').value.trim();
+                const asistencia = document.querySelector('input[name="asistencia"]:checked').value;
+                const adultos = document.getElementById('rsvpAdults').value || "0";
+                const ninos = document.getElementById('rsvpKids').value || "0";
+                const telefono = "524497160087";
+
+                let mensaje = "";
+                if (asistencia === "Sí asistiré") {
+                    mensaje = `¡Hola! Confirmo asistencia a la presentación de Alfonso.\n\n*Nombre:* ${nombre}\n*Adultos:* ${adultos}\n*Niños:* ${ninos}\n\n¡Ahí nos vemos!`;
+                } else {
+                    mensaje = `¡Hola! Les escribe *${nombre}*. Lamentablemente no podremos asistir a la presentación de Alfonso, pero le enviamos un fuerte abrazo y muchas bendiciones.`;
+                }
+
+                window.open(`https://wa.me/${telefono}?text=${encodeURIComponent(mensaje)}`, '_blank');
+            });
+        }
+    </script>
+</body>
+</html>
