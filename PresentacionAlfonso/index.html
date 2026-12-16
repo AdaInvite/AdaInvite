@@ -362,8 +362,6 @@
                         <img src="https://i.imgur.com/Mer9FRW.png" class="w-8 -scale-x-100 self-end mb-1" alt="Destello">
                     </div>
 
-               
-
                     <p class="text-[1.2rem] leading-relaxed text-navyLight font-semibold mt-2">
                         Los invitamos con mucho cariño a celebrar la presentación de nuestro pequeño <strong class="text-navyText">Alfonso</strong>, donde compartiremos un día muy especial lleno de bendiciones, alegría y diversión.
                     </p>
@@ -439,7 +437,7 @@
                     FALTAN SOLO
                 </p>
 
-                <div class="flex justify-center gap-3 text-center mb-8 relative z-10">
+                <div class="flex justify-center gap-3 text-center relative z-10">
                     <div class="flex flex-col items-center">
                         <div class="countdown-box">
                             <span id="days" class="font-display text-3xl font-bold text-navyText">00</span>
@@ -464,23 +462,6 @@
                         </div>
                         <span class="text-[11px] uppercase tracking-wider mt-2 text-navyText font-extrabold">Segundos</span>
                     </div>
-                </div>
-
-                <!-- Botón Calendario -->
-                <div class="flex flex-col gap-3 w-full relative z-20">
-                    <button type="button" onclick="document.getElementById('cal-modal').classList.toggle('hidden')"
-                        class="bg-white border-2 border-skyBorder text-navyText font-display text-sm tracking-wider py-3 px-6 rounded-full hover:bg-skySoft transition-colors flex items-center justify-center gap-2 mx-auto w-full max-w-[235px] font-semibold shadow-sm">
-                        <i data-lucide="calendar-plus" class="w-4 h-4 text-blueBtn"></i> Agendar Fecha
-                    </button>
-                </div>
-
-                <!-- Popup Opciones de Calendario -->
-                <div id="cal-modal" class="hidden mt-3 bg-white border border-skyBorder rounded-2xl p-4 shadow-xl text-left z-50 w-64 mx-auto">
-                    <p class="font-display text-xs font-bold text-navyText mb-3 uppercase text-center">Selecciona tu calendario</p>
-                    <button type="button" onclick="openGoogleCal()" class="w-full text-left px-4 py-2 text-sm font-semibold text-navyText hover:bg-skySoft border-b border-skyBorder/60">Google Calendar</button>
-                    <button type="button" onclick="openOutlookWeb()" class="w-full text-left px-4 py-2 text-sm font-semibold text-navyText hover:bg-skySoft border-b border-skyBorder/60">Outlook Web</button>
-                    <button type="button" onclick="downloadICS()" class="w-full text-left px-4 py-2 text-sm font-semibold text-navyText hover:bg-skySoft">Apple Calendar</button>
-                    <button type="button" onclick="document.getElementById('cal-modal').classList.add('hidden')" class="w-full text-center mt-2 text-xs text-blueBtn py-1 font-bold">Cerrar</button>
                 </div>
             </section>
 
@@ -720,53 +701,6 @@
                 });
             }, { threshold: 0.1 });
             document.querySelectorAll('.fade-in-section').forEach(el => observer.observe(el));
-        }
-
-        // Calendario (16 de Enero 2027, 13:00 a 21:00 hrs CST / UTC-6)
-        function downloadICS() {
-            const icsData = [
-                "BEGIN:VCALENDAR",
-                "VERSION:2.0",
-                "PRODID:-//AdaInvite//Mi Presentacion Alfonso//ES",
-                "CALSCALE:GREGORIAN",
-                "BEGIN:VEVENT",
-                "SUMMARY:Mi Presentación - Alfonso",
-                "DTSTART:20270116T190000Z",
-                "DTEND:20270117T030000Z",
-                "LOCATION:Parroquia San Leonardo Murialdo / Salón de fiestas Clavajitas",
-                "DESCRIPTION:Ceremonia 13:00 hrs en Parroquia San Leonardo Murialdo. Recepción 16:00 hrs en Salón de fiestas Clavajitas.",
-                "STATUS:CONFIRMED",
-                "END:VEVENT",
-                "END:VCALENDAR"
-            ].join("\r\n");
-
-            const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
-            const blob = new Blob([icsData], { type: 'text/calendar;charset=utf-8' });
-
-            if (isIOS) {
-                const url = window.URL.createObjectURL(blob);
-                window.location.href = url;
-            } else {
-                const link = document.createElement('a');
-                link.href = window.URL.createObjectURL(blob);
-                link.setAttribute('download', 'mi_presentacion_alfonso.ics');
-                document.body.appendChild(link);
-                link.click();
-                document.body.removeChild(link);
-            }
-            document.getElementById('cal-modal').classList.add('hidden');
-        }
-
-        function openGoogleCal() {
-            const url = 'https://calendar.google.com/calendar/render?action=TEMPLATE&text=Mi+Presentaci%C3%B3n+-+Alfonso&dates=20270116T190000Z/20270117T030000Z&location=Parroquia+San+Leonardo+Murialdo&details=Ceremonia+13%3A00+hrs+en+Parroquia+San+Leonardo+Murialdo.+Recepci%C3%B3n+16%3A00+hrs+en+Sal%C3%B3n+de+fiestas+Clavajitas.';
-            window.open(url, '_blank');
-            document.getElementById('cal-modal').classList.add('hidden');
-        }
-
-        function openOutlookWeb() {
-            const url = 'https://outlook.live.com/calendar/0/deeplink/compose?path=/calendar/action/compose&rru=addevent&subject=Mi%20Presentaci%C3%B3n%20-%20Alfonso&startdt=2027-01-16T13:00:00-06:00&enddt=2027-01-16T21:00:00-06:00&location=Parroquia%20San%20Leonardo%20Murialdo&body=Ceremonia%2013%3A00%20hrs%20en%20Parroquia%20San%20Leonardo%20Murialdo.%20Recepci%C3%B3n%2016%3A00%20hrs%20en%20Sal%C3%B3n%20de%20fiestas%20Clavajitas.';
-            window.open(url, '_blank');
-            document.getElementById('cal-modal').classList.add('hidden');
         }
 
         // Mostrar u ocultar campos de adultos y niños según asistencia
