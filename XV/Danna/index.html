@@ -797,7 +797,7 @@
     <!-- SCRIPT DE FIREBASE Y GENERACIÓN DE PASE CON CANVAS 2D -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-        import { getFirestore, collection, addDoc, serverTimestamp, query, where, getDocs } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+        import { getFirestore, collection, addDoc, updateDoc, doc, serverTimestamp, query, where, getDocs } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
         
         // CONFIGURACIÓN DE FIREBASE 
         const firebaseConfig = {
@@ -816,7 +816,6 @@
         let fotoPaseCanvasHD = null;
         let promesaFotoPase = null;
 
-        // Pre-procesar y recortar la foto en ALTA DEFINICIÓN con Canvas 2D (con respaldo CORS)
         function cargarImagenConCORS(url) {
             return new Promise((resolve, reject) => {
                 const img = new Image();
@@ -912,7 +911,6 @@
             }
         }
 
-        // Helper para rectángulos con esquinas redondeadas en Canvas 2D (compatible con iOS/Safari)
         function trazarRectRedondeado(ctx, x, y, w, h, r) {
             ctx.beginPath();
             ctx.moveTo(x + r, y);
@@ -927,7 +925,6 @@
             ctx.closePath();
         }
 
-        // Helper para dividir nombres largos en máximo 2 líneas dentro del Canvas 2D
         function obtenerLineasTexto(ctx, texto, maxWidth) {
             const palabras = texto.trim().split(/\s+/);
             const lineas = [];
@@ -950,9 +947,6 @@
             return lineas;
         }
 
-        // ==========================================
-        // GENERACIÓN COMPLETA DEL PASE EN CANVAS 2D (3X HD: 1140x645)
-        // ==========================================
         async function generarCanvasPase2D(datos) {
             if (document.fonts && document.fonts.ready) {
                 await document.fonts.ready;
@@ -986,7 +980,6 @@
             const nombreUpper = (datos.nombre || '').toUpperCase();
             const folio = datos.folio || '';
 
-            // 1. Recorte exterior redondeado y fondo blanco perla
             ctx.save();
             trazarRectRedondeado(ctx, 1, 1, W - 2, H - 2, 13);
             ctx.clip();
@@ -994,7 +987,6 @@
             ctx.fillStyle = '#F0EFEA';
             ctx.fillRect(0, 0, W, H);
 
-            // 2. Columna Izquierda: Foto HD + degradado inferior
             ctx.fillStyle = '#49748A';
             ctx.fillRect(0, 0, leftW, H);
 
@@ -1008,7 +1000,6 @@
             ctx.fillStyle = grad;
             ctx.fillRect(0, H * 0.42, leftW, H * 0.58);
 
-            // Texto sobre la foto
             ctx.textAlign = 'center';
             ctx.textBaseline = 'alphabetic';
             ctx.fillStyle = 'rgba(255, 255, 255, 0.94)';
@@ -1019,12 +1010,10 @@
             ctx.font = '400 28px "Great Vibes", cursive';
             ctx.fillText('Danna', leftW / 2, H - 12);
 
-            // 3. Columna Derecha: Encabezado
             ctx.fillStyle = '#5D8DA3';
             ctx.font = '700 8.5px "Lora", serif';
             ctx.fillText('P A S E   D E   A C C E S O', rightCenter, 24);
 
-            // Nombre del invitado (autoajuste si es largo)
             ctx.fillStyle = '#2C2A2A';
             let fontSizeNombre = 14;
             ctx.font = `700 ${fontSizeNombre}px "Lora", serif`;
@@ -1046,7 +1035,6 @@
                 ctx.fillText(lineas[1], rightCenter, 53, innerW);
             }
 
-            // Línea divisoria superior
             ctx.strokeStyle = 'rgba(93, 141, 163, 0.35)';
             ctx.lineWidth = 1;
             ctx.beginPath();
@@ -1054,7 +1042,6 @@
             ctx.lineTo(innerRight, 63);
             ctx.stroke();
 
-            // 4. Caja central azul (#5D8DA3) con Total Pases, Adultos y Niños
             const boxY = 74;
             const boxH = 78;
             trazarRectRedondeado(ctx, innerLeft, boxY, innerW, boxH, 10);
@@ -1063,7 +1050,6 @@
 
             const boxMidX = innerLeft + innerW * 0.46;
 
-            // Izquierda de la caja: Total Pases
             ctx.textAlign = 'center';
             ctx.fillStyle = 'rgba(255, 255, 255, 0.95)';
             ctx.font = '700 7.5px "Lora", serif';
@@ -1073,7 +1059,6 @@
             ctx.font = '700 30px "Cinzel", serif';
             ctx.fillText(String(totalPases), innerLeft + (boxMidX - innerLeft) / 2, boxY + 57);
 
-            // Línea divisoria vertical dentro de la caja
             ctx.strokeStyle = 'rgba(255, 255, 255, 0.42)';
             ctx.lineWidth = 1;
             ctx.beginPath();
@@ -1081,7 +1066,6 @@
             ctx.lineTo(boxMidX, boxY + boxH - 16);
             ctx.stroke();
 
-            // Derecha de la caja: Desglose Adultos y Niños
             const desgloseX = boxMidX + 14;
             ctx.textAlign = 'left';
             ctx.fillStyle = '#FFFFFF';
@@ -1089,7 +1073,6 @@
             ctx.fillText(`ADULTOS: ${adultos}`, desgloseX, boxY + 34);
             ctx.fillText(`NIÑOS: ${ninos}`, desgloseX, boxY + 53);
 
-            // 5. Línea divisoria inferior y pie del pase
             ctx.strokeStyle = 'rgba(93, 141, 163, 0.35)';
             ctx.lineWidth = 1;
             ctx.beginPath();
@@ -1113,7 +1096,6 @@
 
             ctx.restore();
 
-            // 6. Borde exterior del boleto
             trazarRectRedondeado(ctx, 1, 1, W - 2, H - 2, 13);
             ctx.strokeStyle = '#5D8DA3';
             ctx.lineWidth = 2;
@@ -1122,9 +1104,6 @@
             return canvas;
         }
 
-        // ==========================================
-        // PLANTILLA HTML DEL PASE MINIMALISTA (ADULTOS Y NIÑOS)
-        // ==========================================
         function construirPaseMinimalistaHTML(idContenedor, datos) {
             const adultos = datos.adultos ?? 0;
             const ninos = datos.ninos ?? 0;
@@ -1132,7 +1111,6 @@
 
             return `
                 <div id="${idContenedor}" class="minimal-ticket text-left">
-                    <!-- Columna Izquierda: Foto HD -->
                     <div style="width: 38%; position: relative; overflow: hidden; background-color: #49748A;">
                         <img data-pase-foto="true" src="${fotoPaseSrc}" style="width: 100%; height: 100%; display: block; object-fit: cover;" alt="Danna">
                         <div style="position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,0.72) 0%, rgba(0,0,0,0) 60%);"></div>
@@ -1142,9 +1120,7 @@
                         </div>
                     </div>
 
-                    <!-- Columna Derecha: Info Minimalista -->
                     <div style="width: 62%; padding: 14px 16px; display: flex; flex-direction: column; justify-content: space-between; background-color: #F0EFEA; box-sizing: border-box;">
-                        
                         <div style="text-align: center; border-bottom: 1px solid rgba(93,141,163,0.35); padding-bottom: 8px;">
                             <p style="font-size: 8.5px; text-transform: uppercase; letter-spacing: 2.5px; color: #5D8DA3; font-weight: 700; margin: 0 0 4px 0;">PASE DE ACCESO</p>
                             <p style="font-size: 14px; color: #2C2A2A; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; margin: 0; line-height: 1.3; word-break: break-word;">${datos.nombre}</p>
@@ -1171,15 +1147,11 @@
                                 <span class="font-numbers" style="color: #2C2A2A; font-size: 8.5px; letter-spacing: 0.8px;">${datos.folio}</span>
                             </div>
                         </div>
-
                     </div>
                 </div>
             `;
         }
 
-        // ==========================================
-        // MOSTRAR RESPUESTA DE NO ASISTENCIA
-        // ==========================================
         function mostrarRespuestaNoAsiste(datos) {
             const form = document.getElementById('rsvpForm');
             const loader = document.getElementById('loadingMessage');
@@ -1226,9 +1198,6 @@
             passContainer.classList.add('flex');
         }
 
-        // ==========================================
-        // MOSTRAR EL PASE EN LUGAR DEL FORMULARIO RSVP
-        // ==========================================
         function mostrarPaseEnSeccionRSVP(datos) {
             const form = document.getElementById('rsvpForm');
             const loader = document.getElementById('loadingMessage');
@@ -1328,7 +1297,8 @@
         }
 
         function mostrarResultadoRSVP(datos) {
-            if (datos && datos.asistencia === 'no') {
+            if (!datos || datos.asistencia === 'pendiente') return;
+            if (datos.asistencia === 'no') {
                 mostrarRespuestaNoAsiste(datos);
             } else {
                 mostrarPaseEnSeccionRSVP(datos);
@@ -1434,8 +1404,10 @@
                 const q = query(confirmacionesRef, where("nombre_lower", "==", nombreUrl.trim().toLowerCase()));
                 getDocs(q).then(querySnapshot => {
                     if (!querySnapshot.empty) {
-                        const docData = querySnapshot.docs[0].data();
-                        mostrarResultadoRSVP(docData);
+                        const docRespondido = querySnapshot.docs.find(d => d.data().asistencia !== 'pendiente');
+                        if (docRespondido) {
+                            mostrarResultadoRSVP(docRespondido.data());
+                        }
                     }
                 }).catch(err => {
                     console.error("Error verificando registro:", err);
@@ -1473,20 +1445,6 @@
                 loader.classList.add('flex');
 
                 try {
-                    if (db) {
-                        textLoader.innerText = "Verificando...";
-                        const confirmacionesRef = collection(db, dbCollectionName);
-                        const q = query(confirmacionesRef, where("nombre_lower", "==", name.toLowerCase()));
-                        const querySnapshot = await getDocs(q);
-
-                        if (!querySnapshot.empty) {
-                            const docData = querySnapshot.docs[0].data();
-                            mostrarResultadoRSVP(docData);
-                            return;
-                        }
-                    }
-
-                    textLoader.innerText = asistencia === 'si' ? "Generando pase..." : "Guardando respuesta...";
                     const folio = asistencia === 'si'
                         ? "XV-DANNA-" + Math.floor(Math.random() * 10000).toString().padStart(4, '0')
                         : "NO-ASISTE";
@@ -1502,8 +1460,34 @@
                     };
 
                     if (db) {
+                        textLoader.innerText = "Verificando...";
+                        const confirmacionesRef = collection(db, dbCollectionName);
+                        const q = query(confirmacionesRef, where("nombre_lower", "==", name.toLowerCase()));
+                        const querySnapshot = await getDocs(q);
+
+                        if (!querySnapshot.empty) {
+                            const docRespondido = querySnapshot.docs.find(d => d.data().asistencia !== 'pendiente');
+                            if (docRespondido) {
+                                mostrarResultadoRSVP(docRespondido.data());
+                                return;
+                            }
+
+                            const docPendiente = querySnapshot.docs.find(d => d.data().asistencia === 'pendiente');
+                            if (docPendiente) {
+                                textLoader.innerText = asistencia === 'si' ? "Generando pase..." : "Guardando respuesta...";
+                                await updateDoc(doc(db, dbCollectionName, docPendiente.id), {
+                                    ...datosPase,
+                                    fecha: serverTimestamp()
+                                });
+                                mostrarResultadoRSVP(datosPase);
+                                return;
+                            }
+                        }
+
+                        textLoader.innerText = asistencia === 'si' ? "Generando pase..." : "Guardando respuesta...";
                         await addDoc(collection(db, dbCollectionName), {
                             ...datosPase,
+                            ...(window.maxPasesGlobal ? { pasesAsignados: window.maxPasesGlobal } : {}),
                             fecha: serverTimestamp() 
                         });
                     }
