@@ -37,10 +37,10 @@
     <style>
         body { box-sizing: border-box; background-color: #FAF9FB; color: #3D3542; }
         :root { --primary-color: #9B8AA5; --surface-color: #FAF9FB; --text-color: #3D3542; --white: #FFFFFF; }
-        input:focus, textarea:focus { outline: none; border-color: var(--primary-color); box-shadow: 0 0 0 3px rgba(155, 138, 165, 0.2); }
+        input:focus, textarea:focus, select:focus { outline: none; border-color: var(--primary-color); box-shadow: 0 0 0 3px rgba(155, 138, 165, 0.2); }
         .info-label { color: var(--primary-color); font-weight: 700; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 1px; }
         
-        ::-webkit-scrollbar { width: 4px; }
+        ::-webkit-scrollbar { width: 4px; height: 4px; }
         ::-webkit-scrollbar-track { background: transparent; }
         ::-webkit-scrollbar-thumb { background: #d1d5db; border-radius: 4px; }
     </style>
@@ -82,7 +82,7 @@
                     <div>
                         <input type="tel" id="inputPases" placeholder="Número de pases (Ej. 2)" oninput="this.value = this.value.replace(/[^0-9]/g, '')" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-sm transition-all focus:bg-white">
                     </div>
-                    <button onclick="generarLink()" class="w-full bg-primary text-white font-bold py-3.5 rounded-xl uppercase tracking-widest text-xs hover:bg-opacity-90 shadow-md transition-all active:scale-95">
+                    <button id="btnGenerar" onclick="generarLink()" class="w-full bg-primary text-white font-bold py-3.5 rounded-xl uppercase tracking-widest text-xs hover:bg-opacity-90 shadow-md transition-all active:scale-95">
                         Generar Enlace
                     </button>
                 </div>
@@ -97,12 +97,12 @@
                 </div>
             </div>
 
-            <!-- SECCIÓN 2: ESTADÍSTICAS (TOTAL, ADULTOS Y NIÑOS) -->
+            <!-- SECCIÓN 2: ESTADÍSTICAS (CONFIRMADOS: TOTAL, ADULTOS Y NIÑOS) -->
             <div class="grid grid-cols-3 gap-2.5">
                 <div class="bg-white p-4 rounded-2xl shadow-sm border border-gray-100 flex flex-col justify-center items-center text-center">
                     <p class="text-[10px] uppercase tracking-widest text-gray-500 font-bold mb-1">Total</p>
                     <p class="text-3xl font-bold text-primary" id="stat-total">-</p>
-                    <p class="text-[9px] uppercase tracking-wider text-gray-400 font-semibold mt-1" id="stat-familias">0 registros</p>
+                    <p class="text-[9px] uppercase tracking-wider text-gray-400 font-semibold mt-1" id="stat-familias">0 confirmados</p>
                 </div>
                 <div class="bg-white p-4 rounded-2xl shadow-sm border border-gray-100 flex flex-col justify-center items-center text-center">
                     <p class="text-[10px] uppercase tracking-widest text-gray-500 font-bold mb-1">Adultos</p>
@@ -118,14 +118,30 @@
 
             <!-- SECCIÓN 3: LISTA DE ASISTENCIA -->
             <div class="bg-white p-6 rounded-3xl shadow-sm border border-gray-100">
-                <div class="flex justify-between items-center mb-5">
-                    <h3 class="info-label flex items-center gap-2"><i data-lucide="users" class="w-4 h-4"></i> Asistencia</h3>
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="info-label flex items-center gap-2"><i data-lucide="users" class="w-4 h-4"></i> Invitados</h3>
                     <div class="flex items-center gap-2">
-                        <span class="bg-primary/10 text-primary text-[10px] font-bold px-2.5 py-1 rounded-full" id="contador-tarjetas">0 confirmados</span>
+                        <span class="bg-primary/10 text-primary text-[10px] font-bold px-2.5 py-1 rounded-full" id="contador-tarjetas">0 registros</span>
                         <button onclick="descargarCSV()" class="p-2 bg-gray-50 rounded-full text-primary hover:bg-gray-100 transition-colors" title="Descargar Lista">
                             <i data-lucide="download" class="w-4 h-4"></i>
                         </button>
                     </div>
+                </div>
+
+                <!-- Filtros por estado -->
+                <div class="grid grid-cols-2 gap-2 mb-4">
+                    <button onclick="cambiarFiltro('todos')" id="filtro-todos" class="px-3 py-2 rounded-xl text-[10px] font-bold uppercase tracking-wider bg-primary text-white transition-all">
+                        Todos (<span id="count-todos">0</span>)
+                    </button>
+                    <button onclick="cambiarFiltro('si')" id="filtro-si" class="px-3 py-2 rounded-xl text-[10px] font-bold uppercase tracking-wider bg-gray-100 text-gray-600 hover:bg-gray-200 transition-all">
+                        Confirmados (<span id="count-si">0</span>)
+                    </button>
+                    <button onclick="cambiarFiltro('pendiente')" id="filtro-pendiente" class="px-3 py-2 rounded-xl text-[10px] font-bold uppercase tracking-wider bg-gray-100 text-gray-600 hover:bg-gray-200 transition-all">
+                        En espera (<span id="count-pendiente">0</span>)
+                    </button>
+                    <button onclick="cambiarFiltro('no')" id="filtro-no" class="px-3 py-2 rounded-xl text-[10px] font-bold uppercase tracking-wider bg-gray-100 text-gray-600 hover:bg-gray-200 transition-all">
+                        No asistirán (<span id="count-no">0</span>)
+                    </button>
                 </div>
 
                 <!-- Buscador -->
@@ -226,6 +242,11 @@
         const URL_BASE_INVITACION = "https://adainvite.com/XV/Danna/";
         let textoCompleto = "";
 
+        function construirMensajeInvitacion(familia, pases) {
+            const linkFinal = `${URL_BASE_INVITACION}?n=${encodeURIComponent(familia)}&p=${pases}`;
+            return `${linkFinal}\n¡Hola! Se acercan mis XV años y me haría muchísima ilusión que me acompañaras en este día tan especial.\n\nTe comparto mi invitación digital con todos los detalles. Por favor ayúdame confirmando tu asistencia directamente en la invitación ¡Te espero!\n\n— Danna Rochín`;
+        }
+
         async function generarLink() {
             const familia = document.getElementById('inputFamilia').value.trim();
             const pasesStr = document.getElementById('inputPases').value.trim();
@@ -240,26 +261,42 @@
                 return;
             }
             
-            const linkFinal = `${URL_BASE_INVITACION}?n=${encodeURIComponent(familia)}&p=${pases}`;
-            
-            textoCompleto = `${linkFinal}\n¡Hola! Se acercan mis XV años y me haría muchísima ilusión que me acompañaras en este día tan especial.\n\nTe comparto mi invitación digital con todos los detalles. Por favor ayúdame confirmando tu asistencia directamente en la invitación ¡Te espero!\n\n— Danna Rochín`;
-            
+            const btnGenerar = document.getElementById('btnGenerar');
+            btnGenerar.disabled = true;
+            btnGenerar.textContent = "Guardando...";
+
+            textoCompleto = construirMensajeInvitacion(familia, pases);
             document.getElementById('linkGenerado').innerText = textoCompleto;
             document.getElementById('resultadoContainer').classList.remove('hidden');
+
+            if (window.registrarInvitadoPendiente) {
+                await window.registrarInvitadoPendiente(familia, pases);
+            }
+
+            btnGenerar.disabled = false;
+            btnGenerar.textContent = "Generar Enlace";
             
             const btn = document.getElementById('btnCopiar');
             btn.innerHTML = `<i data-lucide="copy" class="w-4 h-4"></i> Copia y pega en WhatsApp`;
             lucide.createIcons();
         }
 
-        async function copiarLink() {
+        async function copiarTextoAlPortapapeles(texto) {
+            if (navigator.clipboard && window.isSecureContext) {
+                await navigator.clipboard.writeText(texto);
+                return;
+            }
             const textArea = document.createElement("textarea");
-            textArea.value = textoCompleto;
+            textArea.value = texto;
             document.body.appendChild(textArea);
             textArea.select();
-            
+            document.execCommand('copy');
+            document.body.removeChild(textArea);
+        }
+
+        async function copiarLink() {
             try {
-                document.execCommand('copy');
+                await copiarTextoAlPortapapeles(textoCompleto);
                 const btn = document.getElementById('btnCopiar');
                 btn.classList.replace('border-primary', 'border-green-500');
                 btn.classList.replace('text-primary', 'text-green-600');
@@ -279,14 +316,13 @@
                     message: 'No se pudo copiar el texto a tu portapapeles.' 
                 });
             }
-            document.body.removeChild(textArea);
         }
     </script>
 
     <!-- FIREBASE & DATOS EN TIEMPO REAL -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-        import { getFirestore, collection, onSnapshot, query, orderBy, doc, deleteDoc, updateDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+        import { getFirestore, collection, onSnapshot, query, orderBy, where, getDocs, addDoc, serverTimestamp, doc, deleteDoc, updateDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
         
         const firebaseConfig = {
             apiKey: "AIzaSyD20VBRnajwjwwS9fhM2x-j-KoBAdoj9wo",
@@ -307,6 +343,7 @@
         const q = query(confirmacionesRef, orderBy("fecha", "desc"));
 
         let listaInvitadosGlobal = [];
+        let filtroActual = 'todos';
 
         function escapeHtml(text) {
             return String(text ?? '')
@@ -317,25 +354,65 @@
                 .replace(/'/g, '&#39;');
         }
 
+        // Guardar automáticamente como "pendiente" cada vez que se genera un enlace
+        window.registrarInvitadoPendiente = async (familia, pases) => {
+            try {
+                const nombreLower = familia.trim().toLowerCase();
+                const qExiste = query(confirmacionesRef, where("nombre_lower", "==", nombreLower));
+                const snap = await getDocs(qExiste);
+
+                if (!snap.empty) {
+                    const docExistente = snap.docs[0];
+                    const data = docExistente.data();
+                    const estadoActual = data.asistencia || (data.folio === 'NO-ASISTE' ? 'no' : 'si');
+
+                    if (estadoActual === 'pendiente') {
+                        await updateDoc(doc(db, COLLECTION_NAME, docExistente.id), {
+                            nombre: familia.trim(),
+                            pasesAsignados: pases,
+                            fecha: serverTimestamp()
+                        });
+                        return 'actualizado';
+                    }
+                    return 'ya_respondio';
+                }
+
+                await addDoc(confirmacionesRef, {
+                    nombre: familia.trim(),
+                    nombre_lower: nombreLower,
+                    asistencia: 'pendiente',
+                    pasesAsignados: pases,
+                    adultos: 0,
+                    ninos: 0,
+                    totalPases: 0,
+                    folio: 'PENDIENTE',
+                    fecha: serverTimestamp()
+                });
+                return 'creado';
+            } catch (err) {
+                console.error("Error guardando invitado pendiente:", err);
+                return 'error';
+            }
+        };
+
         // Suscripción en tiempo real a confirmaciones de Danna Rochín
         onSnapshot(q, (snapshot) => {
             listaInvitadosGlobal = [];
             
-            if (snapshot.empty) {
-                renderizarLista([]);
-                return;
-            }
-
             snapshot.forEach(docSnap => {
                 const data = docSnap.data();
+                const asistencia = data.asistencia || (data.folio === 'NO-ASISTE' ? 'no' : 'si');
                 const adultos = parseInt(data.adultos) || 0;
                 const ninos = parseInt(data.ninos) || 0;
-                const totalPersona = parseInt(data.totalPases) || (adultos + ninos);
+                const totalPersona = asistencia === 'si' ? (parseInt(data.totalPases) || (adultos + ninos)) : 0;
+                const pasesAsignados = parseInt(data.pasesAsignados) || 0;
 
                 listaInvitadosGlobal.push({
                     id: docSnap.id,
                     nombre: data.nombre || 'Invitado',
                     folio: data.folio || '-',
+                    asistencia: asistencia,
+                    pasesAsignados: pasesAsignados,
                     adultos: adultos,
                     ninos: ninos,
                     totalPersona: totalPersona,
@@ -343,17 +420,8 @@
                 });
             });
 
-            const terminoActual = document.getElementById('buscador').value.trim().toLowerCase();
-            if (terminoActual) {
-                const filtrados = listaInvitadosGlobal.filter(inv => 
-                    inv.nombre.toLowerCase().includes(terminoActual) || 
-                    inv.folio.toLowerCase().includes(terminoActual)
-                );
-                renderizarLista(filtrados, false);
-                actualizarEstadisticasDesdeGlobal();
-            } else {
-                renderizarLista(listaInvitadosGlobal, true);
-            }
+            actualizarEstadisticasYContadores();
+            aplicarFiltrosYRenderizar();
         }, (error) => {
             console.error("Error cargando asistencias:", error);
             document.getElementById('listaAsistencia').innerHTML = `
@@ -363,32 +431,64 @@
             `;
         });
 
-        // Buscador en vivo por nombre o folio
-        const inputBuscador = document.getElementById('buscador');
-        inputBuscador.addEventListener('input', (e) => {
-            const termino = e.target.value.toLowerCase();
-            const filtrados = listaInvitadosGlobal.filter(inv => 
-                inv.nombre.toLowerCase().includes(termino) || 
-                inv.folio.toLowerCase().includes(termino)
-            );
-            renderizarLista(filtrados, false);
-        });
+        function actualizarEstadisticasYContadores() {
+            const confirmados = listaInvitadosGlobal.filter(i => i.asistencia === 'si');
+            const pendientes = listaInvitadosGlobal.filter(i => i.asistencia === 'pendiente');
+            const noAsisten = listaInvitadosGlobal.filter(i => i.asistencia === 'no');
 
-        function actualizarEstadisticasDesdeGlobal() {
-            const totalFamilias = listaInvitadosGlobal.length;
-            const totalAdultosGlobal = listaInvitadosGlobal.reduce((acc, inv) => acc + inv.adultos, 0);
-            const totalNinosGlobal = listaInvitadosGlobal.reduce((acc, inv) => acc + inv.ninos, 0);
-            const totalPasesGlobal = listaInvitadosGlobal.reduce((acc, inv) => acc + inv.totalPersona, 0);
-            actualizarEstadisticas(totalFamilias, totalAdultosGlobal, totalNinosGlobal, totalPasesGlobal);
+            const totalAdultos = confirmados.reduce((acc, inv) => acc + inv.adultos, 0);
+            const totalNinos = confirmados.reduce((acc, inv) => acc + inv.ninos, 0);
+            const totalPases = confirmados.reduce((acc, inv) => acc + inv.totalPersona, 0);
+
+            document.getElementById('stat-total').innerText = totalPases;
+            document.getElementById('stat-adultos').innerText = totalAdultos;
+            document.getElementById('stat-ninos').innerText = totalNinos;
+            document.getElementById('stat-familias').innerText = confirmados.length + (confirmados.length === 1 ? " confirmado" : " confirmados");
+
+            document.getElementById('count-todos').innerText = listaInvitadosGlobal.length;
+            document.getElementById('count-si').innerText = confirmados.length;
+            document.getElementById('count-pendiente').innerText = pendientes.length;
+            document.getElementById('count-no').innerText = noAsisten.length;
+
+            document.getElementById('contador-tarjetas').innerText = listaInvitadosGlobal.length + (listaInvitadosGlobal.length === 1 ? " registro" : " registros");
         }
 
-        function renderizarLista(lista, actualizarStats = true) {
-            let totalFamilias = 0;
-            let totalAdultosGlobal = 0;
-            let totalNinosGlobal = 0;
-            let totalPasesGlobal = 0;
-            let htmlTarjetas = '';
+        function aplicarFiltrosYRenderizar() {
+            const termino = document.getElementById('buscador').value.trim().toLowerCase();
+            const filtrados = listaInvitadosGlobal.filter(inv => {
+                const coincideEstado = filtroActual === 'todos' || inv.asistencia === filtroActual;
+                const coincideTexto = !termino ||
+                    inv.nombre.toLowerCase().includes(termino) ||
+                    inv.folio.toLowerCase().includes(termino);
+                return coincideEstado && coincideTexto;
+            });
+            renderizarLista(filtrados);
+        }
 
+        window.cambiarFiltro = (nuevoFiltro) => {
+            filtroActual = nuevoFiltro;
+            const estilos = {
+                todos: ['bg-primary', 'text-white'],
+                si: ['bg-green-600', 'text-white'],
+                pendiente: ['bg-amber-500', 'text-white'],
+                no: ['bg-rose-500', 'text-white']
+            };
+
+            ['todos', 'si', 'pendiente', 'no'].forEach(key => {
+                const btn = document.getElementById(`filtro-${key}`);
+                btn.className = 'px-3 py-2 rounded-xl text-[10px] font-bold uppercase tracking-wider transition-all ' +
+                    (key === nuevoFiltro
+                        ? estilos[key].join(' ') + ' shadow-sm'
+                        : 'bg-gray-100 text-gray-600 hover:bg-gray-200');
+            });
+
+            aplicarFiltrosYRenderizar();
+        };
+
+        // Buscador en vivo por nombre o folio
+        document.getElementById('buscador').addEventListener('input', aplicarFiltrosYRenderizar);
+
+        function renderizarLista(lista) {
             if (lista.length === 0) {
                 document.getElementById('listaAsistencia').innerHTML = `
                     <div class="py-10 text-center text-gray-400">
@@ -396,20 +496,14 @@
                         <p class="text-xs uppercase tracking-widest font-bold">Sin resultados</p>
                     </div>
                 `;
-                if (actualizarStats) actualizarEstadisticas(0, 0, 0, 0);
                 lucide.createIcons();
                 return;
             }
 
-            lista.forEach(inv => {
-                if (actualizarStats) {
-                    totalFamilias++;
-                    totalAdultosGlobal += inv.adultos;
-                    totalNinosGlobal += inv.ninos;
-                    totalPasesGlobal += inv.totalPersona;
-                }
+            let htmlTarjetas = '';
 
-                let fechaFormateada = "Sin fecha";
+            lista.forEach(inv => {
+                let fechaFormateada = "Reciente";
                 if (inv.fecha) {
                     const opciones = { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' };
                     fechaFormateada = inv.fecha.toLocaleDateString('es-MX', opciones);
@@ -420,11 +514,52 @@
                 const txtAdultos = `${inv.adultos} ${inv.adultos === 1 ? 'Adulto' : 'Adultos'}`;
                 const txtNinos = `${inv.ninos} ${inv.ninos === 1 ? 'Niño' : 'Niños'}`;
 
+                let barraColor = 'bg-primary';
+                let badgeHtml = `<span class="inline-block text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-green-50 text-green-700 mt-1">Confirmado</span>`;
+                let detalleInferior = `<span>${txtAdultos} • ${txtNinos}</span>`;
+                let circuloDerecho = `
+                    <div class="bg-primary text-white w-7 h-7 rounded-full flex items-center justify-center font-bold text-xs shadow-sm flex-shrink-0">
+                        ${inv.totalPersona}
+                    </div>`;
+                let sublineaFolio = `<p class="text-[10px] font-mono text-gray-400 uppercase tracking-wider mt-0.5">Folio: ${folioSeguro}</p>`;
+                let botonCopiarPendiente = '';
+
+                if (inv.asistencia === 'pendiente') {
+                    barraColor = 'bg-amber-400';
+                    badgeHtml = `<span class="inline-block text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 mt-1">En espera de confirmación</span>`;
+                    const txtAsignados = inv.pasesAsignados > 0
+                        ? `${inv.pasesAsignados} ${inv.pasesAsignados === 1 ? 'pase asignado' : 'pases asignados'}`
+                        : 'Sin pases asignados';
+                    detalleInferior = `<span class="text-amber-600">${txtAsignados}</span>`;
+                    circuloDerecho = `
+                        <div class="bg-amber-100 text-amber-700 w-7 h-7 rounded-full flex items-center justify-center font-bold text-xs flex-shrink-0" title="En espera">
+                            <i data-lucide="clock" class="w-3.5 h-3.5"></i>
+                        </div>`;
+                    sublineaFolio = '';
+                    botonCopiarPendiente = `
+                        <button onclick="copiarEnlaceInvitado('${inv.id}')" class="bg-amber-50 text-amber-600 p-1.5 rounded-lg hover:bg-amber-100 transition-colors shadow-sm" title="Copiar mensaje de invitación">
+                            <i data-lucide="copy" class="w-4 h-4"></i>
+                        </button>`;
+                } else if (inv.asistencia === 'no') {
+                    barraColor = 'bg-rose-400';
+                    badgeHtml = `<span class="inline-block text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-rose-50 text-rose-600 mt-1">No asistirá</span>`;
+                    detalleInferior = `<span class="text-rose-500">Confirmó que no podrá asistir</span>`;
+                    circuloDerecho = `
+                        <div class="bg-rose-100 text-rose-600 w-7 h-7 rounded-full flex items-center justify-center font-bold text-xs flex-shrink-0" title="No asistirá">
+                            <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                        </div>`;
+                    sublineaFolio = '';
+                }
+
+                const mostrarPasesEdicion = inv.asistencia === 'si' ? '' : 'hidden';
+                const mostrarAsignadosEdicion = inv.asistencia === 'pendiente' ? '' : 'hidden';
+
                 htmlTarjetas += `
                     <div class="p-4 border border-gray-100 rounded-2xl bg-white flex flex-col gap-2 relative overflow-hidden group hover:shadow-md transition-shadow" id="tarjeta-${inv.id}">
-                        <div class="absolute left-0 top-0 bottom-0 w-1.5 bg-primary"></div>
+                        <div class="absolute left-0 top-0 bottom-0 w-1.5 ${barraColor}"></div>
                         
                         <div class="absolute top-2 right-2 flex gap-1 z-10" id="acciones-${inv.id}">
+                            ${botonCopiarPendiente}
                             <button onclick="toggleEdicion('${inv.id}')" class="bg-blue-50 text-blue-500 p-1.5 rounded-lg hover:bg-blue-100 transition-colors shadow-sm" title="Editar registro">
                                 <i data-lucide="pencil" class="w-4 h-4"></i>
                             </button>
@@ -435,19 +570,18 @@
 
                         <!-- VISTA NORMAL -->
                         <div id="vista-${inv.id}">
-                            <div class="flex justify-between items-start pl-2 pr-16">
+                            <div class="flex justify-between items-start pl-2 ${inv.asistencia === 'pendiente' ? 'pr-24' : 'pr-16'}">
                                 <div>
                                     <p class="font-bold text-gray-800 text-sm capitalize leading-tight">${nombreSeguro}</p>
-                                    <p class="text-[10px] font-mono text-gray-400 uppercase tracking-wider mt-0.5">Folio: ${folioSeguro}</p>
+                                    ${badgeHtml}
+                                    ${sublineaFolio}
                                 </div>
-                                <div class="bg-primary text-white w-7 h-7 rounded-full flex items-center justify-center font-bold text-xs shadow-sm flex-shrink-0">
-                                    ${inv.totalPersona}
-                                </div>
+                                ${circuloDerecho}
                             </div>
 
                             <div class="flex justify-between items-end mt-3 border-t border-gray-50 pt-2 pl-2 pr-2">
                                 <div class="text-[10px] uppercase font-bold text-gray-500">
-                                    <span>${txtAdultos} • ${txtNinos}</span>
+                                    ${detalleInferior}
                                 </div>
                                 <div class="text-[9px] text-gray-400 flex items-center gap-1">
                                     <i data-lucide="clock" class="w-3 h-3"></i> ${fechaFormateada}
@@ -458,8 +592,17 @@
                         <!-- VISTA EDICIÓN -->
                         <div id="edicion-${inv.id}" class="hidden pl-2 pr-2">
                             <p class="font-bold text-gray-800 text-sm capitalize leading-tight mb-3">Editando: ${nombreSeguro}</p>
+
+                            <div class="mb-3">
+                                <label class="text-[10px] uppercase font-bold text-gray-500 block mb-1">Estado</label>
+                                <select id="edit-estado-${inv.id}" onchange="cambiarEstadoEdicion('${inv.id}')" class="w-full bg-gray-50 border border-gray-200 rounded-lg px-3 py-2 text-sm text-gray-700">
+                                    <option value="si" ${inv.asistencia === 'si' ? 'selected' : ''}>Confirmado (Sí asistirá)</option>
+                                    <option value="pendiente" ${inv.asistencia === 'pendiente' ? 'selected' : ''}>En espera de confirmación</option>
+                                    <option value="no" ${inv.asistencia === 'no' ? 'selected' : ''}>No asistirá</option>
+                                </select>
+                            </div>
                             
-                            <div class="grid grid-cols-2 gap-2.5 mb-3">
+                            <div id="edit-campos-si-${inv.id}" class="grid grid-cols-2 gap-2.5 mb-3 ${mostrarPasesEdicion}">
                                 <div>
                                     <label class="text-[10px] uppercase font-bold text-gray-500 block mb-1">Adultos</label>
                                     <input type="number" id="edit-ad-${inv.id}" value="${inv.adultos}" min="0" class="w-full bg-gray-50 border border-gray-200 rounded-lg px-3 py-2 text-sm">
@@ -468,6 +611,11 @@
                                     <label class="text-[10px] uppercase font-bold text-gray-500 block mb-1">Niños</label>
                                     <input type="number" id="edit-ni-${inv.id}" value="${inv.ninos}" min="0" class="w-full bg-gray-50 border border-gray-200 rounded-lg px-3 py-2 text-sm">
                                 </div>
+                            </div>
+
+                            <div id="edit-campos-pendiente-${inv.id}" class="mb-3 ${mostrarAsignadosEdicion}">
+                                <label class="text-[10px] uppercase font-bold text-gray-500 block mb-1">Pases asignados</label>
+                                <input type="number" id="edit-asignados-${inv.id}" value="${inv.pasesAsignados || 1}" min="1" class="w-full bg-gray-50 border border-gray-200 rounded-lg px-3 py-2 text-sm">
                             </div>
 
                             <div class="flex justify-end gap-2 border-t border-gray-50 pt-3">
@@ -482,17 +630,38 @@
             });
 
             document.getElementById('listaAsistencia').innerHTML = htmlTarjetas;
-            if (actualizarStats) actualizarEstadisticas(totalFamilias, totalAdultosGlobal, totalNinosGlobal, totalPasesGlobal);
             lucide.createIcons();
         }
 
-        function actualizarEstadisticas(fam, adu, nin, tot) {
-            document.getElementById('stat-total').innerText = tot;
-            document.getElementById('stat-adultos').innerText = adu;
-            document.getElementById('stat-ninos').innerText = nin;
-            document.getElementById('stat-familias').innerText = fam + (fam === 1 ? " registro" : " registros");
-            document.getElementById('contador-tarjetas').innerText = fam + " confirmados";
-        }
+        window.copiarEnlaceInvitado = async (id) => {
+            const inv = listaInvitadosGlobal.find(item => item.id === id);
+            if (!inv) return;
+            const pases = inv.pasesAsignados > 0 ? inv.pasesAsignados : 1;
+            const mensaje = construirMensajeInvitacion(inv.nombre, pases);
+            try {
+                await copiarTextoAlPortapapeles(mensaje);
+                await showModal({
+                    type: 'info',
+                    title: 'Mensaje copiado',
+                    message: `Se copió la invitación de ${inv.nombre} (${pases} ${pases === 1 ? 'pase' : 'pases'}) lista para pegar en WhatsApp.`
+                });
+            } catch (e) {
+                await showModal({
+                    type: 'warning',
+                    title: 'Error al copiar',
+                    message: 'No se pudo copiar el mensaje.'
+                });
+            }
+        };
+
+        window.cambiarEstadoEdicion = (id) => {
+            const estado = document.getElementById(`edit-estado-${id}`).value;
+            const camposSi = document.getElementById(`edit-campos-si-${id}`);
+            const camposPendiente = document.getElementById(`edit-campos-pendiente-${id}`);
+
+            camposSi.classList.toggle('hidden', estado !== 'si');
+            camposPendiente.classList.toggle('hidden', estado !== 'pendiente');
+        };
 
         // Exportación de lista en formato CSV compatible con Excel
         window.descargarCSV = async () => {
@@ -500,18 +669,25 @@
                 await showModal({ 
                     type: 'info', 
                     title: 'Lista vacía', 
-                    message: 'Aún no hay invitados confirmados para exportar.' 
+                    message: 'Aún no hay invitados registrados para exportar.' 
                 });
                 return;
             }
             
             let csvContent = "\uFEFF"; 
-            csvContent += "Folio,Nombre,Adultos,Niños,Total Pases,Fecha\n";
+            csvContent += "Estado,Folio,Nombre,Pases Asignados,Adultos,Niños,Total Confirmados,Fecha\n";
             
+            const etiquetas = {
+                si: 'Confirmado',
+                pendiente: 'En espera de confirmación',
+                no: 'No asistirá'
+            };
+
             listaInvitadosGlobal.forEach(inv => {
                 let fecha = inv.fecha ? inv.fecha.toLocaleString('es-MX').replace(/,/g, " ") : "";
-                let nombreLimpio = inv.nombre.replace(/,/g, " "); 
-                csvContent += `${inv.folio},${nombreLimpio},${inv.adultos},${inv.ninos},${inv.totalPersona},${fecha}\n`;
+                let nombreLimpio = inv.nombre.replace(/,/g, " ");
+                let estadoTxt = etiquetas[inv.asistencia] || 'Confirmado';
+                csvContent += `${estadoTxt},${inv.folio},${nombreLimpio},${inv.pasesAsignados || ''},${inv.adultos},${inv.ninos},${inv.totalPersona},${fecha}\n`;
             });
 
             const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
@@ -547,29 +723,54 @@
             }
         };
 
-        // Guarda los cambios de Adultos y Niños en Firestore
+        // Guarda los cambios de estado y pases en Firestore
         window.guardarEdicion = async (id) => {
-            const adInput = document.getElementById(`edit-ad-${id}`).value;
-            const niInput = document.getElementById(`edit-ni-${id}`).value;
-            const adultosNum = parseInt(adInput) || 0;
-            const ninosNum = parseInt(niInput) || 0;
-            const totalNum = adultosNum + ninosNum;
+            const inv = listaInvitadosGlobal.find(item => item.id === id);
+            const estado = document.getElementById(`edit-estado-${id}`).value;
 
-            if (totalNum < 1) {
-                await showModal({ 
-                    type: 'warning', 
-                    title: 'Cantidad inválida', 
-                    message: 'El total de pases confirmados debe ser al menos 1.' 
-                });
-                return;
+            let payload = {
+                asistencia: estado,
+                fecha: serverTimestamp()
+            };
+
+            if (estado === 'si') {
+                const adultosNum = parseInt(document.getElementById(`edit-ad-${id}`).value) || 0;
+                const ninosNum = parseInt(document.getElementById(`edit-ni-${id}`).value) || 0;
+                const totalNum = adultosNum + ninosNum;
+
+                if (totalNum < 1) {
+                    await showModal({ 
+                        type: 'warning', 
+                        title: 'Cantidad inválida', 
+                        message: 'El total de pases confirmados debe ser al menos 1.' 
+                    });
+                    return;
+                }
+
+                const folioActual = inv && inv.folio && inv.folio !== 'PENDIENTE' && inv.folio !== 'NO-ASISTE' && inv.folio !== '-'
+                    ? inv.folio
+                    : "XV-DANNA-" + Math.floor(Math.random() * 10000).toString().padStart(4, '0');
+
+                payload.adultos = adultosNum;
+                payload.ninos = ninosNum;
+                payload.totalPases = totalNum;
+                payload.folio = folioActual;
+            } else if (estado === 'no') {
+                payload.adultos = 0;
+                payload.ninos = 0;
+                payload.totalPases = 0;
+                payload.folio = 'NO-ASISTE';
+            } else {
+                const asignadosNum = parseInt(document.getElementById(`edit-asignados-${id}`).value) || 1;
+                payload.pasesAsignados = asignadosNum;
+                payload.adultos = 0;
+                payload.ninos = 0;
+                payload.totalPases = 0;
+                payload.folio = 'PENDIENTE';
             }
 
             try {
-                await updateDoc(doc(db, COLLECTION_NAME, id), {
-                    adultos: adultosNum,
-                    ninos: ninosNum,
-                    totalPases: totalNum
-                });
+                await updateDoc(doc(db, COLLECTION_NAME, id), payload);
             } catch (error) {
                 console.error("Error actualizando documento: ", error);
                 await showModal({ 
@@ -588,7 +789,7 @@
             const confirmacion = await showModal({
                 type: 'danger',
                 title: 'Eliminar Registro',
-                message: `¿Estás seguro de que deseas eliminar la asistencia de: ${nombreMostrar}?\nEsta acción no se puede deshacer.`,
+                message: `¿Estás seguro de que deseas eliminar el registro de: ${nombreMostrar}?\nEsta acción no se puede deshacer.`,
                 showCancel: true,
                 confirmText: 'Sí, eliminar'
             });
