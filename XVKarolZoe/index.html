@@ -164,7 +164,7 @@
         #envelope-wrapper {
             position: fixed; top: 0; left: 50%; transform: translateX(-50%);
             width: 100%; max-width: 450px; height: 100%; z-index: 100;
-            display: flex; align-items: center; justify-content: center;
+            display: none; align-items: center; justify-content: center;
             transition: visibility 1.8s;
         }
         .envelope-bg {
@@ -237,7 +237,6 @@
             cursor: pointer; transition: transform 0.3s; border: 2px solid var(--navy-elegante);
             overflow: hidden; isolation: isolate;
         }
-        /* Filtro azul marino sobre el icono de música preservando el blanco */
         .audio-btn::after {
             content: "";
             position: absolute;
@@ -259,22 +258,18 @@
         
         .tarjeta-polaroid {
             flex: 0 0 300px; scroll-snap-align: center; position: relative;
-            background: #FAFAFA; padding: 14px 14px 92px 14px; 
+            background: #FAFAFA; padding: 14px 14px 68px 14px; 
             box-shadow: 0 10px 25px rgba(0,0,0,0.18), inset 0 0 0 1px rgba(0,0,0,0.05); 
             transform: rotate(-2deg); transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); border-radius: 6px;
+        }
+        .tarjeta-polaroid.tarjeta-polaroid-preview {
+            padding: 14px 14px 26px 14px;
         }
         .tarjeta-polaroid:nth-child(even) { transform: rotate(2deg) translateY(8px); }
         .tarjeta-polaroid:hover { transform: scale(1.03) rotate(0deg); z-index: 20; box-shadow: 0 15px 35px rgba(0,0,0,0.25); }
 
-        .img-polaroid { width: 100%; height: 300px; object-fit: cover; border: 1px solid rgba(0,0,0,0.08); filter: sepia(10%) contrast(105%); }
-        .placeholder-polaroid {
-            width: 100%; height: 300px;
-            border: 1.5px dashed rgba(27, 49, 86, 0.35);
-            background: linear-gradient(135deg, #EEF2F8 0%, #E2E8F2 100%);
-            display: flex; flex-direction: column; align-items: center; justify-content: center;
-            color: #1B3156; text-align: center; padding: 16px;
-        }
-        .info-polaroid { position: absolute; bottom: 0; left: 14px; right: 14px; height: 92px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+        .img-polaroid { width: 100%; height: 320px; object-fit: cover; border: 1px solid rgba(0,0,0,0.08); }
+        .info-polaroid { position: absolute; bottom: 0; left: 14px; right: 14px; height: 68px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
 
         #countdown { display: flex; justify-content: center; align-items: center; }
         #countdown span.time-num { font-family: var(--font-numbers) !important; font-weight: 500; line-height: 1; }
@@ -299,11 +294,34 @@
 
     <div id="app-container">
 
+        <!-- PANTALLA PRIVADA (SI NO HAY EXTENSIÓN DE ENLACE ?n=...&p=...) -->
+        <section id="private-gate" class="hidden relative min-h-[100svh] w-full flex-col justify-between items-center text-center px-6 py-12 overflow-hidden bg-navy-oscuro">
+            <div class="absolute inset-0 w-full h-full z-0">
+                <img src="https://fotos.adainvite.com/PaquetePremium/XVKarolZo/cdc96fcf-31b4-4729-98b7-1ae08780787a.jpg" class="w-full h-full object-cover object-center" alt="XV Karol Zoé">
+                <div class="absolute inset-0 bg-black/50"></div>
+                <div class="absolute inset-0 bg-gradient-to-b from-black/60 via-transparent to-black/75"></div>
+            </div>
+            <div class="absolute inset-4 border border-white/30 rounded-2xl z-10 pointer-events-none"></div>
+
+            <div class="relative z-20 flex flex-col items-center pt-4">
+                <p class="text-base text-white font-bold uppercase tracking-[0.2em] mb-1 drop-shadow-md">Mis XV</p>
+                <h1 class="text-6xl text-white font-script drop-shadow-2xl">Karol Zoé</h1>
+                <p class="text-sm text-white/90 font-bold uppercase tracking-[0.22em] mt-2 drop-shadow-md">30 • Enero • 2027</p>
+            </div>
+
+            <div class="relative z-20 w-full max-w-xs bg-navy-elegante/65 backdrop-blur-md border border-white/25 rounded-2xl px-5 py-4 shadow-2xl mb-4">
+                <p class="text-xs text-white font-bold uppercase tracking-[0.2em] mb-1.5">Invitación Privada</p>
+                <p class="text-xs text-white/90 uppercase leading-relaxed tracking-wider">
+                    Por favor ingresa desde tu enlace personalizado para ver los detalles del evento.
+                </p>
+            </div>
+        </section>
+
         <audio id="bg-music" loop>
             <source src="https://media.adainvite.com/Musica/ElvisPresleyCantHelpFallingInLove.mp3" type="audio/mpeg">
         </audio>
         
-        <div class="ui-layer">
+        <div id="ui-layer" class="ui-layer">
             <div id="audio-btn" class="audio-btn hidden" onclick="toggleAudio()">
                 <img id="audio-icon" src="https://i.imgur.com/DxCMVS8.jpeg" class="w-full h-full object-cover rounded-full filtro-audio-navy" alt="Música">
             </div>
@@ -404,7 +422,7 @@
                 <img src="https://fotos.adainvite.com/PaquetePremium/XVKarolZo/c467a90e-21ce-4f40-b4df-274f34478fae.jpg" class="separador-img w-full h-full object-cover" alt="Separador 1">
             </div>
 
-            <!-- SECCIÓN 2: MI HISTORIA / LÍNEA DEL TIEMPO (FLORAL - PENDIENTE DE FOTOS) -->
+            <!-- SECCIÓN 2: MI HISTORIA / LÍNEA DEL TIEMPO (FLORAL) -->
             <section class="min-h-[100svh] flex flex-col justify-center py-24 px-6 bg-floral-section relative overflow-hidden">
                 <div class="absolute top-0 left-0 w-full h-16 bg-gradient-to-b from-[#FAFBFD] to-transparent z-10 pointer-events-none"></div>
                 
@@ -414,44 +432,52 @@
                         <p class="text-base font-bold text-white/80 uppercase tracking-[0.1em]">Un viaje inolvidable</p>
                     </div>
 
-                    <!-- PENDIENTE: Reemplazar los bloques placeholder-polaroid por etiquetas <img src="URL_FOTO" class="img-polaroid" alt="..."> cuando se reciban las fotos -->
                     <div class="slider-historia">
-                        <!-- Tarjeta 1 (Pendiente) -->
+                        <!-- 2012 -->
                         <div class="tarjeta-polaroid">
-                            <div class="placeholder-polaroid">
-                                <svg class="w-10 h-10 mb-3 opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.4" d="M3 7a2 2 0 012-2h2l1.5-2h7L17 5h2a2 2 0 012 2v11a2 2 0 01-2 2H5a2 2 0 01-2-2V7z"/><circle cx="12" cy="12" r="3.5" stroke-width="1.4"/></svg>
-                                <p class="text-xs font-bold uppercase tracking-[0.2em]">Foto pendiente</p>
-                                <p class="text-[11px] opacity-75 mt-1">Línea del tiempo • Etapa 1</p>
-                            </div>
+                            <img src="https://i.imgur.com/oUPDGIc.jpeg" class="img-polaroid" alt="Karol Zoé 2012" loading="lazy">
                             <div class="info-polaroid">
-                                <p class="text-xs font-bold uppercase tracking-[0.2em] text-navy-elegante mb-1">Bebé</p>
-                                <p class="text-xs font-bold text-gray-600 leading-snug px-2">Fotografía y recuerdo pendientes por agregar.</p>
+                                <p class="text-2xl font-bold uppercase tracking-[0.25em] text-navy-elegante">2012</p>
                             </div>
                         </div>
 
-                        <!-- Tarjeta 2 (Pendiente) -->
+                        <!-- 2015 -->
                         <div class="tarjeta-polaroid">
-                            <div class="placeholder-polaroid">
-                                <svg class="w-10 h-10 mb-3 opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.4" d="M3 7a2 2 0 012-2h2l1.5-2h7L17 5h2a2 2 0 012 2v11a2 2 0 01-2 2H5a2 2 0 01-2-2V7z"/><circle cx="12" cy="12" r="3.5" stroke-width="1.4"/></svg>
-                                <p class="text-xs font-bold uppercase tracking-[0.2em]">Foto pendiente</p>
-                                <p class="text-[11px] opacity-75 mt-1">Línea del tiempo • Etapa 2</p>
-                            </div>
+                            <img src="https://i.imgur.com/lnOCOJL.jpeg" class="img-polaroid" alt="Karol Zoé 2015" loading="lazy">
                             <div class="info-polaroid">
-                                <p class="text-xs font-bold uppercase tracking-[0.2em] text-navy-elegante mb-1">Niñez</p>
-                                <p class="text-xs font-bold text-gray-600 leading-snug px-2">Fotografía y recuerdo pendientes por agregar.</p>
+                                <p class="text-2xl font-bold uppercase tracking-[0.25em] text-navy-elegante">2015</p>
                             </div>
                         </div>
 
-                        <!-- Tarjeta 3 (Pendiente) -->
+                        <!-- 2018 -->
                         <div class="tarjeta-polaroid">
-                            <div class="placeholder-polaroid">
-                                <svg class="w-10 h-10 mb-3 opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.4" d="M3 7a2 2 0 012-2h2l1.5-2h7L17 5h2a2 2 0 012 2v11a2 2 0 01-2 2H5a2 2 0 01-2-2V7z"/><circle cx="12" cy="12" r="3.5" stroke-width="1.4"/></svg>
-                                <p class="text-xs font-bold uppercase tracking-[0.2em]">Foto pendiente</p>
-                                <p class="text-[11px] opacity-75 mt-1">Línea del tiempo • Etapa 3</p>
-                            </div>
+                            <img src="https://i.imgur.com/ET7z8nl.jpeg" class="img-polaroid" alt="Karol Zoé 2018" loading="lazy">
                             <div class="info-polaroid">
-                                <p class="text-xs font-bold uppercase tracking-[0.2em] text-navy-elegante mb-1">Mis 15 años</p>
-                                <p class="text-xs font-bold text-gray-600 leading-snug px-2">Fotografía y recuerdo pendientes por agregar.</p>
+                                <p class="text-2xl font-bold uppercase tracking-[0.25em] text-navy-elegante">2018</p>
+                            </div>
+                        </div>
+
+                        <!-- 2022 -->
+                        <div class="tarjeta-polaroid">
+                            <img src="https://i.imgur.com/2S7ynZ8.jpeg" class="img-polaroid" alt="Karol Zoé 2022" loading="lazy">
+                            <div class="info-polaroid">
+                                <p class="text-2xl font-bold uppercase tracking-[0.25em] text-navy-elegante">2022</p>
+                            </div>
+                        </div>
+
+                        <!-- 2024 -->
+                        <div class="tarjeta-polaroid">
+                            <img src="https://i.imgur.com/UttO6pX.jpeg" class="img-polaroid" alt="Karol Zoé 2024" loading="lazy">
+                            <div class="info-polaroid">
+                                <p class="text-2xl font-bold uppercase tracking-[0.25em] text-navy-elegante">2024</p>
+                            </div>
+                        </div>
+
+                        <!-- 2025 -->
+                        <div class="tarjeta-polaroid">
+                            <img src="https://i.imgur.com/y0dHV2D.jpeg" class="img-polaroid" alt="Karol Zoé 2025" loading="lazy">
+                            <div class="info-polaroid">
+                                <p class="text-2xl font-bold uppercase tracking-[0.25em] text-navy-elegante">2025</p>
                             </div>
                         </div>
                     </div>
@@ -522,29 +548,24 @@
                             </div>
                         </div>
 
-                        <!-- 10:00 PM Baile con DJ (Izquierda) - Icono personalizado DJ -->
+                        <!-- 10:00 PM Baile con DJ (Izquierda) -->
                         <div class="flex items-center w-full relative z-10 reveal-left">
                             <div class="absolute left-1/2 top-1/2 transform -translate-x-1/2 -translate-y-1/2 w-4 h-4 rounded-full bg-navy-elegante border-2 border-white shadow-sm z-20"></div>
                             <div class="w-1/2 pr-6 flex items-end flex-col text-right">
                                 <svg class="w-16 h-16 text-navy-elegante mb-1.5" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-label="Baile con DJ">
-                                    <!-- Notas musicales flotantes -->
                                     <ellipse cx="22" cy="17" rx="2.5" ry="1.8" transform="rotate(-20 22 17)" stroke-width="1.3"/>
                                     <ellipse cx="33" cy="15" rx="2.5" ry="1.8" transform="rotate(-20 33 15)" stroke-width="1.3"/>
                                     <path d="M24.2 16.5 V8 L35.2 6 V14.5" stroke-width="1.3"/>
                                     <ellipse cx="44" cy="16" rx="2.2" ry="1.6" transform="rotate(-20 44 16)" stroke-width="1.2"/>
                                     <path d="M46 15.5 V8.5 Q49 10 50 12.5" stroke-width="1.2"/>
-                                    <!-- Consola / Tornamesa DJ -->
                                     <rect x="7" y="25" width="50" height="31" rx="4" stroke-width="1.5"/>
-                                    <!-- Plato de vinilo -->
                                     <circle cx="24" cy="40.5" r="11.5" stroke-width="1.4"/>
                                     <circle cx="24" cy="40.5" r="8" stroke-width="0.9" stroke-dasharray="14 6"/>
                                     <circle cx="24" cy="40.5" r="3.5" stroke-width="1.2"/>
                                     <circle cx="24" cy="40.5" r="1" fill="currentColor" stroke="none"/>
-                                    <!-- Brazo fonocaptor -->
                                     <circle cx="38.5" cy="31" r="2" stroke-width="1.2"/>
                                     <path d="M38.5 33 L36.5 43 L32.5 46.5" stroke-width="1.3"/>
                                     <line x1="31.5" y1="45.5" x2="33.5" y2="47.5" stroke-width="1.5"/>
-                                    <!-- Controles y faders -->
                                     <circle cx="46.5" cy="31" r="1.6" stroke-width="1.2"/>
                                     <circle cx="52" cy="31" r="1.6" stroke-width="1.2"/>
                                     <line x1="46.5" y1="36.5" x2="46.5" y2="50.5" stroke-width="1.1"/>
@@ -591,7 +612,6 @@
                             <p class="text-white text-center font-bold text-base mb-1 uppercase">Catedral de la Inmaculada Concepción</p>
                             <p class="text-white/90 text-center font-bold text-base mb-4 uppercase">1:00 PM</p>
 
-                            <!-- Foto de Templo -->
                             <div class="w-full h-60 mb-6 rounded-xl overflow-hidden shadow-inner border border-white/30">
                                 <img src="https://i.imgur.com/mgb74FN.jpeg" class="w-full h-full object-cover" alt="Catedral de la Inmaculada Concepción">
                             </div>
@@ -607,7 +627,6 @@
                             <p class="text-white text-center font-bold text-base mb-1 uppercase">Finca Punta del Cielo</p>
                             <p class="text-white/90 text-center font-bold text-base mb-4 uppercase">7:00 PM</p>
 
-                            <!-- Foto de Salón -->
                             <div class="w-full h-60 mb-6 rounded-xl overflow-hidden shadow-inner border border-white/30">
                                 <img src="https://i.imgur.com/EhYIaT2.jpeg" class="w-full h-full object-cover" alt="Finca Punta del Cielo">
                             </div>
@@ -740,7 +759,7 @@
                 <img src="https://fotos.adainvite.com/PaquetePremium/XVKarolZo/972f58b1-d08d-40f8-9618-db493a291763.jpg" class="separador-img w-full h-full object-cover" alt="Separador 4">
             </div>
 
-            <!-- SECCIÓN 8: PREVIEW / GALERÍA (FLORAL - MISMO ESTILO QUE HISTORIA, PENDIENTE DE FOTOS) -->
+            <!-- SECCIÓN 8: PREVIEW / GALERÍA (FLORAL - SIN TEXTO DEBAJO DE LAS FOTOS) -->
             <section class="min-h-[100svh] flex flex-col justify-center py-24 px-6 bg-floral-section relative overflow-hidden">
                 <div class="absolute top-0 left-0 w-full h-16 bg-gradient-to-b from-[#FAFBFD] to-transparent z-10 pointer-events-none"></div>
                 
@@ -750,45 +769,35 @@
                         <p class="text-base font-bold text-white/80 uppercase tracking-[0.1em]">Galería especial</p>
                     </div>
 
-                    <!-- PENDIENTE: Reemplazar los bloques placeholder-polaroid por etiquetas <img src="URL_FOTO" class="img-polaroid" alt="Preview"> cuando se reciban las fotos -->
                     <div class="slider-historia">
-                        <!-- Preview 1 (Pendiente) -->
-                        <div class="tarjeta-polaroid">
-                            <div class="placeholder-polaroid">
-                                <svg class="w-10 h-10 mb-3 opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.4" d="M3 7a2 2 0 012-2h2l1.5-2h7L17 5h2a2 2 0 012 2v11a2 2 0 01-2 2H5a2 2 0 01-2-2V7z"/><circle cx="12" cy="12" r="3.5" stroke-width="1.4"/></svg>
-                                <p class="text-xs font-bold uppercase tracking-[0.2em]">Foto pendiente</p>
-                                <p class="text-[11px] opacity-75 mt-1">Preview • Fotografía 1</p>
-                            </div>
-                            <div class="info-polaroid">
-                                <p class="text-xs font-bold uppercase tracking-[0.2em] text-navy-elegante mb-1">Karol Zoé</p>
-                                <p class="text-xs font-bold text-gray-600 leading-snug px-2">Sesión fotográfica pendiente por agregar.</p>
-                            </div>
+                        <!-- Preview 1 -->
+                        <div class="tarjeta-polaroid tarjeta-polaroid-preview">
+                            <img src="https://i.imgur.com/qYMft9b.jpeg" class="img-polaroid" alt="Preview Karol Zoé 1" loading="lazy">
                         </div>
 
-                        <!-- Preview 2 (Pendiente) -->
-                        <div class="tarjeta-polaroid">
-                            <div class="placeholder-polaroid">
-                                <svg class="w-10 h-10 mb-3 opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.4" d="M3 7a2 2 0 012-2h2l1.5-2h7L17 5h2a2 2 0 012 2v11a2 2 0 01-2 2H5a2 2 0 01-2-2V7z"/><circle cx="12" cy="12" r="3.5" stroke-width="1.4"/></svg>
-                                <p class="text-xs font-bold uppercase tracking-[0.2em]">Foto pendiente</p>
-                                <p class="text-[11px] opacity-75 mt-1">Preview • Fotografía 2</p>
-                            </div>
-                            <div class="info-polaroid">
-                                <p class="text-xs font-bold uppercase tracking-[0.2em] text-navy-elegante mb-1">Karol Zoé</p>
-                                <p class="text-xs font-bold text-gray-600 leading-snug px-2">Sesión fotográfica pendiente por agregar.</p>
-                            </div>
+                        <!-- Preview 2 -->
+                        <div class="tarjeta-polaroid tarjeta-polaroid-preview">
+                            <img src="https://i.imgur.com/DfsoCuA.jpeg" class="img-polaroid" alt="Preview Karol Zoé 2" loading="lazy">
                         </div>
 
-                        <!-- Preview 3 (Pendiente) -->
-                        <div class="tarjeta-polaroid">
-                            <div class="placeholder-polaroid">
-                                <svg class="w-10 h-10 mb-3 opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.4" d="M3 7a2 2 0 012-2h2l1.5-2h7L17 5h2a2 2 0 012 2v11a2 2 0 01-2 2H5a2 2 0 01-2-2V7z"/><circle cx="12" cy="12" r="3.5" stroke-width="1.4"/></svg>
-                                <p class="text-xs font-bold uppercase tracking-[0.2em]">Foto pendiente</p>
-                                <p class="text-[11px] opacity-75 mt-1">Preview • Fotografía 3</p>
-                            </div>
-                            <div class="info-polaroid">
-                                <p class="text-xs font-bold uppercase tracking-[0.2em] text-navy-elegante mb-1">Karol Zoé</p>
-                                <p class="text-xs font-bold text-gray-600 leading-snug px-2">Sesión fotográfica pendiente por agregar.</p>
-                            </div>
+                        <!-- Preview 3 -->
+                        <div class="tarjeta-polaroid tarjeta-polaroid-preview">
+                            <img src="https://i.imgur.com/n0ceP4l.jpeg" class="img-polaroid" alt="Preview Karol Zoé 3" loading="lazy">
+                        </div>
+
+                        <!-- Preview 4 -->
+                        <div class="tarjeta-polaroid tarjeta-polaroid-preview">
+                            <img src="https://i.imgur.com/Bqm2kqI.jpeg" class="img-polaroid" alt="Preview Karol Zoé 4" loading="lazy">
+                        </div>
+
+                        <!-- Preview 5 -->
+                        <div class="tarjeta-polaroid tarjeta-polaroid-preview">
+                            <img src="https://i.imgur.com/pTsUkpf.jpeg" class="img-polaroid" alt="Preview Karol Zoé 5" loading="lazy">
+                        </div>
+
+                        <!-- Preview 6 -->
+                        <div class="tarjeta-polaroid tarjeta-polaroid-preview">
+                            <img src="https://i.imgur.com/4Xoj1NB.jpeg" class="img-polaroid" alt="Preview Karol Zoé 6" loading="lazy">
                         </div>
                     </div>
                     <p class="text-center text-white/80 text-xs font-bold uppercase tracking-widest mb-4 mt-2">Arrastra para ver más →</p>
@@ -801,34 +810,13 @@
             <div class="w-full h-[100svh] relative z-20 -my-[12vh] pointer-events-none">
                 <img src="https://fotos.adainvite.com/PaquetePremium/XVKarolZo/61088bf3-f466-4537-91c3-ac9e6f828d89.jpg" class="separador-img w-full h-full object-cover" alt="Separador 5">
             </div>
-            
-            <!-- SECCIÓN 9: ÁLBUM COMPARTIDO (FLORAL) -->
-            <section class="min-h-[80svh] flex flex-col justify-center py-28 px-6 bg-floral-section text-center relative overflow-hidden">
-                <div class="absolute top-0 left-0 w-full h-16 bg-gradient-to-b from-[#FAFBFD] to-transparent z-10 pointer-events-none"></div>
 
-                <div class="max-w-3xl mx-auto reveal relative z-10 w-full">
-                    <div class="mx-auto flex items-center justify-center mb-4">
-                        <img src="https://i.imgur.com/A800esF.png" class="w-20 h-20 mb-2 object-contain filtro-blanco" alt="Álbum Compartido">
-                    </div>
-                    <h2 class="text-5xl mb-4 font-script text-white drop-shadow-sm">Álbum Compartido</h2>
-                    <p class="text-base font-bold text-white uppercase mb-4 tracking-wider">Ayúdanos a capturar los mejores momentos. <br>Escanea o haz clic para subir tus fotos y videos.</p>
-                    <div class="mx-auto bg-white p-2 rounded-2xl shadow-md border border-white/20 inline-block mb-8 transition-transform duration-300">
-                        <img src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=https://adainvite.com/XVKarolZoe/recuerdos" alt="Código QR" class="w-44 h-44 object-contain">
-                    </div>
-                    <br>
-                    <a href="https://adainvite.com/XVKarolZoe/recuerdos" target="_blank" class="w-full inline-block bg-white text-[#2C2A2A] px-10 py-3.5 text-sm uppercase font-bold rounded-xl hover:bg-gray-100 transition-all active:scale-95 duration-300 shadow-xl tracking-[0.2em]">
-                        Ver Galería
-                    </a>
-                </div>
-                <div class="absolute bottom-0 left-0 w-full h-16 bg-gradient-to-b from-transparent to-[#FAFBFD] z-10 pointer-events-none"></div>
-            </section>
-
-            <!-- SECCIÓN 10: RSVP / PASE DIGITAL (BLANCA) -->
-            <section class="min-h-[100svh] flex flex-col justify-center pt-12 pb-24 px-6 seccion-blanca sin-separador-arriba text-center relative overflow-hidden">
+            <!-- SECCIÓN 9: RSVP / PASE DIGITAL (BLANCA) -->
+            <section class="min-h-[100svh] flex flex-col justify-center pt-28 pb-24 px-6 seccion-blanca text-center relative overflow-hidden">
                 <div class="bg-texture-main opacity-10"></div>
                 
                 <!-- Decoraciones grisáceas -->
-                <img src="https://i.imgur.com/VTpAVsw.png" class="absolute top-[2vh] right-[-10px] w-[130px] z-20 pointer-events-none filtro-gris" alt="">
+                <img src="https://i.imgur.com/VTpAVsw.png" class="absolute top-[10vh] right-[-10px] w-[130px] z-20 pointer-events-none filtro-gris" alt="">
                 <img src="https://i.imgur.com/eu7nWbE.png" class="absolute bottom-[4vh] left-[-10px] w-[130px] z-20 pointer-events-none filtro-gris" alt="">
 
                 <div class="max-w-2xl mx-auto reveal-scale relative z-10 w-full flex flex-col justify-start"> 
@@ -865,13 +853,24 @@
                             </button>
                         </form>
 
+                        <!-- Mensaje automático si ya pasó la fecha límite de su ronda -->
+                        <div id="rsvpExpiredContainer" class="hidden flex-col items-center justify-center py-6 text-center space-y-4">
+                            <p class="text-sm font-bold text-navy-elegante uppercase tracking-[0.2em]">Periodo de confirmación cerrado</p>
+                            <p id="rsvpExpiredText" class="text-sm text-[#2C2A2A] uppercase leading-relaxed tracking-wider">
+                                La fecha límite para confirmar tu asistencia ha finalizado. Si aún deseas asistir, por favor contáctanos para consultar disponibilidad.
+                            </p>
+                            <a id="btnExpiredWhatsApp" href="https://wa.me/522717158580" target="_blank" class="bg-[#25D366] text-white font-bold py-3.5 px-6 uppercase text-xs hover:bg-[#1DA851] transition-all duration-300 rounded-xl shadow-md flex items-center justify-center gap-2 w-full active:scale-95 tracking-wider">
+                                Consultar Disponibilidad
+                            </a>
+                        </div>
+
                         <div id="loadingMessage" class="hidden my-6 bg-transparent flex-col items-center justify-center transition-all duration-500">
                             <div class="w-12 h-12 border-4 border-navy-elegante border-t-transparent rounded-full animate-spin mb-4 mx-auto"></div>
                             <p id="loadingText" class="text-xl font-bold text-navy-elegante mb-2 uppercase tracking-widest">Procesando...</p>
                             <p class="text-xs text-[#2C2A2A] opacity-90 uppercase tracking-wider">Generando tu pase especial</p>
                         </div>
 
-                        <!-- Aquí se muestra automáticamente el pase al confirmar o si ya confirmó previamente -->
+                        <!-- Aquí se muestra automáticamente el pase al confirmar o si ya confirmó previamente en Firebase -->
                         <div id="rsvpPassContainer" class="hidden flex-col items-center w-full relative z-10 mx-auto"></div>
                     </div>
                 </div>
@@ -879,7 +878,7 @@
 
             <!-- FOOTER ESTILO SEPARADOR -->
             <footer class="min-h-[100svh] flex flex-col justify-center px-6 text-center relative z-20 bg-cover bg-center overflow-hidden -mt-[6vh] bg-navy-oscuro" 
-                    style="background-image: url('https://fotos.adainvite.com/PaquetePremium/XVKarolZo/cdc96fcf-31b4-4729-98b7-1ae08780787a.jpg'); -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 6vh, black 100%); mask-image: linear-gradient(to bottom, transparent 0%, black 6vh, black 100%);">
+                    style="background-image: url('https://i.imgur.com/NFycUEz.jpeg'); -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 6vh, black 100%); mask-image: linear-gradient(to bottom, transparent 0%, black 6vh, black 100%);">
                 
                 <div class="absolute inset-0 bg-black/45 z-0"></div>
                 
@@ -893,21 +892,50 @@
     </div> <!-- FIN APP CONTAINER -->
 
     <script>
+        // ==========================================
+        // VALIDACIÓN DE ENLACE PERSONALIZADO (?n=...&p=...)
+        // ==========================================
+        const __urlParams = new URLSearchParams(window.location.search);
+        const __nombreUrlCheck = (__urlParams.get('n') || __urlParams.get('invitado') || '').trim();
+        const __pasesUrlCheck = parseInt(__urlParams.get('p') || __urlParams.get('pases') || '0', 10);
+        window.__tieneAccesoValido = Boolean(__nombreUrlCheck && !isNaN(__pasesUrlCheck) && __pasesUrlCheck > 0);
+
+        if (window.__tieneAccesoValido) {
+            const envEl = document.getElementById('envelope-wrapper');
+            if (envEl) envEl.style.display = 'flex';
+            const gateEl = document.getElementById('private-gate');
+            if (gateEl) gateEl.remove();
+        } else {
+            const gateEl = document.getElementById('private-gate');
+            if (gateEl) {
+                gateEl.classList.remove('hidden');
+                gateEl.classList.add('flex');
+            }
+            ['envelope-wrapper', 'section-main', 'ui-layer', 'bg-music'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.remove();
+            });
+        }
+
         function openEnvelope() {
-            document.getElementById('section-main').style.display = 'block';
+            const mainEl = document.getElementById('section-main');
+            if (!mainEl) return;
+            mainEl.style.display = 'block';
             initObserver();
             playAudio(); 
             document.getElementById('audio-btn').classList.remove('hidden');
 
             document.getElementById('envelope-wrapper').classList.add('open');
             setTimeout(() => {
-                document.getElementById('envelope-wrapper').style.display = 'none';
+                const env = document.getElementById('envelope-wrapper');
+                if (env) env.style.display = 'none';
             }, 1800);
         }
 
         function toggleCalendarMenu() {
             const menu = document.getElementById('calendarDropdown');
             const chevron = document.getElementById('calendarChevron');
+            if (!menu) return;
             if (menu.classList.contains('hidden')) {
                 menu.classList.remove('hidden');
                 menu.classList.add('flex');
@@ -924,9 +952,10 @@
         let isPlaying = false;
         
         function playAudio() {
+            if (!audio) return;
             audio.play().then(() => {
                 isPlaying = true;
-                audioIcon.classList.add('spin-slow');
+                if (audioIcon) audioIcon.classList.add('spin-slow');
             }).catch(error => {
                 console.log("Autoplay bloqueado. El usuario debe tocar el botón.");
                 isPlaying = false;
@@ -934,33 +963,43 @@
         }
 
         function toggleAudio() {
+            if (!audio) return;
             if (isPlaying) {
                 audio.pause();
-                audioIcon.classList.remove('spin-slow');
+                if (audioIcon) audioIcon.classList.remove('spin-slow');
             } else {
                 audio.play();
-                audioIcon.classList.add('spin-slow');
+                if (audioIcon) audioIcon.classList.add('spin-slow');
             }
             isPlaying = !isPlaying;
         }
 
-        const targetDate = new Date("January 30, 2027 13:00:00").getTime();
-        function updateCountdown() {
-            const now = new Date().getTime();
-            const distance = targetDate - now;
-            if (distance < 0) return;
-            const days = Math.floor(distance / (1000 * 60 * 60 * 24));
-            const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-            const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
-            const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+        if (window.__tieneAccesoValido) {
+            const targetDate = new Date("January 30, 2027 13:00:00").getTime();
+            function updateCountdown() {
+                const daysEl = document.getElementById("days");
+                if (!daysEl) return;
+                const now = new Date().getTime();
+                const distance = targetDate - now;
+                if (distance < 0) return;
+                const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+                const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+                const seconds = Math.floor((distance % (1000 * 60)) / 1000);
 
-            document.getElementById("days").innerText = days < 10 ? "0" + days : days;
-            document.getElementById("hours").innerText = hours < 10 ? "0" + hours : hours;
-            document.getElementById("minutes").innerText = minutes < 10 ? "0" + minutes : minutes;
-            document.getElementById("seconds").innerText = seconds < 10 ? "0" + seconds : seconds;
+                daysEl.innerText = days < 10 ? "0" + days : days;
+                document.getElementById("hours").innerText = hours < 10 ? "0" + hours : hours;
+                document.getElementById("minutes").innerText = minutes < 10 ? "0" + minutes : minutes;
+                document.getElementById("seconds").innerText = seconds < 10 ? "0" + seconds : seconds;
+            }
+            setInterval(updateCountdown, 1000);
+            updateCountdown();
+
+            const sliders = document.querySelectorAll('.slider-historia');
+            sliders.forEach(slider => {
+                slider.addEventListener('touchstart', () => {}, {passive: true});
+            });
         }
-        setInterval(updateCountdown, 1000);
-        updateCountdown();
 
         function initObserver() {
             const observer = new IntersectionObserver((entries) => {
@@ -973,512 +1012,537 @@
             
             document.querySelectorAll('.reveal, .reveal-left, .reveal-right, .reveal-scale').forEach(el => observer.observe(el));
         }
-
-        const sliders = document.querySelectorAll('.slider-historia');
-        sliders.forEach(slider => {
-            slider.addEventListener('touchstart', () => {}, {passive: true});
-        });
     </script>
     
-    <!-- LÓGICA FIREBASE, CANVAS 2D Y VALIDACIONES DE PASES -->
+    <!-- LÓGICA FIREBASE (SIN CACHÉ LOCAL), CANVAS 2D Y RONDAS DE CONFIRMACIÓN -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
         import { getFirestore, collection, addDoc, serverTimestamp, query, where, getDocs } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
-        
-        const firebaseConfig = {
-            apiKey: "AIzaSyD20VBRnajwjwwS9fhM2x-j-KoBAdoj9wo",
-            authDomain: "invitaciones-xv-e28d5.firebaseapp.com",
-            projectId: "invitaciones-xv-e28d5",
-            storageBucket: "invitaciones-xv-e28d5.firebasestorage.app",
-            messagingSenderId: "531033690105",
-            appId: "1:531033690105:web:2fd2350b2b5fe02a8d7728"
-        };
 
-        const dbCollectionName = "confirmaciones_karol_zoe_xv";
-        const localStorageKey = "rsvp_xv_karol_zoe";
-        const rawFotoPase = "https://fotos.adainvite.com/PaquetePremium/XVKarolZo/cdc96fcf-31b4-4729-98b7-1ae08780787a.jpg";
+        if (window.__tieneAccesoValido) {
+            const firebaseConfig = {
+                apiKey: "AIzaSyD20VBRnajwjwwS9fhM2x-j-KoBAdoj9wo",
+                authDomain: "invitaciones-xv-e28d5.firebaseapp.com",
+                projectId: "invitaciones-xv-e28d5",
+                storageBucket: "invitaciones-xv-e28d5.firebasestorage.app",
+                messagingSenderId: "531033690105",
+                appId: "1:531033690105:web:2fd2350b2b5fe02a8d7728"
+            };
 
-        let db;
-        try {
-            if(Object.keys(firebaseConfig).length > 0) {
-                const app = initializeApp(firebaseConfig);
-                db = getFirestore(app);
+            const dbCollectionName = "confirmaciones_karol_zoe_xv";
+            const rawFotoPase = "https://fotos.adainvite.com/PaquetePremium/XVKarolZo/cdc96fcf-31b4-4729-98b7-1ae08780787a.jpg";
+            const numeroWhatsAppHost = "522717158580";
+
+            let db;
+            try {
+                if (Object.keys(firebaseConfig).length > 0) {
+                    const app = initializeApp(firebaseConfig);
+                    db = getFirestore(app);
+                }
+            } catch (error) {
+                console.error("Error inicializando Firebase:", error);
             }
-        } catch (error) {
-            console.error("Error inicializando Firebase:", error);
-        }
 
-        // ==========================================
-        // MOTOR DE GENERACIÓN DE PASE EN CANVAS 2D
-        // ==========================================
-        let fotoPasePromise = null;
+            // ==========================================
+            // CONFIGURACIÓN DE RONDAS (?f=10 o ?f=20)
+            // ==========================================
+            const params = new URLSearchParams(window.location.search);
+            const nombreUrl = (params.get('n') || params.get('invitado') || '').trim();
+            const pasesParam = params.get('p') || params.get('pases');
+            const rondaParam = params.get('f') || params.get('ronda') || '10';
+            const maxPasesAsignados = pasesParam ? parseInt(pasesParam, 10) : null;
 
-        function obtenerImagenPase() {
-            if (!fotoPasePromise) {
-                fotoPasePromise = new Promise((resolve) => {
-                    const img = new Image();
-                    img.crossOrigin = "anonymous";
-                    img.onload = () => resolve(img);
-                    img.onerror = () => resolve(null);
-                    img.src = rawFotoPase + "?v=pase_hd";
+            const esSegundaRonda = (rondaParam === '20' || rondaParam === '2');
+            const fechaLimiteTexto = esSegundaRonda ? '20 de Enero de 2027' : '10 de Enero de 2027';
+            const rondaEtiqueta = esSegundaRonda ? '20 Ene' : '10 Ene';
+            const fechaCorte = esSegundaRonda
+                ? new Date(2027, 0, 20, 23, 59, 59)
+                : new Date(2027, 0, 10, 23, 59, 59);
+
+            const rsvpSubtitleEl = document.getElementById('rsvpSubtitleText');
+            if (rsvpSubtitleEl) {
+                rsvpSubtitleEl.textContent = `Fecha límite: ${fechaLimiteTexto}`;
+            }
+
+            function verificarFechaVencida() {
+                return new Date() > fechaCorte;
+            }
+
+            function mostrarEstadoVencido() {
+                const formEl = document.getElementById('rsvpForm');
+                const expiredEl = document.getElementById('rsvpExpiredContainer');
+                const expiredTextEl = document.getElementById('rsvpExpiredText');
+                const btnWaExpired = document.getElementById('btnExpiredWhatsApp');
+
+                if (formEl) formEl.style.display = 'none';
+                if (expiredTextEl) {
+                    expiredTextEl.textContent = `La fecha límite de confirmación (${fechaLimiteTexto}) ha finalizado. Si aún deseas asistir, por favor contáctanos para consultar disponibilidad.`;
+                }
+                if (btnWaExpired) {
+                    const nombreMsg = nombreUrl ? ` Soy ${nombreUrl}.` : '';
+                    const msg = `Hola, sé que la fecha límite de confirmación (${fechaLimiteTexto}) para los XV años de Karol Zoé ya pasó.${nombreMsg} ¿Aún habrá disponibilidad?`;
+                    btnWaExpired.href = `https://wa.me/${numeroWhatsAppHost}?text=${encodeURIComponent(msg)}`;
+                }
+                if (expiredEl) {
+                    expiredEl.classList.remove('hidden');
+                    expiredEl.classList.add('flex');
+                }
+            }
+
+            // ==========================================
+            // MOTOR DE GENERACIÓN DE PASE EN CANVAS 2D
+            // ==========================================
+            let fotoPasePromise = null;
+
+            function obtenerImagenPase() {
+                if (!fotoPasePromise) {
+                    fotoPasePromise = new Promise((resolve) => {
+                        const img = new Image();
+                        img.crossOrigin = "anonymous";
+                        img.onload = () => resolve(img);
+                        img.onerror = () => resolve(null);
+                        img.src = rawFotoPase + "?v=pase_hd";
+                    });
+                }
+                return fotoPasePromise;
+            }
+            obtenerImagenPase();
+
+            async function asegurarFuentesPase() {
+                if (!document.fonts) return;
+                try {
+                    await Promise.all([
+                        document.fonts.load('400 22px "Pinyon Script"'),
+                        document.fonts.load('700 15px "Forum"'),
+                        document.fonts.load('400 15px "Forum"')
+                    ]);
+                    await document.fonts.ready;
+                } catch (e) {
+                    console.warn("Continuando con fuentes disponibles:", e);
+                }
+            }
+
+            function trazarRectanguloRedondeado(ctx, x, y, w, h, r) {
+                const radius = Math.min(r, w / 2, h / 2);
+                ctx.beginPath();
+                ctx.moveTo(x + radius, y);
+                ctx.arcTo(x + w, y, x + w, y + h, radius);
+                ctx.arcTo(x + w, y + h, x, y + h, radius);
+                ctx.arcTo(x, y + h, x, y, radius);
+                ctx.arcTo(x, y, x + w, y, radius);
+                ctx.closePath();
+            }
+
+            function medirTextoConTracking(ctx, text, tracking = 0) {
+                const chars = Array.from(String(text));
+                if (!chars.length) return 0;
+                let width = 0;
+                for (let i = 0; i < chars.length; i++) {
+                    width += ctx.measureText(chars[i]).width;
+                    if (i < chars.length - 1) width += tracking;
+                }
+                return width;
+            }
+
+            function dibujarTextoConTracking(ctx, text, x, y, tracking = 0, align = 'left') {
+                const chars = Array.from(String(text));
+                if (!chars.length) return 0;
+
+                const totalWidth = medirTextoConTracking(ctx, text, tracking);
+                let cursorX = x;
+                if (align === 'center') cursorX = x - totalWidth / 2;
+                else if (align === 'right') cursorX = x - totalWidth;
+
+                const prevAlign = ctx.textAlign;
+                ctx.textAlign = 'left';
+                for (let i = 0; i < chars.length; i++) {
+                    ctx.fillText(chars[i], cursorX, y);
+                    cursorX += ctx.measureText(chars[i]).width + tracking;
+                }
+                ctx.textAlign = prevAlign;
+                return totalWidth;
+            }
+
+            function dividirNombreEnLineas(ctx, texto, maxWidth, tracking) {
+                const palabras = texto.trim().split(/\s+/);
+                if (palabras.length <= 1) return [texto.trim()];
+
+                const lineas = [];
+                let lineaActual = palabras[0];
+
+                for (let i = 1; i < palabras.length; i++) {
+                    const prueba = `${lineaActual} ${palabras[i]}`;
+                    if (medirTextoConTracking(ctx, prueba, tracking) <= maxWidth) {
+                        lineaActual = prueba;
+                    } else {
+                        lineas.push(lineaActual);
+                        lineaActual = palabras[i];
+                    }
+                }
+                lineas.push(lineaActual);
+
+                if (lineas.length > 2) {
+                    return [lineas[0], lineas.slice(1).join(' ')];
+                }
+                return lineas;
+            }
+
+            async function generarCanvasPase2D(nombre, adultos, folio) {
+                await asegurarFuentesPase();
+                const foto = await obtenerImagenPase();
+
+                const W = 380;
+                const H = 215;
+                const SCALE = 3;
+
+                const canvas = document.createElement('canvas');
+                canvas.width = W * SCALE;
+                canvas.height = H * SCALE;
+
+                const ctx = canvas.getContext('2d');
+                ctx.scale(SCALE, SCALE);
+                ctx.imageSmoothingEnabled = true;
+                ctx.imageSmoothingQuality = 'high';
+
+                ctx.save();
+                trazarRectanguloRedondeado(ctx, 1, 1, W - 2, H - 2, 13);
+                ctx.clip();
+
+                ctx.fillStyle = '#FAFBFD';
+                ctx.fillRect(0, 0, W, H);
+
+                // COLUMNA IZQUIERDA (38%)
+                const leftColW = W * 0.38;
+                ctx.save();
+                ctx.beginPath();
+                ctx.rect(0, 0, leftColW, H);
+                ctx.clip();
+
+                ctx.fillStyle = '#101F38';
+                ctx.fillRect(0, 0, leftColW, H);
+
+                if (foto && foto.naturalWidth > 0) {
+                    const imgRatio = foto.naturalWidth / foto.naturalHeight;
+                    const colRatio = leftColW / H;
+                    let sx = 0, sy = 0, sw = foto.naturalWidth, sh = foto.naturalHeight;
+
+                    if (imgRatio > colRatio) {
+                        sw = foto.naturalHeight * colRatio;
+                        sx = (foto.naturalWidth - sw) / 2;
+                    } else {
+                        sh = foto.naturalWidth / colRatio;
+                        sy = (foto.naturalHeight - sh) / 2;
+                    }
+                    ctx.drawImage(foto, sx, sy, sw, sh, 0, 0, leftColW, H);
+                }
+
+                const photoGrad = ctx.createLinearGradient(0, H * 0.4, 0, H);
+                photoGrad.addColorStop(0, 'rgba(0, 0, 0, 0)');
+                photoGrad.addColorStop(1, 'rgba(0, 0, 0, 0.72)');
+                ctx.fillStyle = photoGrad;
+                ctx.fillRect(0, 0, leftColW, H);
+
+                ctx.textBaseline = 'middle';
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
+                ctx.font = '700 7.5px "Forum", serif';
+                dibujarTextoConTracking(ctx, 'MIS XV', leftColW / 2, H - 39, 1.8, 'center');
+
+                ctx.fillStyle = '#FFFFFF';
+                ctx.font = '400 22px "Pinyon Script", cursive';
+                ctx.textAlign = 'center';
+                ctx.fillText('Karol Zoé', leftColW / 2, H - 19);
+
+                ctx.restore();
+
+                // COLUMNA DERECHA (62%)
+                const innerLeft = leftColW + 20;
+                const innerRight = W - 18;
+                const innerWidth = innerRight - innerLeft;
+                const centerX = innerLeft + innerWidth / 2;
+
+                ctx.textBaseline = 'middle';
+
+                ctx.fillStyle = '#1B3156';
+                ctx.font = '700 9px "Forum", serif';
+                dibujarTextoConTracking(ctx, 'PASE DE ACCESO', centerX, 21, 2.2, 'center');
+
+                const nombreUpper = String(nombre || '').trim().toUpperCase();
+                let fontSizeNombre = 15;
+                let trackingNombre = 1.3;
+                ctx.font = `700 ${fontSizeNombre}px "Forum", serif`;
+
+                let lineasNombre = dividirNombreEnLineas(ctx, nombreUpper, innerWidth, trackingNombre);
+
+                while (
+                    fontSizeNombre > 10 &&
+                    lineasNombre.some(l => medirTextoConTracking(ctx, l, trackingNombre) > innerWidth)
+                ) {
+                    fontSizeNombre -= 1;
+                    trackingNombre = Math.max(0.6, trackingNombre - 0.15);
+                    ctx.font = `700 ${fontSizeNombre}px "Forum", serif`;
+                    lineasNombre = dividirNombreEnLineas(ctx, nombreUpper, innerWidth, trackingNombre);
+                }
+
+                ctx.fillStyle = '#2C2A2A';
+                let headerDividerY = 58;
+                if (lineasNombre.length === 1) {
+                    dibujarTextoConTracking(ctx, lineasNombre[0], centerX, 41, trackingNombre, 'center');
+                    headerDividerY = 57;
+                } else {
+                    const lineGap = fontSizeNombre + 2.5;
+                    dibujarTextoConTracking(ctx, lineasNombre[0], centerX, 36, trackingNombre, 'center');
+                    dibujarTextoConTracking(ctx, lineasNombre[1], centerX, 36 + lineGap, trackingNombre, 'center');
+                    headerDividerY = 36 + lineGap + 13;
+                }
+
+                ctx.strokeStyle = 'rgba(27, 49, 86, 0.30)';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.moveTo(innerLeft, headerDividerY);
+                ctx.lineTo(innerRight, headerDividerY);
+                ctx.stroke();
+
+                const footerDividerY = 173;
+                ctx.beginPath();
+                ctx.moveTo(innerLeft, footerDividerY);
+                ctx.lineTo(innerRight, footerDividerY);
+                ctx.stroke();
+
+                const pillH = 72;
+                const pillY = (headerDividerY + footerDividerY - pillH) / 2;
+                const pillMidY = pillY + pillH / 2;
+
+                ctx.fillStyle = '#1B3156';
+                trazarRectanguloRedondeado(ctx, innerLeft, pillY, innerWidth, pillH, 10);
+                ctx.fill();
+
+                const pillLeftCenterX = innerLeft + 48;
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.95)';
+                ctx.font = '700 8px "Forum", serif';
+                dibujarTextoConTracking(ctx, 'TOTAL PASES', pillLeftCenterX, pillMidY - 14, 1.3, 'center');
+
+                ctx.fillStyle = '#FFFFFF';
+                ctx.font = '700 28px "Forum", serif';
+                ctx.textAlign = 'center';
+                ctx.fillText(String(adultos), pillLeftCenterX, pillMidY + 11);
+
+                const pillDividerX = innerLeft + 96;
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.40)';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.moveTo(pillDividerX, pillMidY - 19);
+                ctx.lineTo(pillDividerX, pillMidY + 19);
+                ctx.stroke();
+
+                const pillRightX = innerLeft + 108;
+                ctx.fillStyle = '#FFFFFF';
+                ctx.font = '700 10px "Forum", serif';
+                const anchoAdultosLabel = dibujarTextoConTracking(ctx, 'ADULTOS: ', pillRightX, pillMidY - 12, 0.9, 'left');
+
+                ctx.font = '700 12px "Forum", serif';
+                ctx.textAlign = 'left';
+                ctx.fillText(String(adultos), pillRightX + anchoAdultosLabel + 1, pillMidY - 12.5);
+
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.88)';
+                ctx.font = '700 7.5px "Forum", serif';
+                dibujarTextoConTracking(ctx, 'SOLO ADULTOS', pillRightX, pillMidY + 3, 0.8, 'left');
+
+                // Detalle sutil "NO NIÑOS"
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.68)';
+                ctx.font = '400 6.8px "Forum", serif';
+                dibujarTextoConTracking(ctx, 'NO NIÑOS', pillRightX, pillMidY + 15, 1.1, 'left');
+
+                ctx.fillStyle = '#1B3156';
+                ctx.font = '700 8px "Forum", serif';
+                dibujarTextoConTracking(ctx, '30 • ENE • 2027', innerLeft, 184, 0.9, 'left');
+
+                ctx.fillStyle = '#555555';
+                ctx.font = '700 7.5px "Forum", serif';
+                dibujarTextoConTracking(ctx, 'FINCA PUNTA DEL CIELO', innerLeft, 196, 0.7, 'left');
+
+                ctx.fillStyle = '#2C2A2A';
+                ctx.font = '700 8.5px "Forum", serif';
+                dibujarTextoConTracking(ctx, String(folio), innerRight, 195, 0.9, 'right');
+
+                ctx.restore();
+
+                ctx.strokeStyle = '#1B3156';
+                ctx.lineWidth = 2;
+                trazarRectanguloRedondeado(ctx, 1, 1, W - 2, H - 2, 13);
+                ctx.stroke();
+
+                let dataUrl = null;
+                try {
+                    dataUrl = canvas.toDataURL('image/png');
+                } catch (e) {
+                    console.warn("No se pudo exportar dataURL por política CORS:", e);
+                }
+
+                return { canvas, dataUrl };
+            }
+
+            function descargarPaseDesdeCanvas(canvas, dataUrl, nombreArchivo) {
+                return new Promise((resolve) => {
+                    if (canvas && typeof canvas.toBlob === 'function') {
+                        canvas.toBlob((blob) => {
+                            if (blob) {
+                                const url = window.URL.createObjectURL(blob);
+                                const enlace = document.createElement('a');
+                                enlace.style.display = 'none';
+                                enlace.href = url;
+                                enlace.download = nombreArchivo;
+                                document.body.appendChild(enlace);
+                                enlace.click();
+                                document.body.removeChild(enlace);
+                                setTimeout(() => window.URL.revokeObjectURL(url), 5000);
+                                resolve(true);
+                                return;
+                            }
+                            if (dataUrl) {
+                                const enlace = document.createElement('a');
+                                enlace.href = dataUrl;
+                                enlace.download = nombreArchivo;
+                                document.body.appendChild(enlace);
+                                enlace.click();
+                                document.body.removeChild(enlace);
+                                resolve(true);
+                                return;
+                            }
+                            resolve(false);
+                        }, 'image/png');
+                    } else if (dataUrl) {
+                        const enlace = document.createElement('a');
+                        enlace.href = dataUrl;
+                        enlace.download = nombreArchivo;
+                        document.body.appendChild(enlace);
+                        enlace.click();
+                        document.body.removeChild(enlace);
+                        resolve(true);
+                    } else {
+                        resolve(false);
+                    }
                 });
             }
-            return fotoPasePromise;
-        }
-        // Precargar foto al inicio para generación instantánea
-        obtenerImagenPase();
 
-        async function asegurarFuentesPase() {
-            if (!document.fonts) return;
-            try {
-                await Promise.all([
-                    document.fonts.load('400 22px "Pinyon Script"'),
-                    document.fonts.load('700 15px "Forum"'),
-                    document.fonts.load('400 15px "Forum"')
-                ]);
-                await document.fonts.ready;
-            } catch (e) {
-                console.warn("Continuando con fuentes disponibles:", e);
-            }
-        }
+            // ==========================================
+            // MOSTRAR EL PASE EN LUGAR DEL FORMULARIO RSVP
+            // ==========================================
+            async function mostrarPaseEnSeccionRSVP(nombre, adultos, folio) {
+                const titleEl = document.getElementById('rsvpTitleText');
+                const subtitleEl = document.getElementById('rsvpSubtitleText');
+                const noteEl = document.getElementById('rsvpNoteText');
+                const assignedEl = document.getElementById('rsvpAssignedText');
+                const formEl = document.getElementById('rsvpForm');
+                const expiredEl = document.getElementById('rsvpExpiredContainer');
+                const loaderEl = document.getElementById('loadingMessage');
+                const passContainer = document.getElementById('rsvpPassContainer');
 
-        function trazarRectanguloRedondeado(ctx, x, y, w, h, r) {
-            const radius = Math.min(r, w / 2, h / 2);
-            ctx.beginPath();
-            ctx.moveTo(x + radius, y);
-            ctx.arcTo(x + w, y, x + w, y + h, radius);
-            ctx.arcTo(x + w, y + h, x, y + h, radius);
-            ctx.arcTo(x, y + h, x, y, radius);
-            ctx.arcTo(x, y, x + w, y, radius);
-            ctx.closePath();
-        }
-
-        function medirTextoConTracking(ctx, text, tracking = 0) {
-            const chars = Array.from(String(text));
-            if (!chars.length) return 0;
-            let width = 0;
-            for (let i = 0; i < chars.length; i++) {
-                width += ctx.measureText(chars[i]).width;
-                if (i < chars.length - 1) width += tracking;
-            }
-            return width;
-        }
-
-        function dibujarTextoConTracking(ctx, text, x, y, tracking = 0, align = 'left') {
-            const chars = Array.from(String(text));
-            if (!chars.length) return 0;
-
-            const totalWidth = medirTextoConTracking(ctx, text, tracking);
-            let cursorX = x;
-            if (align === 'center') cursorX = x - totalWidth / 2;
-            else if (align === 'right') cursorX = x - totalWidth;
-
-            const prevAlign = ctx.textAlign;
-            ctx.textAlign = 'left';
-            for (let i = 0; i < chars.length; i++) {
-                ctx.fillText(chars[i], cursorX, y);
-                cursorX += ctx.measureText(chars[i]).width + tracking;
-            }
-            ctx.textAlign = prevAlign;
-            return totalWidth;
-        }
-
-        function dividirNombreEnLineas(ctx, texto, maxWidth, tracking) {
-            const palabras = texto.trim().split(/\s+/);
-            if (palabras.length <= 1) return [texto.trim()];
-
-            const lineas = [];
-            let lineaActual = palabras[0];
-
-            for (let i = 1; i < palabras.length; i++) {
-                const prueba = `${lineaActual} ${palabras[i]}`;
-                if (medirTextoConTracking(ctx, prueba, tracking) <= maxWidth) {
-                    lineaActual = prueba;
-                } else {
-                    lineas.push(lineaActual);
-                    lineaActual = palabras[i];
+                if (titleEl) {
+                    titleEl.textContent = "Tu Pase Digital";
+                    titleEl.classList.remove('hidden');
                 }
-            }
-            lineas.push(lineaActual);
-
-            if (lineas.length > 2) {
-                return [lineas[0], lineas.slice(1).join(' ')];
-            }
-            return lineas;
-        }
-
-        async function generarCanvasPase2D(nombre, adultos, folio) {
-            await asegurarFuentesPase();
-            const foto = await obtenerImagenPase();
-
-            const W = 380;
-            const H = 215;
-            const SCALE = 3; // Resolución HD: 1140 x 645 px
-
-            const canvas = document.createElement('canvas');
-            canvas.width = W * SCALE;
-            canvas.height = H * SCALE;
-
-            const ctx = canvas.getContext('2d');
-            ctx.scale(SCALE, SCALE);
-            ctx.imageSmoothingEnabled = true;
-            ctx.imageSmoothingQuality = 'high';
-
-            // Clip exterior con bordes redondeados (14px)
-            ctx.save();
-            trazarRectanguloRedondeado(ctx, 1, 1, W - 2, H - 2, 13);
-            ctx.clip();
-
-            // Fondo base
-            ctx.fillStyle = '#FAFBFD';
-            ctx.fillRect(0, 0, W, H);
-
-            // ------------------------------------------
-            // COLUMNA IZQUIERDA (38%): FOTO HD + NOMBRE
-            // ------------------------------------------
-            const leftColW = W * 0.38; // 144.4px
-            ctx.save();
-            ctx.beginPath();
-            ctx.rect(0, 0, leftColW, H);
-            ctx.clip();
-
-            ctx.fillStyle = '#101F38';
-            ctx.fillRect(0, 0, leftColW, H);
-
-            if (foto && foto.naturalWidth > 0) {
-                const imgRatio = foto.naturalWidth / foto.naturalHeight;
-                const colRatio = leftColW / H;
-                let sx = 0, sy = 0, sw = foto.naturalWidth, sh = foto.naturalHeight;
-
-                if (imgRatio > colRatio) {
-                    sw = foto.naturalHeight * colRatio;
-                    sx = (foto.naturalWidth - sw) / 2;
-                } else {
-                    sh = foto.naturalWidth / colRatio;
-                    sy = (foto.naturalHeight - sh) / 2;
+                if (subtitleEl) {
+                    subtitleEl.textContent = "Asistencia confirmada";
+                    subtitleEl.classList.remove('hidden');
                 }
-                ctx.drawImage(foto, sx, sy, sw, sh, 0, 0, leftColW, H);
-            }
-
-            // Degradado oscuro inferior sobre la foto
-            const photoGrad = ctx.createLinearGradient(0, H * 0.4, 0, H);
-            photoGrad.addColorStop(0, 'rgba(0, 0, 0, 0)');
-            photoGrad.addColorStop(1, 'rgba(0, 0, 0, 0.72)');
-            ctx.fillStyle = photoGrad;
-            ctx.fillRect(0, 0, leftColW, H);
-
-            // Textos "MIS XV" y "Karol Zoé"
-            ctx.textBaseline = 'middle';
-            ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
-            ctx.font = '700 7.5px "Forum", serif';
-            dibujarTextoConTracking(ctx, 'MIS XV', leftColW / 2, H - 39, 1.8, 'center');
-
-            ctx.fillStyle = '#FFFFFF';
-            ctx.font = '400 22px "Pinyon Script", cursive';
-            ctx.textAlign = 'center';
-            ctx.fillText('Karol Zoé', leftColW / 2, H - 19);
-
-            ctx.restore();
-
-            // ------------------------------------------
-            // COLUMNA DERECHA (62%): DATOS DEL PASE
-            // ------------------------------------------
-            const innerLeft = leftColW + 20;
-            const innerRight = W - 18;
-            const innerWidth = innerRight - innerLeft; // ~197.6px
-            const centerX = innerLeft + innerWidth / 2;
-
-            ctx.textBaseline = 'middle';
-
-            // Encabezado: PASE DE ACCESO + Nombre del invitado
-            ctx.fillStyle = '#1B3156';
-            ctx.font = '700 9px "Forum", serif';
-            dibujarTextoConTracking(ctx, 'PASE DE ACCESO', centerX, 21, 2.2, 'center');
-
-            const nombreUpper = String(nombre || '').trim().toUpperCase();
-            let fontSizeNombre = 15;
-            let trackingNombre = 1.3;
-            ctx.font = `700 ${fontSizeNombre}px "Forum", serif`;
-
-            let lineasNombre = dividirNombreEnLineas(ctx, nombreUpper, innerWidth, trackingNombre);
-
-            // Ajustar tamaño si alguna línea excede el ancho disponible
-            while (
-                fontSizeNombre > 10 &&
-                lineasNombre.some(l => medirTextoConTracking(ctx, l, trackingNombre) > innerWidth)
-            ) {
-                fontSizeNombre -= 1;
-                trackingNombre = Math.max(0.6, trackingNombre - 0.15);
-                ctx.font = `700 ${fontSizeNombre}px "Forum", serif`;
-                lineasNombre = dividirNombreEnLineas(ctx, nombreUpper, innerWidth, trackingNombre);
-            }
-
-            ctx.fillStyle = '#2C2A2A';
-            let headerDividerY = 58;
-            if (lineasNombre.length === 1) {
-                dibujarTextoConTracking(ctx, lineasNombre[0], centerX, 41, trackingNombre, 'center');
-                headerDividerY = 57;
-            } else {
-                const lineGap = fontSizeNombre + 2.5;
-                dibujarTextoConTracking(ctx, lineasNombre[0], centerX, 36, trackingNombre, 'center');
-                dibujarTextoConTracking(ctx, lineasNombre[1], centerX, 36 + lineGap, trackingNombre, 'center');
-                headerDividerY = 36 + lineGap + 13;
-            }
-
-            // Línea divisoria superior
-            ctx.strokeStyle = 'rgba(27, 49, 86, 0.30)';
-            ctx.lineWidth = 1;
-            ctx.beginPath();
-            ctx.moveTo(innerLeft, headerDividerY);
-            ctx.lineTo(innerRight, headerDividerY);
-            ctx.stroke();
-
-            // Línea divisoria inferior
-            const footerDividerY = 173;
-            ctx.beginPath();
-            ctx.moveTo(innerLeft, footerDividerY);
-            ctx.lineTo(innerRight, footerDividerY);
-            ctx.stroke();
-
-            // Bloque central Azul Navy (Total pases / Solo adultos)
-            const pillH = 72;
-            const pillY = (headerDividerY + footerDividerY - pillH) / 2;
-            const pillMidY = pillY + pillH / 2;
-
-            ctx.fillStyle = '#1B3156';
-            trazarRectanguloRedondeado(ctx, innerLeft, pillY, innerWidth, pillH, 10);
-            ctx.fill();
-
-            // Izquierda dentro de la tarjeta navy: TOTAL PASES
-            const pillLeftCenterX = innerLeft + 48;
-            ctx.fillStyle = 'rgba(255, 255, 255, 0.95)';
-            ctx.font = '700 8px "Forum", serif';
-            dibujarTextoConTracking(ctx, 'TOTAL PASES', pillLeftCenterX, pillMidY - 14, 1.3, 'center');
-
-            ctx.fillStyle = '#FFFFFF';
-            ctx.font = '700 28px "Forum", serif';
-            ctx.textAlign = 'center';
-            ctx.fillText(String(adultos), pillLeftCenterX, pillMidY + 11);
-
-            // Divisor vertical blanco semitransparente
-            const pillDividerX = innerLeft + 96;
-            ctx.strokeStyle = 'rgba(255, 255, 255, 0.40)';
-            ctx.lineWidth = 1;
-            ctx.beginPath();
-            ctx.moveTo(pillDividerX, pillMidY - 17);
-            ctx.lineTo(pillDividerX, pillMidY + 17);
-            ctx.stroke();
-
-            // Derecha dentro de la tarjeta navy: ADULTOS / SOLO ADULTOS
-            const pillRightX = innerLeft + 108;
-            ctx.fillStyle = '#FFFFFF';
-            ctx.font = '700 10px "Forum", serif';
-            const anchoAdultosLabel = dibujarTextoConTracking(ctx, 'ADULTOS: ', pillRightX, pillMidY - 8, 0.9, 'left');
-
-            ctx.font = '700 12px "Forum", serif';
-            ctx.textAlign = 'left';
-            ctx.fillText(String(adultos), pillRightX + anchoAdultosLabel + 1, pillMidY - 8.5);
-
-            ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
-            ctx.font = '700 8px "Forum", serif';
-            dibujarTextoConTracking(ctx, 'SOLO ADULTOS', pillRightX, pillMidY + 9, 0.8, 'left');
-
-            // Pie del pase: Fecha, Lugar y Folio
-            ctx.fillStyle = '#1B3156';
-            ctx.font = '700 8px "Forum", serif';
-            dibujarTextoConTracking(ctx, '30 • ENE • 2027', innerLeft, 184, 0.9, 'left');
-
-            ctx.fillStyle = '#555555';
-            ctx.font = '700 7.5px "Forum", serif';
-            dibujarTextoConTracking(ctx, 'FINCA PUNTA DEL CIELO', innerLeft, 196, 0.7, 'left');
-
-            ctx.fillStyle = '#2C2A2A';
-            ctx.font = '700 8.5px "Forum", serif';
-            dibujarTextoConTracking(ctx, String(folio), innerRight, 195, 0.9, 'right');
-
-            ctx.restore(); // Fin clip exterior
-
-            // Borde exterior Navy (#1B3156, 2px)
-            ctx.strokeStyle = '#1B3156';
-            ctx.lineWidth = 2;
-            trazarRectanguloRedondeado(ctx, 1, 1, W - 2, H - 2, 13);
-            ctx.stroke();
-
-            let dataUrl = null;
-            try {
-                dataUrl = canvas.toDataURL('image/png');
-            } catch (e) {
-                console.warn("No se pudo exportar dataURL por política CORS:", e);
-            }
-
-            return { canvas, dataUrl };
-        }
-
-        function descargarPaseDesdeCanvas(canvas, dataUrl, nombreArchivo) {
-            return new Promise((resolve) => {
-                if (canvas && typeof canvas.toBlob === 'function') {
-                    canvas.toBlob((blob) => {
-                        if (blob) {
-                            const url = window.URL.createObjectURL(blob);
-                            const enlace = document.createElement('a');
-                            enlace.style.display = 'none';
-                            enlace.href = url;
-                            enlace.download = nombreArchivo;
-                            document.body.appendChild(enlace);
-                            enlace.click();
-                            document.body.removeChild(enlace);
-                            setTimeout(() => window.URL.revokeObjectURL(url), 5000);
-                            resolve(true);
-                            return;
-                        }
-                        if (dataUrl) {
-                            const enlace = document.createElement('a');
-                            enlace.href = dataUrl;
-                            enlace.download = nombreArchivo;
-                            document.body.appendChild(enlace);
-                            enlace.click();
-                            document.body.removeChild(enlace);
-                            resolve(true);
-                            return;
-                        }
-                        resolve(false);
-                    }, 'image/png');
-                } else if (dataUrl) {
-                    const enlace = document.createElement('a');
-                    enlace.href = dataUrl;
-                    enlace.download = nombreArchivo;
-                    document.body.appendChild(enlace);
-                    enlace.click();
-                    document.body.removeChild(enlace);
-                    resolve(true);
-                } else {
-                    resolve(false);
+                if (noteEl) noteEl.classList.add('hidden');
+                if (assignedEl) assignedEl.classList.add('hidden');
+                if (formEl) formEl.style.display = 'none';
+                if (expiredEl) {
+                    expiredEl.classList.add('hidden');
+                    expiredEl.classList.remove('flex');
                 }
-            });
-        }
 
-        // ==========================================
-        // MOSTRAR EL PASE EN LUGAR DEL FORMULARIO RSVP
-        // ==========================================
-        async function mostrarPaseEnSeccionRSVP(nombre, adultos, folio) {
-            const titleEl = document.getElementById('rsvpTitleText');
-            const subtitleEl = document.getElementById('rsvpSubtitleText');
-            const noteEl = document.getElementById('rsvpNoteText');
-            const assignedEl = document.getElementById('rsvpAssignedText');
-            const formEl = document.getElementById('rsvpForm');
-            const loaderEl = document.getElementById('loadingMessage');
-            const passContainer = document.getElementById('rsvpPassContainer');
+                const { canvas, dataUrl } = await generarCanvasPase2D(nombre, adultos, folio);
 
-            if (titleEl) {
-                titleEl.textContent = "Tu Pase Digital";
-                titleEl.classList.remove('hidden');
-            }
-            if (subtitleEl) {
-                subtitleEl.textContent = "Asistencia confirmada";
-                subtitleEl.classList.remove('hidden');
-            }
-            if (noteEl) noteEl.classList.add('hidden');
-            if (assignedEl) assignedEl.classList.add('hidden');
-            if (formEl) formEl.style.display = 'none';
+                if (loaderEl) {
+                    loaderEl.classList.add('hidden');
+                    loaderEl.classList.remove('flex');
+                }
 
-            // Generar pase en Canvas 2D
-            const { canvas, dataUrl } = await generarCanvasPase2D(nombre, adultos, folio);
+                const mensajeWa = `Hola, confirmo mi asistencia a los XV años de Karol Zoé.%0A%0AInvitado / Familia: ${encodeURIComponent(nombre)}%0AAdultos confirmados: ${adultos}%0AFolio: ${folio}`;
+                const waLink = `https://wa.me/${numeroWhatsAppHost}?text=${mensajeWa}`;
 
-            if (loaderEl) {
-                loaderEl.classList.add('hidden');
-                loaderEl.classList.remove('flex');
-            }
-
-            const numeroWhatsApp = "522717158580";
-            const mensajeWa = `Hola, confirmo mi asistencia a los XV años de Karol Zoé.%0A%0AInvitado / Familia: ${encodeURIComponent(nombre)}%0AAdultos confirmados: ${adultos}%0AFolio: ${folio}`;
-            const waLink = `https://wa.me/${numeroWhatsApp}?text=${mensajeWa}`;
-
-            passContainer.classList.remove('hidden');
-            passContainer.classList.add('flex');
-            passContainer.innerHTML = `
-                <div id="tarjetaPaseDigitalGenerado" class="w-full max-w-[380px] mx-auto"></div>
-                <p id="paseHelperText" class="text-[9px] uppercase text-gray-500 font-bold tracking-widest mt-3">Muestra este pase en la entrada del evento</p>
-                
-                <div class="flex flex-col gap-3 w-full max-w-sm mt-5">
-                    <button id="btnDescargarImagenRSVP" class="bg-navy-elegante text-white font-bold py-4 px-8 uppercase text-xs hover:bg-navy-elegante/90 transition-all duration-300 rounded-xl shadow-md flex items-center justify-center gap-2 w-full active:scale-95 tracking-wider">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
-                        Descargar Pase
-                    </button>
+                passContainer.classList.remove('hidden');
+                passContainer.classList.add('flex');
+                passContainer.innerHTML = `
+                    <div id="tarjetaPaseDigitalGenerado" class="w-full max-w-[380px] mx-auto"></div>
+                    <p id="paseHelperText" class="text-[9px] uppercase text-gray-500 font-bold tracking-widest mt-3">Muestra este pase en la entrada del evento</p>
                     
-                    <a href="${waLink}" target="_blank" class="bg-[#25D366] text-white font-bold py-4 px-8 uppercase text-xs hover:bg-[#1DA851] transition-all duration-300 rounded-xl shadow-md flex items-center justify-center gap-2 w-full active:scale-95 tracking-wider">
-                        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.418-.099.824z"/></svg>
-                        Enviar por WhatsApp
-                    </a>
-                </div>
-            `;
+                    <div class="flex flex-col gap-3 w-full max-w-sm mt-5">
+                        <button id="btnDescargarImagenRSVP" class="bg-navy-elegante text-white font-bold py-4 px-8 uppercase text-xs hover:bg-navy-elegante/90 transition-all duration-300 rounded-xl shadow-md flex items-center justify-center gap-2 w-full active:scale-95 tracking-wider">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                            Descargar Pase
+                        </button>
+                        
+                        <a href="${waLink}" target="_blank" class="bg-[#25D366] text-white font-bold py-4 px-8 uppercase text-xs hover:bg-[#1DA851] transition-all duration-300 rounded-xl shadow-md flex items-center justify-center gap-2 w-full active:scale-95 tracking-wider">
+                            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.418-.099.824z"/></svg>
+                            Enviar por WhatsApp
+                        </a>
+                    </div>
+                `;
 
-            const previewWrapper = document.getElementById('tarjetaPaseDigitalGenerado');
-            if (dataUrl) {
-                const imgPreview = document.createElement('img');
-                imgPreview.src = dataUrl;
-                imgPreview.alt = 'Pase XV Karol Zoé';
-                imgPreview.className = 'pase-canvas-preview';
-                previewWrapper.appendChild(imgPreview);
-            } else {
-                canvas.className = 'pase-canvas-preview';
-                previewWrapper.appendChild(canvas);
-            }
-
-            const btnDescargar = document.getElementById('btnDescargarImagenRSVP');
-            const helperText = document.getElementById('paseHelperText');
-
-            btnDescargar.addEventListener('click', async () => {
-                const originalText = btnDescargar.innerHTML;
-                btnDescargar.innerText = "Descargando...";
-
-                await descargarPaseDesdeCanvas(canvas, dataUrl, 'Pase_XV_Karol_Zoe.png');
-
-                if (helperText) {
-                    helperText.textContent = 'Si la descarga no inició automáticamente, mantén presionado el pase y selecciona "Guardar en Fotos".';
-                    helperText.className = 'text-[10px] uppercase text-[#2C2A2A] font-bold mt-3 text-center px-2 tracking-widest';
+                const previewWrapper = document.getElementById('tarjetaPaseDigitalGenerado');
+                if (dataUrl) {
+                    const imgPreview = document.createElement('img');
+                    imgPreview.src = dataUrl;
+                    imgPreview.alt = 'Pase XV Karol Zoé';
+                    imgPreview.className = 'pase-canvas-preview';
+                    previewWrapper.appendChild(imgPreview);
+                } else {
+                    canvas.className = 'pase-canvas-preview';
+                    previewWrapper.appendChild(canvas);
                 }
 
-                btnDescargar.innerHTML = "¡Descarga iniciada!";
-                setTimeout(() => btnDescargar.innerHTML = originalText, 3500);
-            });
-        }
+                const btnDescargar = document.getElementById('btnDescargarImagenRSVP');
+                const helperText = document.getElementById('paseHelperText');
 
-        // ==========================================
-        // SISTEMA DE ALERTAS PERSONALIZADAS
-        // ==========================================
-        function mostrarAlerta(mensaje) {
-            const customAlert = document.getElementById('customAlert');
-            const customAlertText = document.getElementById('customAlertText');
-            
-            if(customAlert && customAlertText) {
-                customAlertText.innerText = mensaje;
-                customAlert.classList.remove('hidden');
-                
-                customAlert.classList.add('scale-105');
-                setTimeout(() => customAlert.classList.remove('scale-105'), 200);
-                
-                clearTimeout(window.alertTimeout);
-                window.alertTimeout = setTimeout(() => {
-                    customAlert.classList.add('hidden');
-                }, 4500); 
+                btnDescargar.addEventListener('click', async () => {
+                    const originalText = btnDescargar.innerHTML;
+                    btnDescargar.innerText = "Descargando...";
+
+                    await descargarPaseDesdeCanvas(canvas, dataUrl, 'Pase_XV_Karol_Zoe.png');
+
+                    if (helperText) {
+                        helperText.textContent = 'Si la descarga no inició automáticamente, mantén presionado el pase y selecciona "Guardar en Fotos".';
+                        helperText.className = 'text-[10px] uppercase text-[#2C2A2A] font-bold mt-3 text-center px-2 tracking-widest';
+                    }
+
+                    btnDescargar.innerHTML = "¡Descarga iniciada!";
+                    setTimeout(() => btnDescargar.innerHTML = originalText, 3500);
+                });
             }
-        }
 
-        // ==========================================
-        // LECTURA DE URL AL CARGAR LA PÁGINA (?n=Nombre&p=4)
-        // ==========================================
-        const params = new URLSearchParams(window.location.search);
-        const nombreUrl = params.get('n') || params.get('invitado');
-        const pasesParam = params.get('p') || params.get('pases');
-        const maxPasesAsignados = pasesParam ? parseInt(pasesParam, 10) : null;
+            // ==========================================
+            // SISTEMA DE ALERTAS PERSONALIZADAS
+            // ==========================================
+            function mostrarAlerta(mensaje) {
+                const customAlert = document.getElementById('customAlert');
+                const customAlertText = document.getElementById('customAlertText');
+                
+                if (customAlert && customAlertText) {
+                    customAlertText.innerText = mensaje;
+                    customAlert.classList.remove('hidden');
+                    
+                    customAlert.classList.add('scale-105');
+                    setTimeout(() => customAlert.classList.remove('scale-105'), 200);
+                    
+                    clearTimeout(window.alertTimeout);
+                    window.alertTimeout = setTimeout(() => {
+                        customAlert.classList.add('hidden');
+                    }, 4500); 
+                }
+            }
 
-        const seccionInicio = document.getElementById('seccion-pases-inicio');
-        const nombreInvitado = document.getElementById('nombre-invitado-inicio');
-        const cantidadPasesInicio = document.getElementById('cantidad-pases-inicio');
-        const rsvpAssignedText = document.getElementById('rsvpAssignedText');
-        const inputAdults = document.getElementById('rsvpAdults');
+            // ==========================================
+            // CARGA DE DATOS DEL INVITADO DESDE URL
+            // ==========================================
+            const seccionInicio = document.getElementById('seccion-pases-inicio');
+            const nombreInvitado = document.getElementById('nombre-invitado-inicio');
+            const cantidadPasesInicio = document.getElementById('cantidad-pases-inicio');
+            const rsvpAssignedText = document.getElementById('rsvpAssignedText');
+            const inputAdults = document.getElementById('rsvpAdults');
 
-        if (nombreUrl || (maxPasesAsignados && !isNaN(maxPasesAsignados))) {
             if (seccionInicio) seccionInicio.classList.remove('hidden');
             if (nombreUrl && nombreInvitado) {
                 nombreInvitado.textContent = nombreUrl;
@@ -1496,147 +1560,133 @@
                     inputAdults.max = maxPasesAsignados;
                 }
             }
-        }
 
-        function validarLimitesInputs() {
-            if (!maxPasesAsignados || isNaN(maxPasesAsignados)) return;
-            let a = parseInt(inputAdults.value) || 0;
+            function validarLimitesInputs() {
+                if (!maxPasesAsignados || isNaN(maxPasesAsignados)) return;
+                let a = parseInt(inputAdults.value) || 0;
 
-            if (a > maxPasesAsignados) {
-                mostrarAlerta(`Solo tienes ${maxPasesAsignados} pases asignados en total. Puedes confirmar menos, pero no más.`);
-                inputAdults.value = maxPasesAsignados;
-            }
-        }
-
-        if (inputAdults) {
-            inputAdults.addEventListener('input', validarLimitesInputs);
-        }
-
-        if (nombreUrl) {
-            const formName = document.getElementById('rsvpName');
-            if (formName) {
-                formName.value = nombreUrl;
-                formName.readOnly = true; 
-                formName.classList.remove('uppercase', 'text-[#2C2A2A]', 'text-lg', 'font-bold');
-                formName.classList.add('font-script', 'text-navy-elegante', 'text-4xl', 'cursor-not-allowed'); 
-            }
-
-            // Si ya confirmó anteriormente en Firebase, mostrar su pase directamente en lugar del formulario
-            if (db) {
-                const confirmacionesRef = collection(db, dbCollectionName);
-                const q = query(confirmacionesRef, where("nombre_lower", "==", nombreUrl.trim().toLowerCase()));
-                getDocs(q).then(querySnapshot => {
-                    if (!querySnapshot.empty) {
-                        const docData = querySnapshot.docs[0].data();
-                        const adultos = docData.adultos ?? docData.totalPases ?? 1;
-                        mostrarPaseEnSeccionRSVP(docData.nombre, adultos, docData.folio);
-                    }
-                }).catch(err => {
-                    console.error("Error verificando registro previo en Firebase:", err);
-                });
-            }
-        } else {
-            // Si accedió sin parámetro ?n= y ya confirmó desde este dispositivo, mostrar su pase automáticamente
-            try {
-                const savedPassRaw = localStorage.getItem(localStorageKey);
-                if (savedPassRaw) {
-                    const savedPass = JSON.parse(savedPassRaw);
-                    if (savedPass && savedPass.nombre && savedPass.folio) {
-                        mostrarPaseEnSeccionRSVP(savedPass.nombre, savedPass.adultos, savedPass.folio);
-                    }
+                if (a > maxPasesAsignados) {
+                    mostrarAlerta(`Solo tienes ${maxPasesAsignados} pases asignados en total. Puedes confirmar menos, pero no más.`);
+                    inputAdults.value = maxPasesAsignados;
                 }
-            } catch (e) {
-                console.warn("No se pudo leer confirmación local:", e);
             }
-        }
 
-        // ==========================================
-        // GUARDAR RSVP (CONFIRMAR ASISTENCIA)
-        // ==========================================
-        const rsvpFormElement = document.getElementById('rsvpForm');
-        if (rsvpFormElement) {
-            rsvpFormElement.addEventListener('submit', async (e) => {
-                e.preventDefault();
-                
-                const name = document.getElementById('rsvpName').value.trim();
-                const numAdultos = parseInt(document.getElementById('rsvpAdults')?.value) || 0;
-                const totalPases = numAdultos;
+            if (inputAdults) {
+                inputAdults.addEventListener('input', validarLimitesInputs);
+            }
 
-                if (totalPases <= 0) {
-                    mostrarAlerta("Debes confirmar al menos 1 adulto.");
-                    return;
+            // Consultar únicamente en Firebase si ya confirmó antes
+            async function inicializarEstadoRSVP() {
+                const formName = document.getElementById('rsvpName');
+                if (formName && nombreUrl) {
+                    formName.value = nombreUrl;
+                    formName.readOnly = true; 
+                    formName.classList.remove('uppercase', 'text-[#2C2A2A]', 'text-lg', 'font-bold');
+                    formName.classList.add('font-script', 'text-navy-elegante', 'text-4xl', 'cursor-not-allowed'); 
                 }
 
-                if (maxPasesAsignados && !isNaN(maxPasesAsignados) && totalPases > maxPasesAsignados) {
-                    mostrarAlerta(`No puedes confirmar más de ${maxPasesAsignados} pases asignados.`);
-                    return;
-                }
-                
-                const form = document.getElementById('rsvpForm');
-                const loader = document.getElementById('loadingMessage');
-                const textLoader = document.getElementById('loadingText');
-                
-                form.style.display = 'none';
-                loader.classList.remove('hidden');
-                loader.classList.add('flex');
-
-                try {
-                    if (db) {
-                        textLoader.innerText = "Verificando...";
-                        
+                if (db && nombreUrl) {
+                    try {
                         const confirmacionesRef = collection(db, dbCollectionName);
-                        const q = query(confirmacionesRef, where("nombre_lower", "==", name.toLowerCase()));
+                        const q = query(confirmacionesRef, where("nombre_lower", "==", nombreUrl.toLowerCase()));
                         const querySnapshot = await getDocs(q);
-
                         if (!querySnapshot.empty) {
                             const docData = querySnapshot.docs[0].data();
-                            const adultosPrevios = docData.adultos ?? docData.totalPases ?? 1;
-                            try {
-                                localStorage.setItem(localStorageKey, JSON.stringify({
-                                    nombre: docData.nombre,
-                                    adultos: adultosPrevios,
-                                    folio: docData.folio
-                                }));
-                            } catch (e) {}
-                            await mostrarPaseEnSeccionRSVP(docData.nombre, adultosPrevios, docData.folio);
+                            const adultos = docData.adultos ?? docData.totalPases ?? 1;
+                            await mostrarPaseEnSeccionRSVP(docData.nombre, adultos, docData.folio);
                             return;
                         }
+                    } catch (err) {
+                        console.error("Error verificando registro previo en Firebase:", err);
+                    }
+                }
+
+                if (verificarFechaVencida()) {
+                    mostrarEstadoVencido();
+                }
+            }
+
+            inicializarEstadoRSVP();
+
+            // ==========================================
+            // GUARDAR RSVP SOLO EN FIREBASE
+            // ==========================================
+            const rsvpFormElement = document.getElementById('rsvpForm');
+            if (rsvpFormElement) {
+                rsvpFormElement.addEventListener('submit', async (e) => {
+                    e.preventDefault();
+
+                    if (verificarFechaVencida()) {
+                        mostrarEstadoVencido();
+                        return;
+                    }
+                    
+                    const name = document.getElementById('rsvpName').value.trim();
+                    const numAdultos = parseInt(document.getElementById('rsvpAdults')?.value) || 0;
+                    const totalPases = numAdultos;
+
+                    if (totalPases <= 0) {
+                        mostrarAlerta("Debes confirmar al menos 1 adulto.");
+                        return;
                     }
 
-                    textLoader.innerText = "Generando pase...";
-                    const folio = "XV-KZ-" + Math.floor(Math.random() * 10000).toString().padStart(4, '0');
-
-                    if (db) {
-                        await addDoc(collection(db, dbCollectionName), {
-                            nombre: name,
-                            nombre_lower: name.toLowerCase(),
-                            adultos: numAdultos,
-                            ninos: 0,
-                            totalPases: totalPases,
-                            pasesAsignados: maxPasesAsignados || totalPases,
-                            folio: folio,
-                            fecha: serverTimestamp() 
-                        });
+                    if (maxPasesAsignados && !isNaN(maxPasesAsignados) && totalPases > maxPasesAsignados) {
+                        mostrarAlerta(`No puedes confirmar más de ${maxPasesAsignados} pases asignados.`);
+                        return;
                     }
+                    
+                    const form = document.getElementById('rsvpForm');
+                    const loader = document.getElementById('loadingMessage');
+                    const textLoader = document.getElementById('loadingText');
+                    
+                    form.style.display = 'none';
+                    loader.classList.remove('hidden');
+                    loader.classList.add('flex');
 
                     try {
-                        localStorage.setItem(localStorageKey, JSON.stringify({
-                            nombre: name,
-                            adultos: numAdultos,
-                            folio: folio
-                        }));
-                    } catch (e) {}
+                        if (db) {
+                            textLoader.innerText = "Verificando...";
+                            
+                            const confirmacionesRef = collection(db, dbCollectionName);
+                            const q = query(confirmacionesRef, where("nombre_lower", "==", name.toLowerCase()));
+                            const querySnapshot = await getDocs(q);
 
-                    await mostrarPaseEnSeccionRSVP(name, numAdultos, folio);
+                            if (!querySnapshot.empty) {
+                                const docData = querySnapshot.docs[0].data();
+                                const adultosPrevios = docData.adultos ?? docData.totalPases ?? 1;
+                                await mostrarPaseEnSeccionRSVP(docData.nombre, adultosPrevios, docData.folio);
+                                return;
+                            }
+                        }
 
-                } catch(error) {
-                    console.error("Error al guardar:", error);
-                    mostrarAlerta("No pudimos guardar tu pase. Revisa tu internet e intenta de nuevo.");
-                    form.style.display = 'block';
-                    loader.classList.add('hidden');
-                    loader.classList.remove('flex');
-                }
-            });
+                        textLoader.innerText = "Generando pase...";
+                        const folio = "XV-KZ-" + Math.floor(Math.random() * 10000).toString().padStart(4, '0');
+
+                        if (db) {
+                            await addDoc(collection(db, dbCollectionName), {
+                                nombre: name,
+                                nombre_lower: name.toLowerCase(),
+                                adultos: numAdultos,
+                                ninos: 0,
+                                totalPases: totalPases,
+                                pasesAsignados: maxPasesAsignados || totalPases,
+                                ronda: rondaEtiqueta,
+                                folio: folio,
+                                fecha: serverTimestamp() 
+                            });
+                        }
+
+                        await mostrarPaseEnSeccionRSVP(name, numAdultos, folio);
+
+                    } catch(error) {
+                        console.error("Error al guardar:", error);
+                        mostrarAlerta("No pudimos guardar tu pase. Revisa tu internet e intenta de nuevo.");
+                        form.style.display = 'block';
+                        loader.classList.add('hidden');
+                        loader.classList.remove('flex');
+                    }
+                });
+            }
         }
     </script>
 
