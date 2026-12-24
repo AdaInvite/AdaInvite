@@ -294,7 +294,7 @@
 
     <div id="app-container">
 
-        <!-- PANTALLA PRIVADA (SI NO HAY EXTENSIÓN DE ENLACE ?n=...&a=...&ad=...) -->
+        <!-- PANTALLA PRIVADA (SI NO HAY EXTENSIÓN DE ENLACE ?n=...&p=...) -->
         <section id="private-gate" class="hidden relative min-h-[100svh] w-full flex-col justify-between items-center text-center px-6 py-12 overflow-hidden bg-navy-oscuro">
             <div class="absolute inset-0 w-full h-full z-0">
                 <img src="https://fotos.adainvite.com/PaquetePremium/XVKarolZo/cdc96fcf-31b4-4729-98b7-1ae08780787a.jpg" class="w-full h-full object-cover object-center" alt="XV Karol Zoé">
@@ -364,12 +364,12 @@
 
                     <p class="text-base text-white font-bold uppercase tracking-[0.2em] mb-1 drop-shadow-md reveal-scale">30 • Enero • 2027</p>
                     
-                    <!-- SECCIÓN PASES INICIALES (?n=Nombre&a=Adultos&ad=Adolescentes) -->
+                    <!-- SECCIÓN PASES INICIALES (?n=Nombre&p=Pases) -->
                     <div id="seccion-pases-inicio" class="w-full max-w-xs mx-auto hidden mt-4 reveal-scale delay-200">
                         <div class="bg-navy-elegante/55 rounded-xl backdrop-blur-md border border-navy-elegante/30 py-2.5 px-4 shadow-2xl text-center transition-all">
                             <p class="text-xs uppercase text-white font-bold mb-1 tracking-widest">Invitación especial para</p>
                             <p id="nombre-invitado-inicio" class="text-3xl font-script text-white mb-1"></p>
-                            <p id="cantidad-pases-inicio" class="text-xs font-bold text-white/95 uppercase tracking-widest border-t border-white/20 pt-1.5 mt-1 hidden leading-relaxed"></p>
+                            <p id="cantidad-pases-inicio" class="text-xs font-bold text-white/95 uppercase tracking-widest border-t border-white/20 pt-1.5 mt-1 hidden"></p>
                         </div>
                     </div>
                 </div>
@@ -829,9 +829,9 @@
                         </p>
                     </div>
 
-                    <p id="rsvpAssignedText" class="text-base mb-4 text-navy-elegante font-bold uppercase hidden leading-relaxed"></p>
+                    <p id="rsvpAssignedText" class="text-lg mb-4 text-navy-elegante font-bold uppercase hidden leading-relaxed"></p>
                     
-                    <div id="rsvpCardContainer" class="bg-transparent border border-navy-elegante/35 shadow-xl p-4 rounded-3xl transition-all duration-500 w-full mx-auto relative z-20">
+                    <div id="rsvpCardContainer" class="bg-transparent border border-navy-elegante/35 shadow-xl p-6 rounded-3xl transition-all duration-500 w-full mx-auto relative z-20">
                         
                         <form id="rsvpForm" class="space-y-4 text-left pb-4 bg-transparent transition-all duration-500">
                             
@@ -857,7 +857,7 @@
                             </div>
 
                             <!-- Campos de pases (solo si asistirá) -->
-                            <div id="passInputsWrapper" class="space-y-3">
+                            <div id="passInputsWrapper" class="space-y-4">
                                 <div id="groupAdults" class="border-b border-navy-elegante/45 pb-2 mt-2">
                                     <label id="labelAdults" for="rsvpAdults" class="text-sm uppercase text-[#2C2A2A] font-bold block">Adultos:</label>
                                     <input type="number" id="rsvpAdults" inputmode="numeric" placeholder="Ej. 1" min="0" class="w-full uppercase bg-transparent py-2 outline-none text-xl text-[#2C2A2A] font-bold text-center placeholder-gray-400">
@@ -921,38 +921,21 @@
 
     <script>
         // ==========================================
-        // VALIDACIÓN DE ENLACE PERSONALIZADO (?n=...&a=...&ad=...)
-        // Compatible también con enlaces previos (?n=...&p=...)
+        // VALIDACIÓN DE ENLACE PERSONALIZADO (?n=...&p=...)
+        // Compatible también si se abre un enlace previo con &a=...&ad=...
         // ==========================================
         const __urlParams = new URLSearchParams(window.location.search);
         const __nombreUrlCheck = (__urlParams.get('n') || __urlParams.get('invitado') || '').trim();
+        let __pasesUrlCheck = parseInt(__urlParams.get('p') || __urlParams.get('pases') || '', 10);
 
-        const __hasAdultParam = __urlParams.has('a') || __urlParams.has('adultos');
-        const __hasTeenParam = __urlParams.has('ad') || __urlParams.has('adolescentes');
-        const __hasLegacyParam = __urlParams.has('p') || __urlParams.has('pases');
-
-        let __adultosAsignados = 0;
-        let __adolescentesAsignados = 0;
-
-        if (__hasAdultParam || __hasTeenParam) {
-            const rawA = __urlParams.get('a') ?? __urlParams.get('adultos') ?? '0';
-            const rawAd = __urlParams.get('ad') ?? __urlParams.get('adolescentes') ?? '0';
-            __adultosAsignados = parseInt(rawA, 10);
-            __adolescentesAsignados = parseInt(rawAd, 10);
-        } else if (__hasLegacyParam) {
-            const rawP = __urlParams.get('p') ?? __urlParams.get('pases') ?? '0';
-            __adultosAsignados = parseInt(rawP, 10);
-            __adolescentesAsignados = 0;
+        if (isNaN(__pasesUrlCheck) && (__urlParams.has('a') || __urlParams.has('ad') || __urlParams.has('adultos') || __urlParams.has('adolescentes'))) {
+            const aLegacy = parseInt(__urlParams.get('a') ?? __urlParams.get('adultos') ?? '0', 10) || 0;
+            const adLegacy = parseInt(__urlParams.get('ad') ?? __urlParams.get('adolescentes') ?? '0', 10) || 0;
+            __pasesUrlCheck = aLegacy + adLegacy;
         }
 
-        const __adultosValidos = !isNaN(__adultosAsignados) && __adultosAsignados >= 0;
-        const __adolescentesValidos = !isNaN(__adolescentesAsignados) && __adolescentesAsignados >= 0;
-        const __totalAsignados = (__adultosValidos ? __adultosAsignados : 0) + (__adolescentesValidos ? __adolescentesAsignados : 0);
-
-        window.__adultosAsignados = __adultosValidos ? __adultosAsignados : 0;
-        window.__adolescentesAsignados = __adolescentesValidos ? __adolescentesAsignados : 0;
-        window.__totalPasesAsignados = __totalAsignados;
-        window.__tieneAccesoValido = Boolean(__nombreUrlCheck && __adultosValidos && __adolescentesValidos && __totalAsignados > 0);
+        window.__maxPasesAsignados = (!isNaN(__pasesUrlCheck) && __pasesUrlCheck > 0) ? __pasesUrlCheck : 0;
+        window.__tieneAccesoValido = Boolean(__nombreUrlCheck && window.__maxPasesAsignados > 0);
 
         if (window.__tieneAccesoValido) {
             const envEl = document.getElementById('envelope-wrapper');
@@ -1098,15 +1081,12 @@
             }
 
             // ==========================================
-            // CONFIGURACIÓN DE RONDAS (?f=10 o ?f=20) Y PASES DESGLOSADOS
+            // CONFIGURACIÓN DE RONDAS (?f=10 o ?f=20) Y TOTAL DE PASES
             // ==========================================
             const params = new URLSearchParams(window.location.search);
             const nombreUrl = (params.get('n') || params.get('invitado') || '').trim();
             const rondaParam = params.get('f') || params.get('ronda') || '10';
-
-            const maxAdultosAsignados = window.__adultosAsignados;
-            const maxAdolescentesAsignados = window.__adolescentesAsignados;
-            const totalPasesAsignados = window.__totalPasesAsignados;
+            const maxPasesAsignados = window.__maxPasesAsignados;
 
             const esSegundaRonda = (rondaParam === '20' || rondaParam === '2');
             const fechaLimiteTexto = esSegundaRonda ? '20 de Enero de 2027' : '10 de Enero de 2027';
@@ -1120,17 +1100,6 @@
             const rsvpSubtitleEl = document.getElementById('rsvpSubtitleText');
             if (rsvpSubtitleEl) {
                 rsvpSubtitleEl.textContent = `Fecha límite: ${fechaLimiteTexto}`;
-            }
-
-            function formatearDesgloseTexto(adultos, adolescentes, separador = ' • ') {
-                const partes = [];
-                if (adultos > 0) {
-                    partes.push(`${adultos} ${adultos === 1 ? 'Adulto' : 'Adultos'}`);
-                }
-                if (adolescentes > 0) {
-                    partes.push(`${adolescentes} ${adolescentes === 1 ? 'Adolescente' : 'Adolescentes'}`);
-                }
-                return partes.join(separador);
             }
 
             function verificarFechaVencida() {
@@ -1737,10 +1706,6 @@
             const nombreInvitado = document.getElementById('nombre-invitado-inicio');
             const cantidadPasesInicio = document.getElementById('cantidad-pases-inicio');
             const rsvpAssignedText = document.getElementById('rsvpAssignedText');
-            const groupAdults = document.getElementById('groupAdults');
-            const groupTeens = document.getElementById('groupTeens');
-            const labelAdults = document.getElementById('labelAdults');
-            const labelTeens = document.getElementById('labelTeens');
             const inputAdults = document.getElementById('rsvpAdults');
             const inputTeens = document.getElementById('rsvpTeens');
 
@@ -1749,87 +1714,59 @@
                 nombreInvitado.textContent = nombreUrl;
             }
 
-            if (totalPasesAsignados > 0) {
-                const desgloseInicio = formatearDesgloseTexto(maxAdultosAsignados, maxAdolescentesAsignados, ' • ');
+            if (maxPasesAsignados > 0) {
                 if (cantidadPasesInicio) {
-                    cantidadPasesInicio.textContent = `Pases: ${totalPasesAsignados} (${desgloseInicio})`;
+                    cantidadPasesInicio.textContent = `Pases: ${maxPasesAsignados}`;
                     cantidadPasesInicio.classList.remove('hidden');
                 }
-
-                const desgloseAsignado = formatearDesgloseTexto(maxAdultosAsignados, maxAdolescentesAsignados, ' y ');
                 if (rsvpAssignedText) {
-                    rsvpAssignedText.textContent = `Tienes un máximo de ${desgloseAsignado}`;
+                    rsvpAssignedText.textContent = `Tienes un máximo de ${maxPasesAsignados} ${maxPasesAsignados === 1 ? 'pase' : 'pases'}`;
                     rsvpAssignedText.classList.remove('hidden');
                 }
-
-                if (maxAdultosAsignados > 0) {
-                    if (groupAdults) groupAdults.classList.remove('hidden');
-                    if (labelAdults) labelAdults.textContent = 'Adultos:';
-                    if (inputAdults) {
-                        inputAdults.max = maxAdultosAsignados;
-                        inputAdults.min = maxAdolescentesAsignados === 0 ? 1 : 0;
-                        inputAdults.placeholder = 'Ej. 1';
-                    }
-                } else {
-                    if (groupAdults) groupAdults.classList.add('hidden');
-                    if (inputAdults) {
-                        inputAdults.value = 0;
-                        inputAdults.max = 0;
-                    }
+                if (inputAdults) {
+                    inputAdults.max = maxPasesAsignados;
+                    inputAdults.min = 0;
+                    inputAdults.placeholder = 'Ej. 1';
                 }
-
-                if (maxAdolescentesAsignados > 0) {
-                    if (groupTeens) groupTeens.classList.remove('hidden');
-                    if (labelTeens) labelTeens.textContent = 'Adolescentes:';
-                    if (inputTeens) {
-                        inputTeens.max = maxAdolescentesAsignados;
-                        inputTeens.min = maxAdultosAsignados === 0 ? 1 : 0;
-                        inputTeens.placeholder = 'Ej. 1';
-                    }
-                } else {
-                    if (groupTeens) groupTeens.classList.add('hidden');
-                    if (inputTeens) {
-                        inputTeens.value = 0;
-                        inputTeens.max = 0;
-                    }
+                if (inputTeens) {
+                    inputTeens.max = maxPasesAsignados;
+                    inputTeens.min = 0;
+                    inputTeens.placeholder = 'Ej. 1';
                 }
             }
 
-            function validarLimitesInputs() {
-                if (inputAdults && maxAdultosAsignados > 0) {
-                    const rawA = inputAdults.value.trim();
-                    if (rawA !== '') {
-                        let a = parseInt(rawA, 10);
-                        if (isNaN(a) || a < 0) {
-                            inputAdults.value = 0;
-                        } else if (a > maxAdultosAsignados) {
-                            const etiqueta = maxAdultosAsignados === 1 ? 'adulto asignado' : 'adultos asignados';
-                            mostrarAlerta(`Solo tienes ${maxAdultosAsignados} ${etiqueta}. Puedes confirmar menos, pero no más.`);
-                            inputAdults.value = maxAdultosAsignados;
-                        }
-                    }
+            // Valida en tiempo real que Adultos + Adolescentes no supere el total de pases asignados
+            function validarLimitesInputs(origen) {
+                if (!maxPasesAsignados || isNaN(maxPasesAsignados)) return;
+
+                if (inputAdults && inputAdults.value.trim() !== '') {
+                    const valA = parseInt(inputAdults.value, 10);
+                    if (isNaN(valA) || valA < 0) inputAdults.value = 0;
+                }
+                if (inputTeens && inputTeens.value.trim() !== '') {
+                    const valAd = parseInt(inputTeens.value, 10);
+                    if (isNaN(valAd) || valAd < 0) inputTeens.value = 0;
                 }
 
-                if (inputTeens && maxAdolescentesAsignados > 0) {
-                    const rawAd = inputTeens.value.trim();
-                    if (rawAd !== '') {
-                        let ad = parseInt(rawAd, 10);
-                        if (isNaN(ad) || ad < 0) {
-                            inputTeens.value = 0;
-                        } else if (ad > maxAdolescentesAsignados) {
-                            const etiqueta = maxAdolescentesAsignados === 1 ? 'adolescente asignado' : 'adolescentes asignados';
-                            mostrarAlerta(`Solo tienes ${maxAdolescentesAsignados} ${etiqueta}. Puedes confirmar menos, pero no más.`);
-                            inputTeens.value = maxAdolescentesAsignados;
-                        }
+                const a = parseInt(inputAdults?.value, 10) || 0;
+                const ad = parseInt(inputTeens?.value, 10) || 0;
+
+                if (a + ad > maxPasesAsignados) {
+                    const etiqueta = maxPasesAsignados === 1 ? 'pase asignado' : 'pases asignados';
+                    mostrarAlerta(`Solo tienes ${maxPasesAsignados} ${etiqueta} en total. Puedes confirmar menos, pero no más.`);
+                    if (origen === 'adultos' && inputAdults) {
+                        inputAdults.value = Math.max(0, maxPasesAsignados - ad);
+                    } else if (origen === 'adolescentes' && inputTeens) {
+                        inputTeens.value = Math.max(0, maxPasesAsignados - a);
                     }
                 }
             }
 
             if (inputAdults) {
-                inputAdults.addEventListener('input', validarLimitesInputs);
+                inputAdults.addEventListener('input', () => validarLimitesInputs('adultos'));
             }
             if (inputTeens) {
-                inputTeens.addEventListener('input', validarLimitesInputs);
+                inputTeens.addEventListener('input', () => validarLimitesInputs('adolescentes'));
             }
 
             // Consultar únicamente en Firebase si ya respondió antes
@@ -1896,8 +1833,8 @@
                     let totalPases = 0;
 
                     if (asistiraSeleccion) {
-                        numAdultos = maxAdultosAsignados > 0 ? (parseInt(inputAdults?.value, 10) || 0) : 0;
-                        numAdolescentes = maxAdolescentesAsignados > 0 ? (parseInt(inputTeens?.value, 10) || 0) : 0;
+                        numAdultos = parseInt(inputAdults?.value, 10) || 0;
+                        numAdolescentes = parseInt(inputTeens?.value, 10) || 0;
                         totalPases = numAdultos + numAdolescentes;
 
                         if (numAdultos < 0 || numAdolescentes < 0) {
@@ -1910,15 +1847,9 @@
                             return;
                         }
 
-                        if (numAdultos > maxAdultosAsignados) {
-                            const etiqueta = maxAdultosAsignados === 1 ? 'adulto asignado' : 'adultos asignados';
-                            mostrarAlerta(`No puedes confirmar más de ${maxAdultosAsignados} ${etiqueta}.`);
-                            return;
-                        }
-
-                        if (numAdolescentes > maxAdolescentesAsignados) {
-                            const etiqueta = maxAdolescentesAsignados === 1 ? 'adolescente asignado' : 'adolescentes asignados';
-                            mostrarAlerta(`No puedes confirmar más de ${maxAdolescentesAsignados} ${etiqueta}.`);
+                        if (maxPasesAsignados && totalPases > maxPasesAsignados) {
+                            const etiqueta = maxPasesAsignados === 1 ? 'pase asignado' : 'pases asignados';
+                            mostrarAlerta(`No puedes confirmar más de ${maxPasesAsignados} ${etiqueta} en total.`);
                             return;
                         }
                     }
@@ -1980,9 +1911,7 @@
                                 adolescentes: numAdolescentes,
                                 ninos: 0,
                                 totalPases: totalPases,
-                                adultosAsignados: maxAdultosAsignados,
-                                adolescentesAsignados: maxAdolescentesAsignados,
-                                pasesAsignados: totalPasesAsignados,
+                                pasesAsignados: maxPasesAsignados || totalPases,
                                 ronda: rondaEtiqueta,
                                 folio: folio,
                                 fecha: serverTimestamp()
@@ -2007,9 +1936,7 @@
                                 adolescentes: 0,
                                 ninos: 0,
                                 totalPases: 0,
-                                adultosAsignados: maxAdultosAsignados,
-                                adolescentesAsignados: maxAdolescentesAsignados,
-                                pasesAsignados: totalPasesAsignados,
+                                pasesAsignados: maxPasesAsignados,
                                 ronda: rondaEtiqueta,
                                 folio: "-",
                                 fecha: serverTimestamp()
