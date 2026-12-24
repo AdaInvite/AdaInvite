@@ -71,7 +71,7 @@
                 <p class="text-xs uppercase tracking-widest font-bold text-gray-500">XV Años • Karol Zoé</p>
             </div>
 
-            <!-- SECCIÓN 1: GENERADOR DE PASES CON SELECTOR DE RONDA -->
+            <!-- SECCIÓN 1: GENERADOR DE PASES CON DESGLOSE Y SELECTOR DE RONDA -->
             <div class="bg-white p-6 rounded-3xl shadow-sm border border-gray-100">
                 <h3 class="info-label mb-4 flex items-center gap-2"><i data-lucide="link" class="w-4 h-4"></i> Generar Enlace de Invitado</h3>
                 
@@ -79,8 +79,15 @@
                     <div>
                         <input type="text" id="inputFamilia" placeholder="Nombre (Ej. Familia Pérez)" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-sm transition-all focus:bg-white">
                     </div>
-                    <div>
-                        <input type="tel" id="inputPases" placeholder="Número de pases (Ej. 2)" oninput="this.value = this.value.replace(/[^0-9]/g, '')" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-sm transition-all focus:bg-white">
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <div>
+                            <label for="inputAdultos" class="text-[10px] uppercase tracking-wider font-bold text-gray-500 block mb-1.5">Adultos</label>
+                            <input type="tel" inputmode="numeric" id="inputAdultos" placeholder="Ej. 2" oninput="this.value = this.value.replace(/[^0-9]/g, '')" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-sm transition-all focus:bg-white">
+                        </div>
+                        <div>
+                            <label for="inputAdolescentes" class="text-[10px] uppercase tracking-wider font-bold text-gray-500 block mb-1.5">Adolescentes</label>
+                            <input type="tel" inputmode="numeric" id="inputAdolescentes" placeholder="Ej. 1" oninput="this.value = this.value.replace(/[^0-9]/g, '')" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 text-sm transition-all focus:bg-white">
+                        </div>
                     </div>
 
                     <!-- Selector de Fecha Límite (1ra o 2da Ronda) -->
@@ -111,17 +118,27 @@
                 </div>
             </div>
 
-            <!-- SECCIÓN 2: ESTADÍSTICAS (SOLO ADULTOS) -->
+            <!-- SECCIÓN 2: ESTADÍSTICAS (DESGLOSADAS) -->
             <div class="grid grid-cols-2 gap-3">
                 <div class="bg-white p-5 rounded-2xl shadow-sm border border-gray-100 flex flex-col justify-center items-center text-center">
                     <p class="text-[10px] uppercase tracking-widest text-gray-500 font-bold mb-1">Total Pases</p>
                     <p class="text-3xl font-bold text-primary" id="stat-total">-</p>
-                    <p class="text-[9px] uppercase tracking-wider text-gray-400 font-semibold mt-1">Solo adultos</p>
+                    <p class="text-[9px] uppercase tracking-wider text-gray-400 font-semibold mt-1">Confirmados</p>
                 </div>
                 <div class="bg-white p-5 rounded-2xl shadow-sm border border-gray-100 flex flex-col justify-center items-center text-center">
                     <p class="text-[10px] uppercase tracking-widest text-gray-500 font-bold mb-1">Confirmaciones</p>
                     <p class="text-3xl font-bold text-gray-800" id="stat-familias">-</p>
                     <p class="text-[9px] uppercase tracking-wider text-gray-400 font-semibold mt-1" id="stat-registros-label">Registros</p>
+                </div>
+                <div class="bg-white p-4 rounded-2xl shadow-sm border border-gray-100 flex flex-col justify-center items-center text-center">
+                    <p class="text-[10px] uppercase tracking-widest text-gray-500 font-bold mb-1">Adultos</p>
+                    <p class="text-2xl font-bold text-gray-800" id="stat-adultos">-</p>
+                    <p class="text-[9px] uppercase tracking-wider text-gray-400 font-semibold mt-1">Confirmados</p>
+                </div>
+                <div class="bg-white p-4 rounded-2xl shadow-sm border border-gray-100 flex flex-col justify-center items-center text-center">
+                    <p class="text-[10px] uppercase tracking-widest text-gray-500 font-bold mb-1">Adolescentes</p>
+                    <p class="text-2xl font-bold text-primary" id="stat-adolescentes">-</p>
+                    <p class="text-[9px] uppercase tracking-wider text-gray-400 font-semibold mt-1">Confirmados</p>
                 </div>
             </div>
 
@@ -251,22 +268,23 @@
 
         async function generarLink() {
             const familia = document.getElementById('inputFamilia').value.trim();
-            const pasesStr = document.getElementById('inputPases').value.trim();
-            const pases = parseInt(pasesStr) || 0;
+            const adultos = parseInt(document.getElementById('inputAdultos').value.trim(), 10) || 0;
+            const adolescentes = parseInt(document.getElementById('inputAdolescentes').value.trim(), 10) || 0;
+            const totalPases = adultos + adolescentes;
             
-            if (!familia || pases <= 0) {
+            if (!familia || totalPases <= 0) {
                 await showModal({ 
                     type: 'warning', 
                     title: 'Faltan datos', 
-                    message: 'Por favor, escribe el nombre del invitado o familia y asigna al menos un pase.' 
+                    message: 'Por favor, escribe el nombre del invitado o familia y asigna al menos un pase (adulto o adolescente).' 
                 });
                 return;
             }
             
-            const linkFinal = `${URL_BASE_INVITACION}?n=${encodeURIComponent(familia)}&p=${pases}&f=${rondaSeleccionada}`;
+            const linkFinal = `${URL_BASE_INVITACION}?n=${encodeURIComponent(familia)}&a=${adultos}&ad=${adolescentes}&f=${rondaSeleccionada}`;
             const fechaTexto = rondaSeleccionada === '20' ? '20 de enero' : '10 de enero';
             
-            textoCompleto = `${linkFinal}\n¡Hola! Se acercan mis XV años y me haría muchísima ilusión que me acompañaras en este día tan especial.\n\nTe comparto mi invitación digital con todos los detalles (evento exclusivo para adultos, no niños). Por favor ayúdame confirmando tu asistencia directamente en la invitación a más tardar el ${fechaTexto}. ¡Te espero!\n\n— Karol Zoé`;
+            textoCompleto = `${linkFinal}\n¡Hola! Se acercan mis XV años y me haría muchísima ilusión que me acompañaras en este día tan especial.\n\nTe comparto mi invitación digital con todos los detalles (evento exclusivo para adultos y adolescentes, no niños). Por favor ayúdame confirmando tu asistencia directamente en la invitación a más tardar el ${fechaTexto}. ¡Te espero!\n\n— Karol Zoé`;
             
             document.getElementById('linkGenerado').innerText = textoCompleto;
             document.getElementById('resultadoContainer').classList.remove('hidden');
@@ -350,7 +368,9 @@
 
             snapshot.forEach(docSnap => {
                 const data = docSnap.data();
-                const adultos = parseInt(data.adultos) || parseInt(data.totalPases) || 0;
+                const tieneDesglose = (data.adultos !== undefined || data.adolescentes !== undefined);
+                const adultos = tieneDesglose ? (parseInt(data.adultos, 10) || 0) : (parseInt(data.totalPases, 10) || 0);
+                const adolescentes = parseInt(data.adolescentes, 10) || 0;
 
                 listaInvitadosGlobal.push({
                     id: docSnap.id,
@@ -358,7 +378,8 @@
                     folio: data.folio || '-',
                     ronda: data.ronda || '10 Ene',
                     adultos: adultos,
-                    totalPersona: adultos,
+                    adolescentes: adolescentes,
+                    totalPersona: adultos + adolescentes,
                     fecha: data.fecha ? data.fecha.toDate() : null
                 });
             });
@@ -397,13 +418,15 @@
 
         function actualizarEstadisticasDesdeGlobal() {
             const totalFamilias = listaInvitadosGlobal.length;
-            const totalPasesGlobal = listaInvitadosGlobal.reduce((acc, inv) => acc + inv.totalPersona, 0);
-            actualizarEstadisticas(totalFamilias, totalPasesGlobal);
+            const totalAdultos = listaInvitadosGlobal.reduce((acc, inv) => acc + inv.adultos, 0);
+            const totalAdolescentes = listaInvitadosGlobal.reduce((acc, inv) => acc + inv.adolescentes, 0);
+            actualizarEstadisticas(totalFamilias, totalAdultos, totalAdolescentes);
         }
 
         function renderizarLista(lista, actualizarStats = true) {
             let totalFamilias = 0;
-            let totalPasesGlobal = 0;
+            let totalAdultosGlobal = 0;
+            let totalAdolescentesGlobal = 0;
             let htmlTarjetas = '';
 
             if (lista.length === 0) {
@@ -413,7 +436,7 @@
                         <p class="text-xs uppercase tracking-widest font-bold">Sin resultados</p>
                     </div>
                 `;
-                if (actualizarStats) actualizarEstadisticas(0, 0);
+                if (actualizarStats) actualizarEstadisticas(0, 0, 0);
                 lucide.createIcons();
                 return;
             }
@@ -421,7 +444,8 @@
             lista.forEach(inv => {
                 if (actualizarStats) {
                     totalFamilias++;
-                    totalPasesGlobal += inv.totalPersona;
+                    totalAdultosGlobal += inv.adultos;
+                    totalAdolescentesGlobal += inv.adolescentes;
                 }
 
                 let fechaFormateada = "Sin fecha";
@@ -433,7 +457,12 @@
                 const nombreSeguro = escapeHtml(inv.nombre);
                 const folioSeguro = escapeHtml(inv.folio);
                 const rondaSegura = escapeHtml(inv.ronda);
-                const txtAdultos = `${inv.adultos} ${inv.adultos === 1 ? 'Adulto' : 'Adultos'}`;
+
+                const desglosePartes = [];
+                if (inv.adultos > 0) desglosePartes.push(`${inv.adultos} ${inv.adultos === 1 ? 'Adulto' : 'Adultos'}`);
+                if (inv.adolescentes > 0) desglosePartes.push(`${inv.adolescentes} ${inv.adolescentes === 1 ? 'Adolescente' : 'Adolescentes'}`);
+                const txtDesglose = desglosePartes.join(' • ') || '0 Pases';
+
                 const badgeRondaColor = inv.ronda.includes('20')
                     ? 'bg-blue-50 text-blue-600'
                     : 'bg-primary/10 text-primary';
@@ -463,9 +492,9 @@
                                 </div>
                             </div>
 
-                            <div class="flex justify-between items-center mt-3 border-t border-gray-50 pt-2 pl-2 pr-2">
-                                <div class="flex items-center gap-2 text-[10px] uppercase font-bold text-gray-500">
-                                    <span>${txtAdultos}</span>
+                            <div class="flex flex-wrap justify-between items-center gap-2 mt-3 border-t border-gray-50 pt-2 pl-2 pr-2">
+                                <div class="flex flex-wrap items-center gap-1.5 text-[10px] uppercase font-bold text-gray-500">
+                                    <span>${txtDesglose}</span>
                                     <span class="${badgeRondaColor} px-2 py-0.5 rounded-full text-[9px]">Límite ${rondaSegura}</span>
                                 </div>
                                 <div class="text-[9px] text-gray-400 flex items-center gap-1">
@@ -478,9 +507,15 @@
                         <div id="edicion-${inv.id}" class="hidden pl-2 pr-2">
                             <p class="font-bold text-gray-800 text-sm capitalize leading-tight mb-3">Editando: ${nombreSeguro}</p>
                             
-                            <div class="mb-3">
-                                <label class="text-[10px] uppercase font-bold text-gray-500 block mb-1">Adultos confirmados</label>
-                                <input type="number" id="edit-ad-${inv.id}" value="${inv.adultos}" min="1" class="w-full bg-gray-50 border border-gray-200 rounded-lg px-3 py-2 text-sm">
+                            <div class="grid grid-cols-2 gap-2.5 mb-3">
+                                <div>
+                                    <label class="text-[10px] uppercase font-bold text-gray-500 block mb-1">Adultos</label>
+                                    <input type="number" id="edit-ad-${inv.id}" value="${inv.adultos}" min="0" class="w-full bg-gray-50 border border-gray-200 rounded-lg px-3 py-2 text-sm">
+                                </div>
+                                <div>
+                                    <label class="text-[10px] uppercase font-bold text-gray-500 block mb-1">Adolescentes</label>
+                                    <input type="number" id="edit-adol-${inv.id}" value="${inv.adolescentes}" min="0" class="w-full bg-gray-50 border border-gray-200 rounded-lg px-3 py-2 text-sm">
+                                </div>
                             </div>
 
                             <div class="flex justify-end gap-2 border-t border-gray-50 pt-3">
@@ -495,13 +530,16 @@
             });
 
             document.getElementById('listaAsistencia').innerHTML = htmlTarjetas;
-            if (actualizarStats) actualizarEstadisticas(totalFamilias, totalPasesGlobal);
+            if (actualizarStats) actualizarEstadisticas(totalFamilias, totalAdultosGlobal, totalAdolescentesGlobal);
             lucide.createIcons();
         }
 
-        function actualizarEstadisticas(fam, tot) {
-            document.getElementById('stat-total').innerText = tot;
+        function actualizarEstadisticas(fam, totalAdultos, totalAdolescentes) {
+            const totalGeneral = totalAdultos + totalAdolescentes;
+            document.getElementById('stat-total').innerText = totalGeneral;
             document.getElementById('stat-familias').innerText = fam;
+            document.getElementById('stat-adultos').innerText = totalAdultos;
+            document.getElementById('stat-adolescentes').innerText = totalAdolescentes;
             document.getElementById('stat-registros-label').innerText = fam === 1 ? "Registro" : "Registros";
             document.getElementById('contador-tarjetas').innerText = fam + " confirmados";
         }
@@ -517,12 +555,12 @@
             }
             
             let csvContent = "\uFEFF"; 
-            csvContent += "Folio,Nombre,Adultos,Ronda,Fecha\n";
+            csvContent += "Folio,Nombre,Adultos,Adolescentes,Total Pases,Ronda,Fecha\n";
             
             listaInvitadosGlobal.forEach(inv => {
                 let fecha = inv.fecha ? inv.fecha.toLocaleString('es-MX').replace(/,/g, " ") : "";
                 let nombreLimpio = inv.nombre.replace(/,/g, " "); 
-                csvContent += `${inv.folio},${nombreLimpio},${inv.adultos},${inv.ronda},${fecha}\n`;
+                csvContent += `${inv.folio},${nombreLimpio},${inv.adultos},${inv.adolescentes},${inv.totalPersona},${inv.ronda},${fecha}\n`;
             });
 
             const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
@@ -559,13 +597,16 @@
 
         window.guardarEdicion = async (id) => {
             const adInput = document.getElementById(`edit-ad-${id}`).value;
-            const adultosNum = parseInt(adInput) || 0;
+            const adolInput = document.getElementById(`edit-adol-${id}`).value;
+            const adultosNum = parseInt(adInput, 10) || 0;
+            const adolescentesNum = parseInt(adolInput, 10) || 0;
+            const totalNum = adultosNum + adolescentesNum;
 
-            if (adultosNum < 1) {
+            if (adultosNum < 0 || adolescentesNum < 0 || totalNum < 1) {
                 await showModal({ 
                     type: 'warning', 
                     title: 'Cantidad inválida', 
-                    message: 'El total de pases confirmados debe ser al menos 1.' 
+                    message: 'El total de pases confirmados debe ser al menos 1 y no puede haber números negativos.' 
                 });
                 return;
             }
@@ -573,8 +614,9 @@
             try {
                 await updateDoc(doc(db, COLLECTION_NAME, id), {
                     adultos: adultosNum,
+                    adolescentes: adolescentesNum,
                     ninos: 0,
-                    totalPases: adultosNum
+                    totalPases: totalNum
                 });
             } catch (error) {
                 console.error("Error actualizando documento: ", error);
