@@ -833,7 +833,7 @@
                     
                     <div id="rsvpCardContainer" class="bg-transparent border border-navy-elegante/35 shadow-xl p-6 rounded-3xl transition-all duration-500 w-full mx-auto relative z-20">
                         
-                        <form id="rsvpForm" class="space-y-4 text-left pb-6 bg-transparent transition-all duration-500">
+                        <form id="rsvpForm" class="space-y-4 text-left pb-4 bg-transparent transition-all duration-500">
                             
                             <div id="customAlert" class="hidden bg-white border border-red-400 rounded-xl p-3 text-center transition-all duration-300 shadow-xl">
                                 <p id="customAlertText" class="text-red-500 text-[11px] font-bold tracking-widest uppercase"></p>
@@ -842,18 +842,41 @@
                             <div class="border-b border-navy-elegante/45 pb-2">
                                 <input type="text" id="rsvpName" required placeholder="Ingresa tu nombre o familia" class="w-full bg-transparent py-2 uppercase outline-none text-lg text-[#2C2A2A] font-bold text-center placeholder-gray-400">
                             </div>
-                            
-                            <div id="groupAdults" class="border-b border-navy-elegante/45 pb-2 mt-4">
-                                <label id="labelAdults" for="rsvpAdults" class="text-sm uppercase text-[#2C2A2A] font-bold block">Adultos:</label>
-                                <input type="number" id="rsvpAdults" inputmode="numeric" placeholder="Ej. 1" min="0" class="w-full uppercase bg-transparent py-2 outline-none text-xl text-[#2C2A2A] font-bold text-center placeholder-gray-400">
+
+                            <!-- Selector de asistencia -->
+                            <div class="pt-1">
+                                <p class="text-xs uppercase text-[#2C2A2A] font-bold tracking-widest text-center mb-2.5">¿Nos acompañarás?</p>
+                                <div class="grid grid-cols-2 gap-2.5">
+                                    <button type="button" id="btnSiAsiste" class="py-3 px-3 rounded-xl border-2 border-navy-elegante bg-navy-elegante text-white text-xs font-bold uppercase tracking-wider transition-all active:scale-95">
+                                        Sí, asistiré
+                                    </button>
+                                    <button type="button" id="btnNoAsiste" class="py-3 px-3 rounded-xl border border-navy-elegante/40 bg-transparent text-navy-elegante text-xs font-bold uppercase tracking-wider transition-all active:scale-95">
+                                        No podré asistir
+                                    </button>
+                                </div>
                             </div>
 
-                            <div id="groupTeens" class="border-b border-navy-elegante/45 pb-2 mt-4">
-                                <label id="labelTeens" for="rsvpTeens" class="text-sm uppercase text-[#2C2A2A] font-bold block">Adolescentes:</label>
-                                <input type="number" id="rsvpTeens" inputmode="numeric" placeholder="Ej. 1" min="0" class="w-full uppercase bg-transparent py-2 outline-none text-xl text-[#2C2A2A] font-bold text-center placeholder-gray-400">
+                            <!-- Campos de pases (solo si asistirá) -->
+                            <div id="passInputsWrapper" class="space-y-4">
+                                <div id="groupAdults" class="border-b border-navy-elegante/45 pb-2 mt-2">
+                                    <label id="labelAdults" for="rsvpAdults" class="text-sm uppercase text-[#2C2A2A] font-bold block">Adultos:</label>
+                                    <input type="number" id="rsvpAdults" inputmode="numeric" placeholder="Ej. 1" min="0" class="w-full uppercase bg-transparent py-2 outline-none text-xl text-[#2C2A2A] font-bold text-center placeholder-gray-400">
+                                </div>
+
+                                <div id="groupTeens" class="border-b border-navy-elegante/45 pb-2 mt-2">
+                                    <label id="labelTeens" for="rsvpTeens" class="text-sm uppercase text-[#2C2A2A] font-bold block">Adolescentes:</label>
+                                    <input type="number" id="rsvpTeens" inputmode="numeric" placeholder="Ej. 1" min="0" class="w-full uppercase bg-transparent py-2 outline-none text-xl text-[#2C2A2A] font-bold text-center placeholder-gray-400">
+                                </div>
+                            </div>
+
+                            <!-- Nota cuando elige No podré asistir -->
+                            <div id="declineNoticeBox" class="hidden bg-navy-claro/60 border border-navy-elegante/20 rounded-xl p-3.5 text-center">
+                                <p class="text-xs text-navy-elegante font-bold uppercase tracking-wider leading-relaxed">
+                                    Lamentaremos mucho tu ausencia. Al confirmar, avisaremos que no podrás asistir.
+                                </p>
                             </div>
                             
-                            <button type="submit" id="btnSubmitRSVP" class="w-full inline-block bg-navy-elegante text-white font-bold py-4 px-8 uppercase text-sm hover:bg-navy-elegante/90 transition-all hover:scale-105 active:scale-95 shadow-xl duration-300 rounded-xl text-center mt-6 tracking-wider">
+                            <button type="submit" id="btnSubmitRSVP" class="w-full inline-block bg-navy-elegante text-white font-bold py-4 px-8 uppercase text-sm hover:bg-navy-elegante/90 transition-all hover:scale-105 active:scale-95 shadow-xl duration-300 rounded-xl text-center mt-4 tracking-wider">
                                 Enviar Confirmación
                             </button>
                         </form>
@@ -872,10 +895,10 @@
                         <div id="loadingMessage" class="hidden my-6 bg-transparent flex-col items-center justify-center transition-all duration-500">
                             <div class="w-12 h-12 border-4 border-navy-elegante border-t-transparent rounded-full animate-spin mb-4 mx-auto"></div>
                             <p id="loadingText" class="text-xl font-bold text-navy-elegante mb-2 uppercase tracking-widest">Procesando...</p>
-                            <p class="text-xs text-[#2C2A2A] opacity-90 uppercase tracking-wider">Generando tu pase especial</p>
+                            <p id="loadingSubtext" class="text-xs text-[#2C2A2A] opacity-90 uppercase tracking-wider">Guardando tu respuesta</p>
                         </div>
 
-                        <!-- Aquí se muestra automáticamente el pase al confirmar o si ya confirmó previamente en Firebase -->
+                        <!-- Aquí se muestra automáticamente el pase o la confirmación de inasistencia -->
                         <div id="rsvpPassContainer" class="hidden flex-col items-center w-full relative z-10 mx-auto"></div>
                     </div>
                 </div>
@@ -1045,10 +1068,10 @@
         }
     </script>
     
-    <!-- LÓGICA FIREBASE (SIN CACHÉ LOCAL), CANVAS 2D Y RONDAS DE CONFIRMACIÓN -->
+    <!-- LÓGICA FIREBASE (SIN CACHÉ LOCAL), CANVAS 2D, PENDIENTES, INASISTENCIA Y RONDAS -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-        import { getFirestore, collection, addDoc, serverTimestamp, query, where, getDocs } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+        import { getFirestore, collection, addDoc, updateDoc, doc, serverTimestamp, query, where, getDocs } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
         if (window.__tieneAccesoValido) {
             const firebaseConfig = {
@@ -1092,6 +1115,8 @@
                 ? new Date(2027, 0, 20, 23, 59, 59)
                 : new Date(2027, 0, 10, 23, 59, 59);
 
+            let asistiraSeleccion = true;
+
             const rsvpSubtitleEl = document.getElementById('rsvpSubtitleText');
             if (rsvpSubtitleEl) {
                 rsvpSubtitleEl.textContent = `Fecha límite: ${fechaLimiteTexto}`;
@@ -1132,6 +1157,46 @@
                     expiredEl.classList.add('flex');
                 }
             }
+
+            // ==========================================
+            // SELECTOR SÍ ASISTIRÉ / NO PODRÉ ASISTIR
+            // ==========================================
+            const btnSiAsiste = document.getElementById('btnSiAsiste');
+            const btnNoAsiste = document.getElementById('btnNoAsiste');
+            const passInputsWrapper = document.getElementById('passInputsWrapper');
+            const declineNoticeBox = document.getElementById('declineNoticeBox');
+            const btnSubmitRSVP = document.getElementById('btnSubmitRSVP');
+
+            function actualizarModoAsistencia(asiste) {
+                asistiraSeleccion = asiste;
+                const customAlert = document.getElementById('customAlert');
+                if (customAlert) customAlert.classList.add('hidden');
+
+                if (asiste) {
+                    if (btnSiAsiste) {
+                        btnSiAsiste.className = 'py-3 px-3 rounded-xl border-2 border-navy-elegante bg-navy-elegante text-white text-xs font-bold uppercase tracking-wider transition-all active:scale-95';
+                    }
+                    if (btnNoAsiste) {
+                        btnNoAsiste.className = 'py-3 px-3 rounded-xl border border-navy-elegante/40 bg-transparent text-navy-elegante text-xs font-bold uppercase tracking-wider transition-all active:scale-95';
+                    }
+                    if (passInputsWrapper) passInputsWrapper.classList.remove('hidden');
+                    if (declineNoticeBox) declineNoticeBox.classList.add('hidden');
+                    if (btnSubmitRSVP) btnSubmitRSVP.textContent = 'Enviar Confirmación';
+                } else {
+                    if (btnNoAsiste) {
+                        btnNoAsiste.className = 'py-3 px-3 rounded-xl border-2 border-navy-elegante bg-navy-elegante text-white text-xs font-bold uppercase tracking-wider transition-all active:scale-95';
+                    }
+                    if (btnSiAsiste) {
+                        btnSiAsiste.className = 'py-3 px-3 rounded-xl border border-navy-elegante/40 bg-transparent text-navy-elegante text-xs font-bold uppercase tracking-wider transition-all active:scale-95';
+                    }
+                    if (passInputsWrapper) passInputsWrapper.classList.add('hidden');
+                    if (declineNoticeBox) declineNoticeBox.classList.remove('hidden');
+                    if (btnSubmitRSVP) btnSubmitRSVP.textContent = 'Confirmar que no asistiré';
+                }
+            }
+
+            if (btnSiAsiste) btnSiAsiste.addEventListener('click', () => actualizarModoAsistencia(true));
+            if (btnNoAsiste) btnNoAsiste.addEventListener('click', () => actualizarModoAsistencia(false));
 
             // ==========================================
             // MOTOR DE GENERACIÓN DE PASE EN CANVAS 2D
@@ -1381,7 +1446,6 @@
 
                 const pillRightX = innerLeft + 85;
                 if (adultos > 0 && adolescentes > 0) {
-                    // Adultos
                     ctx.fillStyle = '#FFFFFF';
                     ctx.font = '700 8.5px "Forum", serif';
                     const anchoAd = dibujarTextoConTracking(ctx, 'ADULTOS: ', pillRightX, pillMidY - 15, 0.5, 'left');
@@ -1389,7 +1453,6 @@
                     ctx.textAlign = 'left';
                     ctx.fillText(String(adultos), pillRightX + anchoAd + 1, pillMidY - 15.5);
 
-                    // Adolescentes
                     ctx.fillStyle = '#FFFFFF';
                     ctx.font = '700 8px "Forum", serif';
                     const anchoTeens = dibujarTextoConTracking(ctx, 'ADOLESCENTES: ', pillRightX, pillMidY + 1, 0.35, 'left');
@@ -1397,7 +1460,6 @@
                     ctx.textAlign = 'left';
                     ctx.fillText(String(adolescentes), pillRightX + anchoTeens + 1, pillMidY + 0.5);
 
-                    // Detalle sutil "NO NIÑOS"
                     ctx.fillStyle = 'rgba(255, 255, 255, 0.78)';
                     ctx.font = '400 7px "Forum", serif';
                     dibujarTextoConTracking(ctx, 'NO NIÑOS', pillRightX, pillMidY + 17, 1.0, 'left');
@@ -1495,6 +1557,63 @@
                         resolve(false);
                     }
                 });
+            }
+
+            // ==========================================
+            // MOSTRAR ESTADO DE INASISTENCIA EN SECCIÓN RSVP
+            // ==========================================
+            function mostrarNoAsisteEnSeccionRSVP(nombre) {
+                const titleEl = document.getElementById('rsvpTitleText');
+                const subtitleEl = document.getElementById('rsvpSubtitleText');
+                const noteEl = document.getElementById('rsvpNoteText');
+                const assignedEl = document.getElementById('rsvpAssignedText');
+                const formEl = document.getElementById('rsvpForm');
+                const expiredEl = document.getElementById('rsvpExpiredContainer');
+                const loaderEl = document.getElementById('loadingMessage');
+                const passContainer = document.getElementById('rsvpPassContainer');
+
+                if (titleEl) {
+                    titleEl.textContent = "Gracias por avisar";
+                    titleEl.classList.remove('hidden');
+                }
+                if (subtitleEl) {
+                    subtitleEl.textContent = "Respuesta registrada";
+                    subtitleEl.classList.remove('hidden');
+                }
+                if (noteEl) noteEl.classList.add('hidden');
+                if (assignedEl) assignedEl.classList.add('hidden');
+                if (formEl) formEl.style.display = 'none';
+                if (expiredEl) {
+                    expiredEl.classList.add('hidden');
+                    expiredEl.classList.remove('flex');
+                }
+                if (loaderEl) {
+                    loaderEl.classList.add('hidden');
+                    loaderEl.classList.remove('flex');
+                }
+
+                const mensajeWa = `Hola, muchas gracias por la invitación a los XV años de Karol Zoé. Lamentablemente no podremos asistir, pero les deseamos una noche inolvidable.\n\n— ${nombre}`;
+                const waLink = `https://wa.me/${numeroWhatsAppHost}?text=${encodeURIComponent(mensajeWa)}`;
+
+                passContainer.classList.remove('hidden');
+                passContainer.classList.add('flex');
+                passContainer.innerHTML = `
+                    <div class="w-full py-4 px-2 text-center space-y-4">
+                        <p class="font-script text-4xl text-navy-elegante"></p>
+                        <p class="text-sm text-[#2C2A2A] font-bold uppercase leading-relaxed tracking-wider">
+                            Hemos registrado que no podrás acompañarnos en esta ocasión. ¡Te extrañaremos mucho!
+                        </p>
+                        <p class="text-xs text-gray-500 uppercase tracking-widest">
+                            Si tus planes cambian antes de la fecha límite, puedes escribirnos por WhatsApp.
+                        </p>
+                        <a href="${waLink}" target="_blank" class="bg-[#25D366] text-white font-bold py-4 px-8 uppercase text-xs hover:bg-[#1DA851] transition-all duration-300 rounded-xl shadow-md flex items-center justify-center gap-2 w-full active:scale-95 tracking-wider">
+                            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.418-.099.824z"/></svg>
+                            Enviar mensaje por WhatsApp
+                        </a>
+                    </div>
+                `;
+                const nombreDeclineEl = passContainer.querySelector('.font-script');
+                if (nombreDeclineEl) nombreDeclineEl.textContent = nombre;
             }
 
             // ==========================================
@@ -1643,7 +1762,6 @@
                     rsvpAssignedText.classList.remove('hidden');
                 }
 
-                // Configurar campo de Adultos
                 if (maxAdultosAsignados > 0) {
                     if (groupAdults) groupAdults.classList.remove('hidden');
                     if (labelAdults) labelAdults.textContent = `Adultos (máx. ${maxAdultosAsignados}):`;
@@ -1662,7 +1780,6 @@
                     }
                 }
 
-                // Configurar campo de Adolescentes
                 if (maxAdolescentesAsignados > 0) {
                     if (groupTeens) groupTeens.classList.remove('hidden');
                     if (labelTeens) labelTeens.textContent = `Adolescentes (máx. ${maxAdolescentesAsignados}):`;
@@ -1719,7 +1836,7 @@
                 inputTeens.addEventListener('input', validarLimitesInputs);
             }
 
-            // Consultar únicamente en Firebase si ya confirmó antes
+            // Consultar únicamente en Firebase si ya respondió antes
             async function inicializarEstadoRSVP() {
                 const formName = document.getElementById('rsvpName');
                 if (formName && nombreUrl) {
@@ -1736,11 +1853,21 @@
                         const querySnapshot = await getDocs(q);
                         if (!querySnapshot.empty) {
                             const docData = querySnapshot.docs[0].data();
-                            const tieneDesglose = (docData.adultos !== undefined || docData.adolescentes !== undefined);
-                            const adultos = tieneDesglose ? (parseInt(docData.adultos, 10) || 0) : (parseInt(docData.totalPases, 10) || 1);
-                            const adolescentes = parseInt(docData.adolescentes, 10) || 0;
-                            await mostrarPaseEnSeccionRSVP(docData.nombre, adultos, adolescentes, docData.folio);
-                            return;
+                            const estado = docData.estado || "confirmado";
+
+                            if (estado === "confirmado") {
+                                const tieneDesglose = (docData.adultos !== undefined || docData.adolescentes !== undefined);
+                                const adultos = tieneDesglose ? (parseInt(docData.adultos, 10) || 0) : (parseInt(docData.totalPases, 10) || 1);
+                                const adolescentes = parseInt(docData.adolescentes, 10) || 0;
+                                await mostrarPaseEnSeccionRSVP(docData.nombre, adultos, adolescentes, docData.folio || "XV-KZ-0000");
+                                return;
+                            }
+
+                            if (estado === "no_asiste") {
+                                mostrarNoAsisteEnSeccionRSVP(docData.nombre || nombreUrl);
+                                return;
+                            }
+                            // Si estado === "pendiente", continúa para mostrar el formulario RSVP
                         }
                     } catch (err) {
                         console.error("Error verificando registro previo en Firebase:", err);
@@ -1755,7 +1882,7 @@
             inicializarEstadoRSVP();
 
             // ==========================================
-            // GUARDAR RSVP SOLO EN FIREBASE
+            // GUARDAR O ACTUALIZAR RSVP EN FIREBASE
             // ==========================================
             const rsvpFormElement = document.getElementById('rsvpForm');
             if (rsvpFormElement) {
@@ -1768,41 +1895,53 @@
                     }
                     
                     const name = document.getElementById('rsvpName').value.trim();
-                    const numAdultos = maxAdultosAsignados > 0 ? (parseInt(inputAdults?.value, 10) || 0) : 0;
-                    const numAdolescentes = maxAdolescentesAsignados > 0 ? (parseInt(inputTeens?.value, 10) || 0) : 0;
-                    const totalPases = numAdultos + numAdolescentes;
+                    let numAdultos = 0;
+                    let numAdolescentes = 0;
+                    let totalPases = 0;
 
-                    if (numAdultos < 0 || numAdolescentes < 0) {
-                        mostrarAlerta("Las cantidades no pueden ser negativas.");
-                        return;
-                    }
+                    if (asistiraSeleccion) {
+                        numAdultos = maxAdultosAsignados > 0 ? (parseInt(inputAdults?.value, 10) || 0) : 0;
+                        numAdolescentes = maxAdolescentesAsignados > 0 ? (parseInt(inputTeens?.value, 10) || 0) : 0;
+                        totalPases = numAdultos + numAdolescentes;
 
-                    if (totalPases <= 0) {
-                        mostrarAlerta("Debes confirmar al menos 1 pase.");
-                        return;
-                    }
+                        if (numAdultos < 0 || numAdolescentes < 0) {
+                            mostrarAlerta("Las cantidades no pueden ser negativas.");
+                            return;
+                        }
 
-                    if (numAdultos > maxAdultosAsignados) {
-                        const etiqueta = maxAdultosAsignados === 1 ? 'adulto asignado' : 'adultos asignados';
-                        mostrarAlerta(`No puedes confirmar más de ${maxAdultosAsignados} ${etiqueta}.`);
-                        return;
-                    }
+                        if (totalPases <= 0) {
+                            mostrarAlerta("Debes confirmar al menos 1 pase.");
+                            return;
+                        }
 
-                    if (numAdolescentes > maxAdolescentesAsignados) {
-                        const etiqueta = maxAdolescentesAsignados === 1 ? 'adolescente asignado' : 'adolescentes asignados';
-                        mostrarAlerta(`No puedes confirmar más de ${maxAdolescentesAsignados} ${etiqueta}.`);
-                        return;
+                        if (numAdultos > maxAdultosAsignados) {
+                            const etiqueta = maxAdultosAsignados === 1 ? 'adulto asignado' : 'adultos asignados';
+                            mostrarAlerta(`No puedes confirmar más de ${maxAdultosAsignados} ${etiqueta}.`);
+                            return;
+                        }
+
+                        if (numAdolescentes > maxAdolescentesAsignados) {
+                            const etiqueta = maxAdolescentesAsignados === 1 ? 'adolescente asignado' : 'adolescentes asignados';
+                            mostrarAlerta(`No puedes confirmar más de ${maxAdolescentesAsignados} ${etiqueta}.`);
+                            return;
+                        }
                     }
                     
                     const form = document.getElementById('rsvpForm');
                     const loader = document.getElementById('loadingMessage');
                     const textLoader = document.getElementById('loadingText');
+                    const subtextLoader = document.getElementById('loadingSubtext');
                     
                     form.style.display = 'none';
                     loader.classList.remove('hidden');
                     loader.classList.add('flex');
+                    if (subtextLoader) {
+                        subtextLoader.innerText = asistiraSeleccion ? "Generando tu pase especial" : "Registrando tu respuesta";
+                    }
 
                     try {
+                        let existingDocId = null;
+
                         if (db) {
                             textLoader.innerText = "Verificando...";
                             
@@ -1811,22 +1950,36 @@
                             const querySnapshot = await getDocs(q);
 
                             if (!querySnapshot.empty) {
-                                const docData = querySnapshot.docs[0].data();
-                                const tieneDesglose = (docData.adultos !== undefined || docData.adolescentes !== undefined);
-                                const adultosPrevios = tieneDesglose ? (parseInt(docData.adultos, 10) || 0) : (parseInt(docData.totalPases, 10) || 1);
-                                const adolescentesPrevios = parseInt(docData.adolescentes, 10) || 0;
-                                await mostrarPaseEnSeccionRSVP(docData.nombre, adultosPrevios, adolescentesPrevios, docData.folio);
-                                return;
+                                const docSnap = querySnapshot.docs[0];
+                                const docData = docSnap.data();
+                                const estadoPrevio = docData.estado || "confirmado";
+
+                                if (estadoPrevio === "confirmado") {
+                                    const tieneDesglose = (docData.adultos !== undefined || docData.adolescentes !== undefined);
+                                    const adultosPrevios = tieneDesglose ? (parseInt(docData.adultos, 10) || 0) : (parseInt(docData.totalPases, 10) || 1);
+                                    const adolescentesPrevios = parseInt(docData.adolescentes, 10) || 0;
+                                    await mostrarPaseEnSeccionRSVP(docData.nombre, adultosPrevios, adolescentesPrevios, docData.folio || "XV-KZ-0000");
+                                    return;
+                                }
+
+                                if (estadoPrevio === "no_asiste") {
+                                    mostrarNoAsisteEnSeccionRSVP(docData.nombre || name);
+                                    return;
+                                }
+
+                                if (estadoPrevio === "pendiente") {
+                                    existingDocId = docSnap.id;
+                                }
                             }
                         }
 
-                        textLoader.innerText = "Generando pase...";
-                        const folio = "XV-KZ-" + Math.floor(Math.random() * 10000).toString().padStart(4, '0');
-
-                        if (db) {
-                            await addDoc(collection(db, dbCollectionName), {
+                        if (asistiraSeleccion) {
+                            textLoader.innerText = "Generando pase...";
+                            const folio = "XV-KZ-" + Math.floor(Math.random() * 10000).toString().padStart(4, '0');
+                            const payloadConfirmado = {
                                 nombre: name,
                                 nombre_lower: name.toLowerCase(),
+                                estado: "confirmado",
                                 adultos: numAdultos,
                                 adolescentes: numAdolescentes,
                                 ninos: 0,
@@ -1836,15 +1989,50 @@
                                 pasesAsignados: totalPasesAsignados,
                                 ronda: rondaEtiqueta,
                                 folio: folio,
-                                fecha: serverTimestamp() 
-                            });
-                        }
+                                fecha: serverTimestamp()
+                            };
 
-                        await mostrarPaseEnSeccionRSVP(name, numAdultos, numAdolescentes, folio);
+                            if (db) {
+                                if (existingDocId) {
+                                    await updateDoc(doc(db, dbCollectionName, existingDocId), payloadConfirmado);
+                                } else {
+                                    await addDoc(collection(db, dbCollectionName), payloadConfirmado);
+                                }
+                            }
+
+                            await mostrarPaseEnSeccionRSVP(name, numAdultos, numAdolescentes, folio);
+                        } else {
+                            textLoader.innerText = "Guardando...";
+                            const payloadNoAsiste = {
+                                nombre: name,
+                                nombre_lower: name.toLowerCase(),
+                                estado: "no_asiste",
+                                adultos: 0,
+                                adolescentes: 0,
+                                ninos: 0,
+                                totalPases: 0,
+                                adultosAsignados: maxAdultosAsignados,
+                                adolescentesAsignados: maxAdolescentesAsignados,
+                                pasesAsignados: totalPasesAsignados,
+                                ronda: rondaEtiqueta,
+                                folio: "-",
+                                fecha: serverTimestamp()
+                            };
+
+                            if (db) {
+                                if (existingDocId) {
+                                    await updateDoc(doc(db, dbCollectionName, existingDocId), payloadNoAsiste);
+                                } else {
+                                    await addDoc(collection(db, dbCollectionName), payloadNoAsiste);
+                                }
+                            }
+
+                            mostrarNoAsisteEnSeccionRSVP(name);
+                        }
 
                     } catch(error) {
                         console.error("Error al guardar:", error);
-                        mostrarAlerta("No pudimos guardar tu pase. Revisa tu internet e intenta de nuevo.");
+                        mostrarAlerta("No pudimos guardar tu respuesta. Revisa tu internet e intenta de nuevo.");
                         form.style.display = 'block';
                         loader.classList.add('hidden');
                         loader.classList.remove('flex');
